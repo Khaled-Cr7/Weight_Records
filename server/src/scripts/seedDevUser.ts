@@ -17,11 +17,12 @@ async function main() {
 
   const user = await prisma.user.upsert({
     where: { email: DEV_USER.email },
-    update: {},
+    update: { emailVerifiedAt: new Date() },
     create: {
       email: DEV_USER.email,
       username: DEV_USER.username,
       displayName: DEV_USER.displayName,
+      emailVerifiedAt: new Date(),
       passwordHash: await hashPassword(DEV_USER.password),
       settings: { create: {} },
     },

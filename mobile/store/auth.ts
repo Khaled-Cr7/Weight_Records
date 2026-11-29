@@ -13,6 +13,7 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, username: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  verifyEmail: (code: string) => Promise<void>;
 };
 
 export const useAuth = create<AuthState>((set) => {
@@ -53,6 +54,11 @@ export const useAuth = create<AuthState>((set) => {
 
     signUp: async (email, username, password) => {
       await startSession(await AuthService.register(email, username, password));
+    },
+
+    verifyEmail: async (code) => {
+      const { user } = await AuthService.verifyEmail(code);
+      set({ user });
     },
 
     signOut: async () => {

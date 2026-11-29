@@ -8,6 +8,7 @@ export interface AuthUser {
   displayName: string | null;
   avatarKey: string | null;
   bio: string | null;
+  emailVerified: boolean;
   createdAt: string;
   settings: {
     weightUnit: 'KG' | 'LB';

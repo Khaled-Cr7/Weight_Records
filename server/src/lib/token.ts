@@ -19,11 +19,12 @@ export function signToken(userId: string): string {
   return jwt.sign({}, getSecret(), { subject: userId, expiresIn: TOKEN_LIFETIME });
 }
 
-// Returns the user id inside a valid token, or null if the token is invalid or expired
-export function verifyToken(token: string): string | null {
+// Returns the user id (and when the token was issued, in seconds) of a valid token, or null if it is invalid or expired
+export function verifyToken(token: string): { userId: string; issuedAt: number } | null {
   try {
     const payload = jwt.verify(token, getSecret());
-    return typeof payload === "object" && typeof payload.sub === "string" ? payload.sub : null;
+    if (typeof payload !== "object" || typeof payload.sub !== "string") return null;
+    return { userId: payload.sub, issuedAt: typeof payload.iat === "number" ? payload.iat : 0 };
   } catch {
     return null;
   }

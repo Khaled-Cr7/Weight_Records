@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import CustomInput from '@/components/CustomInput';
 import CustomButton from '@/components/CustomButton';
 import { Link, router } from 'expo-router';
+import { GoogleButton } from '@/components/GoogleButton';
 import { useAuth } from '@/store/auth';
 
 // Development shortcut. Create the account with `npm run seed:dev-user` in /server.
@@ -64,6 +65,14 @@ const Sign_IN = () => {
           }
           secureTextEntery={true}
         />
+
+        <Link href={'/forgot-password' as any} asChild>
+          <TouchableOpacity className="self-end -mt-2">
+            <Text className="text-sm font-semibold" style={{ color: '#8CB5EC' }}>
+              Forgot password?
+            </Text>
+          </TouchableOpacity>
+        </Link>
       </View>
 
       {error !== '' && (
@@ -78,18 +87,20 @@ const Sign_IN = () => {
         />
       </View>
 
+      <View className="flex-row items-center gap-4 my-8">
+        <View className="flex-1 h-px bg-[#263B55]" />
+        <Text className="text-[#7186A1] text-sm">
+          or
+        </Text>
+        <View className="flex-1 h-px bg-[#263B55]" />
+      </View>
+
+      <GoogleButton />
+
       {__DEV__ && (
         <>
-          <View className="flex-row items-center gap-4 my-8">
-            <View className="flex-1 h-px bg-[#263B55]" />
-            <Text className="text-[#7186A1] text-sm">
-              or
-            </Text>
-            <View className="flex-1 h-px bg-[#263B55]" />
-          </View>
-
           <TouchableOpacity
-            className="h-14 rounded-2xl items-center justify-center border border-[#344C66] bg-[#142238]"
+            className="h-14 rounded-2xl items-center justify-center border border-[#344C66] bg-[#142238] mt-4"
             onPress={() => submit(DEV_EMAIL, DEV_PASSWORD)}
             disabled={isLoading}
             activeOpacity={0.8}

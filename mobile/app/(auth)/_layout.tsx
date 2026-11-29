@@ -1,4 +1,3 @@
-
 import React from 'react';
 import {
   View,
@@ -13,12 +12,18 @@ import { useAuth } from '@/store/auth';
 
 export default function AuthLayout() {
   const pathname = usePathname();
-  const isSignIn = pathname.includes('Sign_In');
   const status = useAuth((state) => state.status);
+  const user = useAuth((state) => state.user);
 
-  // Already signed in: skip the sign-in screens
+  const heading = pathname.includes('Sign_In')
+    ? { title: 'Welcome back', text: 'Sign in to continue your fitness journey.' }
+    : pathname.includes('forgot-password')
+      ? { title: 'Reset your password', text: "We'll email you a code to choose a new one." }
+      : { title: 'Create your account', text: 'Start tracking your progress with Repsy.' };
+
+  // Already signed in: skip the sign-in screens (an unverified email goes to the verification screen first)
   if (status === 'signedIn') {
-    return <Redirect href="/" />;
+    return <Redirect href={user && !user.emailVerified ? ('/verify-email' as any) : '/'} />;
   }
 
   return (
@@ -53,13 +58,11 @@ export default function AuthLayout() {
           {/* Page heading */}
           <View className="mb-8">
             <Text className="text-[#F1F5FB] text-[30px] font-bold">
-              {isSignIn ? 'Welcome back' : 'Create your account'}
+              {heading.title}
             </Text>
 
             <Text className="text-[#91A5C0] text-sm mt-2">
-              {isSignIn
-                ? 'Sign in to continue your fitness journey.'
-                : 'Start tracking your progress with Repsy.'}
+              {heading.text}
             </Text>
           </View>
 

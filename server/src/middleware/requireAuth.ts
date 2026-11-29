@@ -5,6 +5,7 @@ declare global {
   namespace Express {
     interface Request {
       userId?: string;
+      tokenIssuedAt?: number;
     }
   }
 }
@@ -13,13 +14,14 @@ declare global {
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const header = req.headers.authorization;
   const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
-  const userId = token ? verifyToken(token) : null;
+  const verified = token ? verifyToken(token) : null;
 
-  if (!userId) {
+  if (!verified) {
     res.status(401).json({ error: "Not signed in" });
     return;
   }
 
-  req.userId = userId;
+  req.userId = verified.userId;
+  req.tokenIssuedAt = verified.issuedAt;
   next();
 }

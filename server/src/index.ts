@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
@@ -7,8 +6,10 @@ import exercisesRouter from "./routes/exercises.js";
 import authRouter from "./routes/auth.js";
 import programsRouter from "./routes/programs.js";
 import routinesRouter from "./routes/routines.js";
-import { checkAuthConfig } from "./lib/token.js";
 import workoutsRouter from "./routes/workouts.js";
+import { checkAuthConfig } from "./lib/token.js";
+import { requireAuth } from "./middleware/requireAuth.js";
+import { requireVerified } from "./middleware/requireVerified.js";
 
 // Stop immediately if JWT_SECRET is missing
 checkAuthConfig();
@@ -21,11 +22,10 @@ app.use(cors());
 app.use(express.json());
 
 app.use("/api/auth", authRouter);
-
-app.use("/api/programs", programsRouter);
-app.use("/api/routines", routinesRouter);
-
-app.use("/api/workouts", workoutsRouter);
+// Training data is only available once the email address is verified
+app.use("/api/programs", requireAuth, requireVerified, programsRouter);
+app.use("/api/routines", requireAuth, requireVerified, routinesRouter);
+app.use("/api/workouts", requireAuth, requireVerified, workoutsRouter);
 
 app.use("/api/exercises", exercisesRouter);
 

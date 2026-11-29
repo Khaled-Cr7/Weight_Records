@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Tabs, Redirect } from 'expo-router';
@@ -38,11 +37,17 @@ const TabIcon = ({ focused, name, label }: TabIconProps) => {
 
 export default function TabLayout() {
   const status = useAuth((state) => state.status);
+  const user = useAuth((state) => state.user);
 
   if (status === 'loading') return null; // still checking the saved login
 
   if (status !== 'signedIn') {
     return <Redirect href="/(auth)/Sign_In" />;
+  }
+
+  // The email address must be verified before using the app
+  if (user && !user.emailVerified) {
+    return <Redirect href={'/verify-email' as any} />;
   }
 
   return (

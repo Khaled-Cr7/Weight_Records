@@ -16,16 +16,43 @@ model User {
   avatarKey    String? @map("avatar_key") @db.VarChar(100)
   bio          String?
 
+  // Empty until the user enters the code we email them
+  emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  // Tokens issued before this moment stop working (set when the password is reset)
+  passwordChangedAt DateTime? @map("password_changed_at") @db.Timestamptz(6)
+
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  settings UserSettings?
+  settings   UserSettings?
+  emailCodes EmailCode[]
 
   programs        Program[]        @relation("UserPrograms")
   routines        Routine[]        @relation("UserRoutines")
   workoutSessions WorkoutSession[]
 
   @@map("users")
+}
+
+enum EmailCodePurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+}
+
+// One short-lived 6-digit code per user and purpose (only a hash of the code is stored)
+model EmailCode {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   EmailCodePurpose
+  codeHash  String           @map("code_hash")
+  attempts  Int              @default(0)
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(6)
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, purpose])
+  @@map("email_codes")
 }
 
 model UserSettings {

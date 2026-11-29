@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import CustomInput from '@/components/CustomInput';
 import CustomButton from '@/components/CustomButton';
 import { Link, router } from 'expo-router';
+import { GoogleButton } from '@/components/GoogleButton';
 import { useAuth } from '@/store/auth';
 
 // Same rules as the server (server/src/routes/auth.ts)
@@ -98,6 +99,16 @@ const Sign_Up = () => {
           isLoading={isLoading}
         />
       </View>
+
+      <View className="flex-row items-center gap-4 my-8">
+        <View className="flex-1 h-px bg-[#263B55]" />
+        <Text className="text-[#7186A1] text-sm">
+          or
+        </Text>
+        <View className="flex-1 h-px bg-[#263B55]" />
+      </View>
+
+      <GoogleButton label="Sign up with Google" />
 
       <View className="flex-row items-center justify-center mt-10 gap-1">
         <Text className="text-[#91A5C0] text-sm">
