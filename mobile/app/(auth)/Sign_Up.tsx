@@ -27,12 +27,13 @@ const Sign_Up = () => {
     username: '',
     email: '',
     password: '',
+    confirmPassword: '',
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSignUp = async () => {
-    const problem = validate(form);
+    const problem = validate(form) || (form.password !== form.confirmPassword ? "The passwords don't match" : '');
     if (problem) {
       setError(problem);
       return;
@@ -79,6 +80,16 @@ const Sign_Up = () => {
           value={form.password}
           onChangeText={(text) =>
             setForm((prev) => ({ ...prev, password: text }))
+          }
+          secureTextEntery={true}
+        />
+
+        <CustomInput
+          label="Confirm password"
+          placeholder="Type the password again"
+          value={form.confirmPassword}
+          onChangeText={(text) =>
+            setForm((prev) => ({ ...prev, confirmPassword: text }))
           }
           secureTextEntery={true}
         />

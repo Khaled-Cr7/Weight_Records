@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import jwt from "jsonwebtoken";
 
 const TOKEN_LIFETIME = "30d";
@@ -24,7 +25,34 @@ export function verifyToken(token: string): { userId: string; issuedAt: number }
   try {
     const payload = jwt.verify(token, getSecret());
     if (typeof payload !== "object" || typeof payload.sub !== "string") return null;
+    if (payload.aud) return null; // special-purpose tokens (like password reset) are not sign-in tokens
     return { userId: payload.sub, issuedAt: typeof payload.iat === "number" ? payload.iat : 0 };
+  } catch {
+    return null;
+  }
+}
+
+const RESET_AUDIENCE = "password-reset";
+
+// A fingerprint of the current password hash: a reset token stops working as soon as the password changes
+export function passwordFingerprint(passwordHash: string): string {
+  return createHmac("sha256", getSecret()).update(passwordHash).digest("hex").slice(0, 32);
+}
+
+// Given to the user after they enter the right emailed code; needed to choose the new password (valid 10 minutes)
+export function signResetToken(userId: string, passwordHash: string): string {
+  return jwt.sign({ fp: passwordFingerprint(passwordHash) }, getSecret(), {
+    subject: userId,
+    audience: RESET_AUDIENCE,
+    expiresIn: "10m",
+  });
+}
+
+export function verifyResetToken(token: string): { userId: string; fingerprint: string } | null {
+  try {
+    const payload = jwt.verify(token, getSecret(), { audience: RESET_AUDIENCE });
+    if (typeof payload !== "object" || typeof payload.sub !== "string" || typeof payload.fp !== "string") return null;
+    return { userId: payload.sub, fingerprint: payload.fp };
   } catch {
     return null;
   }

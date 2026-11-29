@@ -24,8 +24,13 @@ export const AuthService = {
     return apiPost<{ ok: true }>('/api/auth/forgot-password', { email });
   },
 
-  resetPassword: (email: string, code: string, password: string): Promise<{ ok: true }> => {
-    return apiPost<{ ok: true }>('/api/auth/reset-password', { email, code, password });
+  // Checks the emailed code; the answer is needed to choose the new password
+  verifyResetCode: (email: string, code: string): Promise<{ resetToken: string }> => {
+    return apiPost<{ resetToken: string }>('/api/auth/verify-reset-code', { email, code });
+  },
+
+  resetPassword: (resetToken: string, password: string): Promise<{ ok: true }> => {
+    return apiPost<{ ok: true }>('/api/auth/reset-password', { resetToken, password });
   },
 
   // The signed-in user (needs the token, which lib/api.ts attaches)

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { hashPassword, verifyPassword } from "../lib/password.js";
-import { signToken } from "../lib/token.js";
+import { passwordFingerprint, signResetToken, signToken, verifyResetToken } from "../lib/token.js";
 import { checkCode, codeProblem, CooldownError, issueCode } from "../lib/emailCodes.js";
 import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/mailer.js";
 import { requireAuth } from "../middleware/requireAuth.js";
@@ -273,18 +273,16 @@ router.post("/forgot-password", mailLimiter, async (req, res) => {
   }
 });
 
-// POST /api/auth/reset-password  { email, code, password }
-router.post("/reset-password", authLimiter, async (req, res) => {
-  const parsed = z
-    .object({ email, code: codeField, password: registerSchema.shape.password })
-    .safeParse(req.body);
+// POST /api/auth/verify-reset-code  { email, code }  -> { resetToken } (needed to choose the new password)
+router.post("/verify-reset-code", authLimiter, async (req, res) => {
+  const parsed = z.object({ email, code: codeField }).safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
     return;
   }
 
   try {
-    const user = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true, emailVerifiedAt: true } });
+    const user = await prisma.user.findUnique({ where: { email: parsed.data.email }, select: { id: true, passwordHash: true } });
     if (!user) {
       res.status(400).json({ error: codeProblem("invalid") });
       return;
@@ -293,6 +291,39 @@ router.post("/reset-password", authLimiter, async (req, res) => {
     const result = await checkCode(user.id, "RESET_PASSWORD", parsed.data.code);
     if (result !== "ok") {
       res.status(400).json({ error: codeProblem(result) });
+      return;
+    }
+
+    res.json({ resetToken: signResetToken(user.id, user.passwordHash) });
+  } catch (error) {
+    console.error("POST /api/auth/verify-reset-code failed:", error);
+    res.status(500).json({ error: "Could not check the code" });
+  }
+});
+
+// POST /api/auth/reset-password  { resetToken, password }
+router.post("/reset-password", authLimiter, async (req, res) => {
+  const parsed = z
+    .object({ resetToken: z.string().min(10).max(2000), password: registerSchema.shape.password })
+    .safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
+    return;
+  }
+
+  try {
+    const expired = "This reset has expired. Please start again.";
+    const reset = verifyResetToken(parsed.data.resetToken);
+    const user = reset
+      ? await prisma.user.findUnique({ where: { id: reset.userId }, select: { id: true, passwordHash: true, emailVerifiedAt: true } })
+      : null;
+    if (!reset || !user || passwordFingerprint(user.passwordHash) !== reset.fingerprint) {
+      res.status(400).json({ error: expired });
+      return;
+    }
+
+    if (await verifyPassword(user.passwordHash, parsed.data.password)) {
+      res.status(400).json({ error: "Your new password can't be the same as your current one." });
       return;
     }
 
