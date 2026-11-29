@@ -7,6 +7,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { NameModal } from '@/components/NameModal';
 import { ProgramArt } from '@/components/ProgramArt';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ShareButton } from '@/components/ShareButton';
 import { countSets, plural, topMuscles } from '@/lib/routineFormat';
 import { ProgramService } from '@/services/programService';
 import type { ProgramDetail } from '@/services/types/program';
@@ -151,7 +152,7 @@ export default function ProgramScreen() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
-      <ScreenHeader />
+      <ScreenHeader right={isOwner ? <ShareButton kind="PROGRAM" id={program.id} name={program.name} /> : undefined} />
 
       <ScrollView
         className="flex-1"

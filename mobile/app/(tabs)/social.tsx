@@ -6,6 +6,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { SocialService } from '@/services/socialService';
 import type { FriendsOverview } from '@/services/types/social';
 import { SmallButton, UserRow } from '@/components/UserRow';
+import { ShareService } from '@/services/shareService';
 import { ApiError } from '@/lib/api';
 
 export default function Social() {
@@ -14,10 +15,12 @@ export default function Social() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState(0);
 
   const load = useCallback(async () => {
     try {
       setData(await SocialService.overview());
+      ShareService.inbox().then((r) => setUnsaved(r.unsaved)).catch(() => {});
       setError('');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load your friends');
@@ -87,6 +90,23 @@ export default function Social() {
 
         {!data && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
         {error ? <Text className="text-[#F2A0A0] mt-6">{error}</Text> : null}
+
+        {data ? (
+          <TouchableOpacity
+            onPress={() => router.push('/shared')}
+            activeOpacity={0.8}
+            className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4 py-4 mt-8"
+          >
+            <Ionicons name="gift-outline" size={20} color="#8CB5EC" />
+            <Text className="text-[#F1F5FB] font-semibold text-base ml-3 flex-1">Shared with you</Text>
+            {unsaved > 0 ? (
+              <View className="bg-[#719AD1] min-w-[24px] h-6 px-2 rounded-full items-center justify-center mr-2">
+                <Text className="text-[#0B1422] text-xs font-bold">{unsaved}</Text>
+              </View>
+            ) : null}
+            <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+          </TouchableOpacity>
+        ) : null}
 
         {data && data.incoming.length > 0 ? (
           <View className="mt-8">

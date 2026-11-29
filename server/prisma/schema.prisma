@@ -36,6 +36,8 @@ model User {
   friendRequestsSent    Friendship[] @relation("FriendshipRequester")
   blocksMade            UserBlock[]  @relation("BlocksMade")
   blocksReceived        UserBlock[]  @relation("BlocksReceived")
+  sharesSent            Share[]      @relation("SharesSent")
+  sharesReceived        Share[]      @relation("SharesReceived")
 
   @@map("users")
 }
@@ -309,4 +311,29 @@ model SessionSet {
   @@unique([sessionExerciseId, setOrder])
   @@index([sourceRoutineSetId])
   @@map("session_sets")
+}
+
+enum ShareKind {
+  PROGRAM
+  ROUTINE
+}
+
+// A program or routine sent to a friend. The content is frozen (a copy) at the moment it is sent.
+// Later, a chat message can point to a share (messages.share_id) to show it in the conversation.
+model Share {
+  id          String    @id @default(uuid()) @db.Uuid
+  senderId    String    @map("sender_id") @db.Uuid
+  recipientId String    @map("recipient_id") @db.Uuid
+  kind        ShareKind
+  title       String    @db.VarChar(150)
+  snapshot    Json
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  savedAt     DateTime? @map("saved_at") @db.Timestamptz(6)
+
+  sender    User @relation("SharesSent", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User @relation("SharesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([recipientId, createdAt])
+  @@index([senderId])
+  @@map("shares")
 }

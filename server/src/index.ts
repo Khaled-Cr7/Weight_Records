@@ -9,6 +9,7 @@ import routinesRouter from "./routes/routines.js";
 import workoutsRouter from "./routes/workouts.js";
 import friendsRouter from "./routes/friends.js";
 import usersRouter from "./routes/users.js";
+import sharesRouter from "./routes/shares.js";
 import { checkAuthConfig } from "./lib/token.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { requireVerified } from "./middleware/requireVerified.js";
@@ -30,6 +31,7 @@ app.use("/api/routines", requireAuth, requireVerified, routinesRouter);
 app.use("/api/workouts", requireAuth, requireVerified, workoutsRouter);
 app.use("/api/friends", requireAuth, requireVerified, friendsRouter);
 app.use("/api/users", requireAuth, requireVerified, usersRouter);
+app.use("/api/shares", requireAuth, requireVerified, sharesRouter);
 
 app.use("/api/exercises", exercisesRouter);
 
