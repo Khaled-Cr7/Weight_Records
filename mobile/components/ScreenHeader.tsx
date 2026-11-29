@@ -3,14 +3,15 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
-// Back button (and an optional title and right-hand button) for the dark screens
-export function ScreenHeader({ title, right }: { title?: string; right?: React.ReactNode }) {
+// Back button (and an optional title and right-hand button) for the dark screens.
+// onBack replaces the default "go back one screen" (used by screens with their own steps).
+export function ScreenHeader({ title, right, onBack }: { title?: string; right?: React.ReactNode; onBack?: () => void }) {
   const router = useRouter();
 
   return (
     <View className="flex-row items-center px-5 pt-3">
       <TouchableOpacity
-        onPress={() => router.back()}
+        onPress={() => (onBack ? onBack() : router.back())}
         activeOpacity={0.8}
         className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
       >

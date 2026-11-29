@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -95,6 +95,18 @@ export default function NewChallenge() {
       const chosen = useExercisePicker.getState().take();
       if (chosen.length > 0) setExercise({ id: chosen[0].id, name: chosen[0].name });
     }, [])
+  );
+
+  // Going back from the questions returns to the type list (also the Android back button)
+  useFocusEffect(
+    useCallback(() => {
+      if (!kind) return undefined;
+      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+        setKind(null);
+        return true;
+      });
+      return () => sub.remove();
+    }, [kind])
   );
 
   const toggle = (id: string) => setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
@@ -233,7 +245,7 @@ export default function NewChallenge() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
-      <ScreenHeader title={look?.title} right={
+      <ScreenHeader title={look?.title} onBack={() => setKind(null)} right={
         <TouchableOpacity onPress={() => setKind(null)} className="px-3 py-2">
           <Text className="text-[#8CB5EC] font-semibold">Change type</Text>
         </TouchableOpacity>
