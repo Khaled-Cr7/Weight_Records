@@ -172,9 +172,9 @@ export default function ChallengeScreen() {
             <Panel>
               <Text className="text-[#C29BFF] text-xs font-extrabold tracking-widest">THE LIFT</Text>
               <Text className="text-[#F1F5FB] text-4xl font-black mt-2">
-                {cfg.targetValue} kg x {cfg.targetReps}
+                {cfg.targetValue > 0 ? `${cfg.targetValue} kg x ${cfg.targetReps}` : `${cfg.targetReps} reps`}
               </Text>
-              <Text className="text-[#DCE6F4] mt-1">{challenge.exercise?.name}</Text>
+              <Text className="text-[#DCE6F4] mt-1">{challenge.exercise?.name}{cfg.targetValue === 0 ? ' · bodyweight' : ''}</Text>
               <Text className="text-[#91A5C0] text-xs mt-3">
                 {challenge.ended ? 'Someone confirmed it. The challenge is over.' : 'Finish a workout with this lift, then confirm it. The first confirmed lift wins.'}
               </Text>

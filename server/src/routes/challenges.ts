@@ -55,7 +55,7 @@ const createSchema = z.discriminatedUnion(
       ...common,
       kind: z.literal("FIRST_TO_LIFT"),
       exerciseId: exerciseIdSchema,
-      targetValue: z.number({ error: "Enter the weight" }).positive("Enter the weight").max(1000, "That weight is too high"),
+      targetValue: z.number({ error: "Enter the weight" }).min(0, "Enter the weight").max(1000, "That weight is too high"), // 0 = bodyweight only
       targetReps: z.number({ error: "Enter the reps" }).int().min(1, "At least 1 rep").max(100),
       days: days(180),
     }),
@@ -115,9 +115,17 @@ router.post("/", createLimiter, async (req, res) => {
         res.status(400).json({ error: "Training time can't be limited to one exercise or muscle" });
         return;
       }
-      if (exerciseId && !(await prisma.exercise.findUnique({ where: { id: exerciseId }, select: { id: true } }))) {
-        res.status(400).json({ error: "Exercise not found" });
-        return;
+      if (exerciseId) {
+        const found = await prisma.exercise.findUnique({ where: { id: exerciseId }, select: { id: true, equipment: true } });
+        if (!found) {
+          res.status(400).json({ error: "Exercise not found" });
+          return;
+        }
+        // A target of 0 kg means bodyweight, which only makes sense for bodyweight exercises
+        if (input.kind === "FIRST_TO_LIFT" && input.targetValue === 0 && found.equipment !== "body only") {
+          res.status(400).json({ error: "Enter the weight" });
+          return;
+        }
       }
     }
 

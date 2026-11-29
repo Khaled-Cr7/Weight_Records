@@ -129,7 +129,7 @@ export function ruleOf(ch: Core): string {
       return `${ch.perWeek} days a week · ${ch.weeks} ${ch.weeks === 1 ? "week" : "weeks"} · ${lives === 0 ? "no lives" : `${lives} ${lives === 1 ? "life" : "lives"}`}`;
     }
     case "FIRST_TO_LIFT":
-      return `${ch.exercise?.name ?? ""} · ${fmtKg(num(ch.targetValue))} x ${ch.targetReps}`;
+      return `${ch.exercise?.name ?? ""} · ${num(ch.targetValue) > 0 ? `${fmtKg(num(ch.targetValue))} x ${ch.targetReps}` : `${ch.targetReps} reps, bodyweight`}`;
     case "BEST_LIFT":
       return `${ch.exercise?.name ?? ""} · ${ch.liftMeasure ? MEASURE_TITLE[ch.liftMeasure as LiftMeasure] : ""}`;
   }
@@ -150,10 +150,13 @@ function rankSorted<T>(items: T[], same: (a: T, b: T) => boolean): number[] {
 
 // ---------- counting workouts ----------
 
-type Contribution = { userId: string; at: Date; amount: number };
+export type Contribution = { userId: string; at: Date; amount: number };
 
-// What each finished workout adds to the challenge's metric (oldest first)
-async function contributions(ch: Core, userIds: string[]): Promise<Contribution[]> {
+// What is counted and over which time (a challenge, or a leaderboard period)
+export type Counting = Pick<Core, "metric" | "exerciseId" | "muscle" | "startAt" | "endAt">;
+
+// What each finished workout adds to the metric (oldest first)
+export async function contributions(ch: Counting, userIds: string[]): Promise<Contribution[]> {
   if (userIds.length === 0 || !ch.metric) return [];
   const metric = ch.metric as Metric;
   const base = { userId: { in: userIds }, status: "COMPLETED" as const, finishedAt: { gte: ch.startAt, lt: ch.endAt } };
@@ -358,7 +361,7 @@ export async function computeBoard(ch: Core, viewerId: string): Promise<Board> {
 
       const describe = (claim: (typeof claims)[number]) => {
         const w = num(claim.weightKg);
-        if (ch.kind === "FIRST_TO_LIFT") return { label: `${fmtKg(w)} x ${claim.reps}`, sub: null };
+        if (ch.kind === "FIRST_TO_LIFT") return { label: w > 0 ? `${fmtKg(w)} x ${claim.reps}` : `${claim.reps} reps`, sub: w > 0 ? null : "bodyweight" };
         if (measure === "ONE_RM") return { label: `~${fmtKg(num(claim.value))}`, sub: `${fmtKg(w)} x ${claim.reps}` };
         if (measure === "MOST_REPS") return { label: `${claim.reps} reps`, sub: w > 0 ? `at ${fmtKg(w)}` : "bodyweight" };
         return { label: fmtKg(w), sub: `x ${claim.reps}` };

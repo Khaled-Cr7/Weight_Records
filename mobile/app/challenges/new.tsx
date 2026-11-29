@@ -72,7 +72,7 @@ export default function NewChallenge() {
   const [metric, setMetric] = useState<ChallengeMetric>('WORKOUTS');
   const [focus, setFocus] = useState<'ALL' | 'EXERCISE' | 'MUSCLE'>('ALL');
   const [muscle, setMuscle] = useState('chest');
-  const [exercise, setExercise] = useState<{ id: string; name: string } | null>(null);
+  const [exercise, setExercise] = useState<{ id: string; name: string; bodyOnly: boolean } | null>(null);
   const [days, setDays] = useState(7);
   const [target, setTarget] = useState('');
   const [weight, setWeight] = useState('100');
@@ -93,7 +93,13 @@ export default function NewChallenge() {
         .catch(() => setFriends([]));
       // Back from the exercise library
       const chosen = useExercisePicker.getState().take();
-      if (chosen.length > 0) setExercise({ id: chosen[0].id, name: chosen[0].name });
+      if (chosen.length > 0) {
+        const bodyOnly = chosen[0].equipment === 'body only';
+        setExercise({ id: chosen[0].id, name: chosen[0].name, bodyOnly });
+        // Bodyweight exercises start as "reps only"; barbell lifts start at a normal weight
+        setWeight((w) => (bodyOnly ? '0' : w === '0' ? '100' : w));
+        setMeasure((m) => (bodyOnly ? 'MOST_REPS' : m === 'MOST_REPS' ? 'HEAVIEST' : m));
+      }
     }, [])
   );
 
@@ -126,7 +132,7 @@ export default function NewChallenge() {
       case 'STREAK':
         return `${perWeek} days a week`;
       case 'FIRST_TO_LIFT':
-        return `${exercise?.name ?? 'Lift'} ${weight} kg`;
+        return exercise?.bodyOnly && !(parseFloat(weight.replace(',', '.')) > 0) ? `${exercise.name} ${reps} reps` : `${exercise?.name ?? 'Lift'} ${weight} kg`;
       case 'BEST_LIFT':
         return `Best ${exercise?.name ?? 'lift'}`;
       case 'TARGET_RACE':
@@ -172,8 +178,9 @@ export default function NewChallenge() {
     if (kind === 'FIRST_TO_LIFT') {
       const w = parseFloat(weight.replace(',', '.'));
       const r = parseInt(reps, 10);
-      if (!w || w <= 0) return Alert.alert('Set the weight', 'Enter the weight to lift.');
-      body.targetValue = w;
+      const added = Number.isFinite(w) ? w : 0;
+      if (exercise?.bodyOnly ? added < 0 : added <= 0) return Alert.alert('Set the weight', 'Enter the weight to lift.');
+      body.targetValue = added;
       body.targetReps = r > 0 ? r : 1;
     }
     if (kind === 'BEST_LIFT') body.liftMeasure = measure;
@@ -322,10 +329,13 @@ export default function NewChallenge() {
 
           {kind === 'FIRST_TO_LIFT' ? (
             <>
-              <Label text="The lift to reach" hint="Weight and reps. The set must be a working set (not a warm-up)." />
+              <Label
+                text="The lift to reach"
+                hint={exercise?.bodyOnly ? 'Reps to reach. Leave the weight at 0 for bodyweight, or add weight for a harder target. Working sets only.' : 'Weight and reps. The set must be a working set (not a warm-up).'}
+              />
               <View className="flex-row">
                 <View className="flex-1 mr-2">
-                  <Text className="text-[#91A5C0] text-xs mb-1">KG</Text>
+                  <Text className="text-[#91A5C0] text-xs mb-1">{exercise?.bodyOnly ? 'ADDED KG' : 'KG'}</Text>
                   <StepperInput value={weight} onChangeText={setWeight} onMinus={() => setWeight(bump(weight, -2.5, 0))} onPlus={() => setWeight(bump(weight, 2.5, 0))} decimal />
                 </View>
                 <View className="flex-1">
@@ -339,8 +349,15 @@ export default function NewChallenge() {
           {kind === 'BEST_LIFT' ? (
             <>
               <Label text="What counts as best?" />
-              {MEASURES.map((m) => (
-                <Choice key={m.key} title={m.title} hint={m.hint} on={measure === m.key} onPress={() => setMeasure(m.key)} color={accent} />
+              {(exercise?.bodyOnly ? [...MEASURES].sort((a, b) => (a.key === 'MOST_REPS' ? -1 : b.key === 'MOST_REPS' ? 1 : 0)) : MEASURES).map((m) => (
+                <Choice
+                  key={m.key}
+                  title={exercise?.bodyOnly && m.key === 'HEAVIEST' ? 'Heaviest added weight' : exercise?.bodyOnly && m.key === 'ONE_RM' ? 'Best estimated 1RM (added weight)' : m.title}
+                  hint={exercise?.bodyOnly && m.key === 'MOST_REPS' ? 'Reps in one set, with or without added weight' : exercise?.bodyOnly ? 'Only sets with added weight count' : m.hint}
+                  on={measure === m.key}
+                  onPress={() => setMeasure(m.key)}
+                  color={accent}
+                />
               ))}
             </>
           ) : null}
