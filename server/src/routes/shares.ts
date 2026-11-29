@@ -46,7 +46,7 @@ function snapRoutine(row: RoutineCopyRow): SnapRoutine {
       restSeconds: exercise.restSeconds,
       sets: exercise.sets.map((set) => ({
         setType: set.setType,
-        targetWeightKg: set.targetWeightKg === null ? null : Number(set.targetWeightKg),
+        targetWeightKg: null, // weights are personal: a shared template only keeps sets, types and reps
         repMode: set.repMode,
         targetReps: set.targetReps,
         targetRepsMin: set.targetRepsMin,
@@ -224,7 +224,7 @@ router.get("/:id", async (req, res) => {
               equipment: byId.get(exercise.exerciseId)?.equipment ?? null,
               notes: exercise.notes,
               restSeconds: exercise.restSeconds,
-              sets: exercise.sets,
+              sets: exercise.sets.map((set) => ({ ...set, targetWeightKg: null })),
             })),
         })),
       },
@@ -275,7 +275,7 @@ router.post("/:id/save", async (req, res) => {
               create: exercise.sets.map((set, setIndex) => ({
                 setOrder: setIndex + 1,
                 setType: set.setType,
-                targetWeightKg: set.targetWeightKg,
+                targetWeightKg: null,
                 repMode: set.repMode,
                 targetReps: set.targetReps,
                 targetRepsMin: set.targetRepsMin,
