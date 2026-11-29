@@ -150,7 +150,6 @@ export default function TabLayout() {
       {/* Keep existing screens accessible, but hide their tabs */}
       <Tabs.Screen name="message" options={{ href: null }} />
       <Tabs.Screen name="friends" options={{ href: null }} />
-      <Tabs.Screen name="profile" options={{ href: null }} />
     </Tabs>
   );
 }

@@ -23,7 +23,7 @@ function Row({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; l
   );
 }
 
-export default function Profile() {
+export default function MyProfile() {
   const router = useRouter();
   const user = useAuth((state) => state.user);
   const signOut = useAuth((state) => state.signOut);
@@ -44,7 +44,7 @@ export default function Profile() {
     <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 60 }}>
         <TouchableOpacity
-          onPress={() => router.replace('/(tabs)')}
+          onPress={() => router.back()}
           activeOpacity={0.8}
           className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center mb-4"
         >
@@ -61,7 +61,7 @@ export default function Profile() {
         <View className="mt-6 mb-6">{stats ? <ProfileStats stats={stats} /> : null}</View>
 
         <Row icon="create-outline" label="Edit profile" onPress={() => router.push('/profile-edit')} />
-        <Row icon="people-outline" label="Friends" onPress={() => router.push('/(tabs)/social')} />
+        <Row icon="people-outline" label="Friends" onPress={() => router.replace('/(tabs)/social')} />
         <Row icon="ban-outline" label="Blocked users" onPress={() => router.push('/blocked')} />
 
         <TouchableOpacity onPress={signOut} className="flex-row items-center justify-center gap-2 mt-6 py-4">

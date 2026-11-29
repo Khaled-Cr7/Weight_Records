@@ -77,7 +77,7 @@ export default function Home() {
           </View>
 
           <TouchableOpacity
-            onPress={() => router.push('/(tabs)/profile')}
+            onPress={() => router.push('/my-profile')}
             className="w-11 h-11 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
           >
             <Ionicons
