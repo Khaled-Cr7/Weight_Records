@@ -354,6 +354,38 @@ export default function WorkoutScreen() {
     }
   };
 
+
+  // Names and notes save by themselves a moment after you stop typing, and always before you leave
+  const flushNotes = async () => {
+    await saveName();
+    await saveNotes();
+    if (workout) for (const exercise of workout.exercises) await saveExerciseNote(exercise);
+  };
+
+  useEffect(() => {
+    if (!workout) return;
+    const timer = setTimeout(() => {
+      saveName();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [nameText]);
+
+  useEffect(() => {
+    if (!workout) return;
+    const timer = setTimeout(() => {
+      saveNotes();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [notesText]);
+
+  useEffect(() => {
+    if (!workout) return;
+    const timer = setTimeout(() => {
+      workout.exercises.forEach((exercise) => saveExerciseNote(exercise));
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [exerciseNotes]);
+
   // ---- Typing, stepping and ticking sets ----
   // Saves typed weight/reps when the user leaves a box
   const commitInputs = async (set: WorkoutSet, showWeight: boolean) => {
@@ -623,7 +655,8 @@ export default function WorkoutScreen() {
   const completedCount = allSets.filter((set) => set.isCompleted).length;
   const incompleteCount = allSets.length - completedCount;
 
-  const openFinish = () => {
+  const openFinish = async () => {
+    await flushNotes();
     if (completedCount === 0) {
       Alert.alert('Nothing to save yet', 'Complete at least one set first, or discard the workout.');
       return;
@@ -636,6 +669,7 @@ export default function WorkoutScreen() {
     if (!workout || busy) return;
     setBusy(true);
     try {
+      await flushNotes();
       await WorkoutService.finish(workout.id, workout.sourceRoutineId ? updateRoutine : false);
       setFinishing(false);
       router.replace({ pathname: '/workout/summary', params: { id: workout.id, done: '1' } } as any);
@@ -702,7 +736,10 @@ export default function WorkoutScreen() {
         >
           <View className="flex-row items-center">
             <TouchableOpacity
-              onPress={() => router.replace('/(tabs)/training' as any)}
+              onPress={async () => {
+                await flushNotes();
+                router.replace('/(tabs)/training' as any);
+              }}
               activeOpacity={0.8}
               className="w-11 h-11 rounded-full bg-[#0F1B2E] border border-[#2F4A74] items-center justify-center"
             >

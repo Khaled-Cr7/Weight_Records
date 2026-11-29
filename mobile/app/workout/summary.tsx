@@ -114,8 +114,12 @@ export default function WorkoutSummaryScreen() {
         <Text className="text-[#91A5C0] text-sm mt-1">{formatDate(workout.finishedAt ?? workout.startedAt)}</Text>
 
         {workout.notes ? (
-          <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-3 mt-4">
-            <Text className="text-[#DCE6F4] text-sm leading-5">{workout.notes}</Text>
+          <View className="bg-[#1A2740] border border-[#344C66] rounded-2xl p-3 mt-4">
+            <View className="flex-row items-center">
+              <Ionicons name="create-outline" size={14} color="#8CB5EC" />
+              <Text className="text-[#8CB5EC] text-[10px] font-bold tracking-widest ml-1.5">YOUR NOTE FOR THIS WORKOUT</Text>
+            </View>
+            <Text className="text-[#DCE6F4] text-sm leading-5 mt-2">{workout.notes}</Text>
           </View>
         ) : null}
 
@@ -139,7 +143,15 @@ export default function WorkoutSummaryScreen() {
         {workout.exercises.map((exercise) => (
           <View key={exercise.id} className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mt-4">
             <Text className="text-[#F1F5FB] font-bold">{exercise.exercise.name}</Text>
-            {exercise.notes ? <Text className="text-[#91A5C0] text-xs mt-1 leading-4">{exercise.notes}</Text> : null}
+            {exercise.notes ? (
+              <View className="flex-row items-start bg-[#1A2740] border border-[#344C66] rounded-xl px-3 py-2 mt-2">
+                <Ionicons name="bulb-outline" size={14} color="#8CB5EC" style={{ marginTop: 2 }} />
+                <Text className="flex-1 text-[#C9D8EE] text-xs leading-4 ml-2">
+                  <Text className="text-[#8CB5EC] font-bold">{'Your note: '}</Text>
+                  {exercise.notes}
+                </Text>
+              </View>
+            ) : null}
             {exercise.sets
               .filter((set) => set.isCompleted)
               .map((set, index, list) => {

@@ -2,6 +2,8 @@ import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api';
 import type { RepMode, SetType } from './types/program';
 import type {
   ExerciseStats,
+  HistoryFilters,
+  HistoryPage,
   Workout,
   WorkoutListItem,
   WorkoutSetCore,
@@ -26,9 +28,18 @@ export const WorkoutService = {
     return apiGet<Workout>(`/api/workouts/${enc(id)}`);
   },
 
-  // Finished workouts, newest first
-  history: (limit = 20, offset = 0): Promise<{ total: number; items: WorkoutListItem[] }> => {
-    return apiGet<{ total: number; items: WorkoutListItem[] }>('/api/workouts', { limit, offset });
+  // Finished workouts, newest first by default
+  history: (limit = 20, offset = 0, filters: HistoryFilters = {}): Promise<HistoryPage> => {
+    return apiGet<HistoryPage>('/api/workouts', {
+      limit,
+      offset,
+      q: filters.q?.trim(),
+      from: filters.from,
+      to: filters.to,
+      muscle: filters.muscle,
+      hasNote: filters.hasNote ? '1' : undefined,
+      order: filters.order === 'oldest' ? 'oldest' : undefined,
+    });
   },
 
   // Your records and recent sessions for one exercise

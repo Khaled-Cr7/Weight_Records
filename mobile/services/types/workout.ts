@@ -65,6 +65,8 @@ export interface WorkoutSummary {
 export interface WorkoutListItem {
   id: string;
   name: string;
+  notes: string | null;
+  muscles: string[];
   startedAt: string;
   finishedAt: string | null;
   durationSeconds: number | null;
@@ -94,4 +96,19 @@ export interface ExerciseStats {
     date: string;
     sets: { setType: 'NORMAL' | 'WARMUP' | 'DROP'; weightKg: number | null; reps: number | null }[];
   }[];
+}
+
+export interface HistoryFilters {
+  q?: string;
+  from?: string; // ISO date
+  to?: string;
+  muscle?: string;
+  hasNote?: boolean;
+  order?: 'newest' | 'oldest';
+}
+
+export interface HistoryPage {
+  total: number;
+  summary: { workouts: number; totalSeconds: number; totalSets: number; volumeKg: number };
+  items: WorkoutListItem[];
 }

@@ -157,51 +157,106 @@ router.get("/active", async (req, res) => {
   }
 });
 
-// GET /api/workouts  -> finished workouts, newest first
+// GET /api/workouts  -> finished workouts (newest first by default)
+// Filters: q (workout name, note or exercise name), from / to (ISO dates), muscle, hasNote=1, order=oldest
 router.get("/", async (req, res) => {
   try {
     const userId = req.userId as string;
     const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
     const offset = Math.max(Number(req.query.offset) || 0, 0);
-    const where = { userId, status: "COMPLETED" as const };
 
-    const [total, rows] = await Promise.all([
+    const text = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, 100) : "");
+    const date = (value: unknown) => {
+      const time = typeof value === "string" ? Date.parse(value) : NaN;
+      return Number.isNaN(time) ? null : new Date(time);
+    };
+    const q = text(req.query.q);
+    const muscle = text(req.query.muscle).toLowerCase();
+    const from = date(req.query.from);
+    const to = date(req.query.to);
+
+    const where: Prisma.WorkoutSessionWhereInput = {
+      userId,
+      status: "COMPLETED",
+      ...(from || to ? { startedAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
+      ...(req.query.hasNote === "1" ? { notes: { not: null } } : {}),
+      ...(muscle ? { exercises: { some: { exercise: { primaryMuscles: { has: muscle } } } } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { name: { contains: q, mode: "insensitive" } },
+              { notes: { contains: q, mode: "insensitive" } },
+              { exercises: { some: { exercise: { name: { contains: q, mode: "insensitive" } } } } },
+            ],
+          }
+        : {}),
+    };
+
+    const [total, rows, allSets, durations] = await Promise.all([
       prisma.workoutSession.count({ where }),
       prisma.workoutSession.findMany({
         where,
-        orderBy: { startedAt: "desc" },
+        orderBy: { startedAt: req.query.order === "oldest" ? "asc" : "desc" },
         take: limit,
         skip: offset,
         select: {
           id: true,
           name: true,
+          notes: true,
           startedAt: true,
           finishedAt: true,
           durationSeconds: true,
           exercises: {
             orderBy: { sortOrder: "asc" },
             select: {
-              exercise: { select: { name: true } },
+              exercise: { select: { name: true, primaryMuscles: true } },
               sets: { where: { isCompleted: true }, select: { weightKg: true, reps: true } },
             },
           },
         },
       }),
+      // Totals for everything that matches the filters (not only this page)
+      prisma.sessionSet.findMany({
+        where: { isCompleted: true, sessionExercise: { session: where } },
+        select: { weightKg: true, reps: true },
+      }),
+      prisma.workoutSession.aggregate({ where, _sum: { durationSeconds: true } }),
     ]);
+
+    const volumeOf = (sets: { weightKg: Prisma.Decimal | null; reps: number | null }[]) =>
+      Math.round(sets.reduce((sum, set) => sum + Number(set.weightKg ?? 0) * (set.reps ?? 0), 0) * 100) / 100;
 
     res.json({
       total,
+      summary: {
+        workouts: total,
+        totalSeconds: durations._sum.durationSeconds ?? 0,
+        totalSets: allSets.length,
+        volumeKg: volumeOf(allSets),
+      },
       items: rows.map((row) => {
         const sets = row.exercises.flatMap((item) => item.sets);
+
+        // The muscles trained most in this workout (by number of sets)
+        const muscleSets = new Map<string, number>();
+        for (const item of row.exercises) {
+          for (const name of item.exercise.primaryMuscles.slice(0, 1)) {
+            muscleSets.set(name, (muscleSets.get(name) ?? 0) + item.sets.length);
+          }
+        }
+        const muscles = [...muscleSets.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name]) => name);
+
         return {
           id: row.id,
           name: row.name,
+          notes: row.notes,
           startedAt: row.startedAt,
           finishedAt: row.finishedAt,
           durationSeconds: row.durationSeconds,
           exerciseNames: row.exercises.map((item) => item.exercise.name),
+          muscles,
           setCount: sets.length,
-          volumeKg: Math.round(sets.reduce((sum, set) => sum + Number(set.weightKg ?? 0) * (set.reps ?? 0), 0) * 100) / 100,
+          volumeKg: volumeOf(sets),
         };
       }),
     });

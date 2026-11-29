@@ -172,6 +172,38 @@ export default function EditWorkoutScreen() {
     }
   };
 
+
+  // Names and notes save by themselves a moment after you stop typing, and always before you leave
+  const flushNotes = async () => {
+    await saveName();
+    await saveNotes();
+    if (workout) for (const exercise of workout.exercises) await saveExerciseNote(exercise);
+  };
+
+  useEffect(() => {
+    if (!workout) return;
+    const timer = setTimeout(() => {
+      saveName();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [nameText]);
+
+  useEffect(() => {
+    if (!workout) return;
+    const timer = setTimeout(() => {
+      saveNotes();
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [notesText]);
+
+  useEffect(() => {
+    if (!workout) return;
+    const timer = setTimeout(() => {
+      workout.exercises.forEach((exercise) => saveExerciseNote(exercise));
+    }, 700);
+    return () => clearTimeout(timer);
+  }, [exerciseNotes]);
+
   // Saves typed numbers when the user leaves a box
   const commitInputs = async (set: WorkoutSet, showWeight: boolean) => {
     const typed = inputs[set.id];
@@ -232,7 +264,10 @@ export default function EditWorkoutScreen() {
     ]);
   };
 
-  const done = () => router.back();
+  const done = async () => {
+    await flushNotes();
+    router.back();
+  };
 
   if (status === 'loading') {
     return (
