@@ -1,7 +1,8 @@
+import type { Request, Response } from "express";
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
-import type { Prisma } from "../../generated/prisma/client.js";
+import { candidateFor, computeBoard, coreSelect, DAY_MS, ruleOf, type Core, type Row } from "../lib/challengeEngine.js";
 import { prisma } from "../lib/prisma.js";
 import { blockedIdsFor, isBlockedEitherWay, publicUserSelect, sortedPair, UUID_RE } from "../lib/social.js";
 
@@ -9,100 +10,115 @@ const router = Router();
 
 const MAX_MEMBERS = 10; // including the creator
 const MAX_ACTIVE_PER_USER = 10;
-const DAY_MS = 24 * 3600 * 1000;
 
 const createLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
-  limit: 30,
+  limit: process.env.NODE_ENV === "test" ? 1000 : 30,
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { error: "You are creating too many challenges. Please try again later." },
 });
 
-type Metric = "WORKOUTS" | "VOLUME" | "SETS" | "DURATION";
+export const MUSCLES = [
+  "abdominals", "abductors", "adductors", "biceps", "calves", "chest", "forearms", "glutes", "hamstrings",
+  "lats", "lower back", "middle back", "neck", "quadriceps", "shoulders", "traps", "triceps",
+] as const;
 
-// Score of each user: finished workouts (and their completed, non-warm-up sets) between start and end
-async function scoresFor(metric: Metric, start: Date, end: Date, userIds: string[]): Promise<Map<string, number>> {
-  const scores = new Map<string, number>(userIds.map((id) => [id, 0]));
-  if (userIds.length === 0) return scores;
+// ---------- creating ----------
 
-  const sessionWhere = { userId: { in: userIds }, status: "COMPLETED" as const, finishedAt: { gte: start, lt: end } };
+const metricSchema = z.enum(["WORKOUTS", "VOLUME", "SETS", "DURATION", "REPS"], { error: "Choose what to count" });
+const exerciseIdSchema = z.string({ error: "Choose an exercise" }).min(1, "Choose an exercise").max(100);
+const filterFields = {
+  exerciseId: exerciseIdSchema.optional(),
+  muscle: z.enum(MUSCLES).optional(),
+};
+const days = (max: number) => z.number({ error: "Choose how long it lasts" }).int().min(1, "At least 1 day").max(max, `At most ${max} days`);
 
-  if (metric === "WORKOUTS" || metric === "DURATION") {
-    const rows = await prisma.workoutSession.groupBy({
-      by: ["userId"],
-      where: sessionWhere,
-      _count: { _all: true },
-      _sum: { durationSeconds: true },
-    });
-    for (const row of rows) scores.set(row.userId, metric === "WORKOUTS" ? row._count._all : row._sum.durationSeconds ?? 0);
-    return scores;
-  }
-
-  const sets = await prisma.sessionSet.findMany({
-    where: { isCompleted: true, setType: { not: "WARMUP" }, sessionExercise: { session: sessionWhere } },
-    select: { weightKg: true, reps: true, sessionExercise: { select: { session: { select: { userId: true } } } } },
-  });
-  for (const set of sets) {
-    const userId = set.sessionExercise.session.userId;
-    const add = metric === "SETS" ? 1 : Number(set.weightKg ?? 0) * (set.reps ?? 0);
-    scores.set(userId, (scores.get(userId) ?? 0) + add);
-  }
-  for (const [id, value] of scores) scores.set(id, Math.round(value * 100) / 100);
-  return scores;
-}
-
-type Row = { user: { id: string; username: string; displayName: string | null; avatarKey: string | null }; value: number; rank: number };
-
-// Joined members ranked by score (equal scores share a rank); people the viewer blocked, or who blocked them, are left out
-async function leaderboard(
-  challenge: { id: string; metric: Metric; startAt: Date; endAt: Date },
-  viewerId: string
-): Promise<Row[]> {
-  const hidden = new Set(await blockedIdsFor(viewerId));
-  const members = await prisma.challengeMember.findMany({
-    where: { challengeId: challenge.id, status: "JOINED" },
-    select: { user: { select: publicUserSelect } },
-  });
-  const visible = members.map((m) => m.user).filter((user) => !hidden.has(user.id));
-  const scores = await scoresFor(challenge.metric, challenge.startAt, challenge.endAt, visible.map((u) => u.id));
-
-  const sorted = visible
-    .map((user) => ({ user, value: scores.get(user.id) ?? 0 }))
-    .sort((a, b) => b.value - a.value || a.user.username.localeCompare(b.user.username));
-
-  return sorted.map((row, index) => ({
-    ...row,
-    rank: index > 0 && sorted[index - 1].value === row.value ? 0 : index + 1,
-  })).reduce<Row[]>((acc, row) => {
-    acc.push({ ...row, rank: row.rank === 0 ? acc[acc.length - 1].rank : row.rank });
-    return acc;
-  }, []);
-}
-
-const createSchema = z.object({
+const common = {
   name: z.string({ error: "Name is required" }).trim().min(1, "Name is required").max(60, "Name must be at most 60 characters"),
-  metric: z.enum(["WORKOUTS", "VOLUME", "SETS", "DURATION"], { error: "Choose what to compete on" }),
-  days: z.number({ error: "Choose how long it lasts" }).int().min(1, "At least 1 day").max(90, "At most 90 days"),
   friendIds: z.array(z.string().regex(UUID_RE, "Invalid id")).max(MAX_MEMBERS - 1, `At most ${MAX_MEMBERS - 1} friends`).default([]),
-});
+  tzOffsetMinutes: z.number().int().min(-840).max(840).default(0),
+};
 
-// POST /api/challenges  { name, metric, days, friendIds[] }  -> { id }
+const createSchema = z.discriminatedUnion(
+  "kind",
+  [
+    z.object({ ...common, kind: z.literal("RACE"), metric: metricSchema, days: days(90), ...filterFields }),
+    z.object({
+      ...common,
+      kind: z.literal("STREAK"),
+      perWeek: z.number({ error: "Choose the days per week" }).int().min(1, "At least 1 day a week").max(7, "At most 7 days a week"),
+      weeks: z.number({ error: "Choose how many weeks" }).int().min(1, "At least 1 week").max(12, "At most 12 weeks"),
+      lives: z.number().int().min(0).max(2).default(0),
+    }),
+    z.object({
+      ...common,
+      kind: z.literal("FIRST_TO_LIFT"),
+      exerciseId: exerciseIdSchema,
+      targetValue: z.number({ error: "Enter the weight" }).positive("Enter the weight").max(1000, "That weight is too high"),
+      targetReps: z.number({ error: "Enter the reps" }).int().min(1, "At least 1 rep").max(100),
+      days: days(180),
+    }),
+    z.object({
+      ...common,
+      kind: z.literal("BEST_LIFT"),
+      exerciseId: exerciseIdSchema,
+      liftMeasure: z.enum(["HEAVIEST", "ONE_RM", "MOST_REPS"], { error: "Choose what counts" }),
+      days: days(180),
+    }),
+    z.object({
+      ...common,
+      kind: z.literal("TARGET_RACE"),
+      metric: metricSchema,
+      targetValue: z.number({ error: "Enter the target" }).positive("Enter the target").max(10_000_000),
+      days: days(180),
+      ...filterFields,
+    }),
+    z.object({
+      ...common,
+      kind: z.literal("TEAM_GOAL"),
+      metric: metricSchema,
+      targetValue: z.number({ error: "Enter the goal" }).positive("Enter the goal").max(10_000_000),
+      days: days(180),
+      ...filterFields,
+    }),
+  ],
+  { error: "Choose a challenge type" }
+);
+
+// POST /api/challenges  -> { id }
 router.post("/", createLimiter, async (req, res) => {
   const parsed = createSchema.safeParse(req.body ?? {});
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
     return;
   }
+  const input = parsed.data;
 
   try {
     const me = req.userId as string;
-    const { name, metric, days } = parsed.data;
-    const friendIds = [...new Set(parsed.data.friendIds)];
-
+    const friendIds = [...new Set(input.friendIds)];
     if (friendIds.length === 0) {
       res.status(400).json({ error: "Invite at least one friend" });
       return;
+    }
+
+    // A filter is either one exercise or one muscle, and time cannot be split by exercise
+    if ("exerciseId" in input || "muscle" in input) {
+      const exerciseId = "exerciseId" in input ? input.exerciseId : undefined;
+      const muscle = "muscle" in input ? input.muscle : undefined;
+      if (exerciseId && muscle) {
+        res.status(400).json({ error: "Pick an exercise or a muscle, not both" });
+        return;
+      }
+      if (input.kind !== "FIRST_TO_LIFT" && input.kind !== "BEST_LIFT" && "metric" in input && input.metric === "DURATION" && (exerciseId || muscle)) {
+        res.status(400).json({ error: "Training time can't be limited to one exercise or muscle" });
+        return;
+      }
+      if (exerciseId && !(await prisma.exercise.findUnique({ where: { id: exerciseId }, select: { id: true } }))) {
+        res.status(400).json({ error: "Exercise not found" });
+        return;
+      }
     }
 
     const pairs = friendIds.filter((id) => id !== me).map((id) => sortedPair(me, id));
@@ -118,20 +134,41 @@ router.post("/", createLimiter, async (req, res) => {
 
     const now = new Date();
     const active = await prisma.challengeMember.count({
-      where: { userId: me, status: "JOINED", challenge: { endAt: { gt: now } } },
+      where: { userId: me, status: "JOINED", challenge: { endAt: { gt: now }, endedAt: null } },
     });
     if (active >= MAX_ACTIVE_PER_USER) {
       res.status(400).json({ error: `You can be in at most ${MAX_ACTIVE_PER_USER} active challenges` });
       return;
     }
 
+    // Streaks are counted in whole days of the creator's own time zone
+    const offset = input.tzOffsetMinutes * 60000;
+    let startAt = now;
+    let endAt: Date;
+    if (input.kind === "STREAK") {
+      startAt = new Date(Math.floor((now.getTime() + offset) / DAY_MS) * DAY_MS - offset);
+      endAt = new Date(startAt.getTime() + input.weeks * 7 * DAY_MS);
+    } else {
+      endAt = new Date(now.getTime() + input.days * DAY_MS);
+    }
+
     const challenge = await prisma.challenge.create({
       data: {
         creatorId: me,
-        name,
-        metric,
-        startAt: now,
-        endAt: new Date(now.getTime() + days * DAY_MS),
+        name: input.name,
+        kind: input.kind,
+        metric: "metric" in input ? input.metric : null,
+        exerciseId: "exerciseId" in input ? input.exerciseId ?? null : null,
+        muscle: "muscle" in input ? input.muscle ?? null : null,
+        targetValue: "targetValue" in input ? input.targetValue : null,
+        targetReps: "targetReps" in input ? input.targetReps : null,
+        liftMeasure: "liftMeasure" in input ? input.liftMeasure : null,
+        perWeek: "perWeek" in input ? input.perWeek : null,
+        weeks: "weeks" in input ? input.weeks : null,
+        lives: "lives" in input ? input.lives : null,
+        tzOffsetMinutes: input.tzOffsetMinutes,
+        startAt,
+        endAt,
         members: {
           create: [
             { userId: me, status: "JOINED", joinedAt: now },
@@ -149,15 +186,19 @@ router.post("/", createLimiter, async (req, res) => {
   }
 });
 
+// ---------- listing ----------
+
+const exerciseOf = (ch: Core) => (ch.exercise ? { id: ch.exercise.id, name: ch.exercise.name } : null);
+
 const listSelect = {
-  id: true,
-  name: true,
-  metric: true,
-  startAt: true,
-  endAt: true,
+  ...coreSelect,
   creator: { select: publicUserSelect },
   _count: { select: { members: { where: { status: "JOINED" as const } } } },
-} satisfies Prisma.ChallengeSelect;
+};
+
+function toRowJson(row: Row) {
+  return { user: row.user, value: row.value, rank: row.rank, label: row.label, sub: row.sub, at: row.at, badge: row.badge, progress: row.progress };
+}
 
 // GET /api/challenges  -> { invites, active, past }
 router.get("/", async (req, res) => {
@@ -171,54 +212,121 @@ router.get("/", async (req, res) => {
       orderBy: { challenge: { endAt: "asc" } },
       select: { status: true, challenge: { select: listSelect } },
     });
-
-    const shape = async (m: (typeof memberships)[number], withRank: boolean) => {
-      const { _count, ...challenge } = m.challenge;
-      let myRank: number | null = null;
-      let myValue: number | null = null;
-      if (withRank) {
-        const board = await leaderboard(challenge, me);
-        const mine = board.find((row) => row.user.id === me);
-        myRank = mine?.rank ?? null;
-        myValue = mine?.value ?? null;
-      }
-      return { ...challenge, memberCount: _count.members, myRank, myValue, ended: challenge.endAt <= now };
-    };
-
     const visible = memberships.filter((m) => m.challenge.creator.id === me || !hidden.has(m.challenge.creator.id));
 
-    const invites = await Promise.all(
-      visible.filter((m) => m.status === "INVITED" && m.challenge.endAt > now).map((m) => shape(m, false))
-    );
-    const active = await Promise.all(visible.filter((m) => m.status === "JOINED" && m.challenge.endAt > now).map((m) => shape(m, true)));
-    const past = await Promise.all(
-      visible
-        .filter((m) => m.status === "JOINED" && m.challenge.endAt <= now)
-        .reverse()
-        .slice(0, 10)
-        .map((m) => shape(m, true))
-    );
+    const shape = async (m: (typeof memberships)[number], withBoard: boolean) => {
+      const { creator, _count, ...core } = m.challenge;
+      let ended = core.endedAt !== null || core.endAt <= now;
+      let endedAt: Date | null = core.endedAt;
+      let mine: Row | undefined;
+      if (withBoard) {
+        const board = await computeBoard(core, me);
+        ended = board.ended;
+        endedAt = board.endedAt;
+        mine = board.rows.find((row) => row.user.id === me);
+      }
+      return {
+        id: core.id,
+        name: core.name,
+        kind: core.kind,
+        metric: core.metric,
+        rule: ruleOf(core),
+        exercise: exerciseOf(core),
+        startAt: core.startAt,
+        endAt: ended && endedAt ? endedAt : core.endAt,
+        ended,
+        creator,
+        memberCount: _count.members,
+        myRank: mine?.rank ?? null,
+        myLabel: mine?.label ?? null,
+        myBadge: mine?.badge ?? null,
+        myProgress: mine?.progress ?? null,
+      };
+    };
 
-    res.json({ invites, active, past });
+    const invites = await Promise.all(
+      visible.filter((m) => m.status === "INVITED" && m.challenge.endedAt === null && m.challenge.endAt > now).map((m) => shape(m, false))
+    );
+    const joined = await Promise.all(visible.filter((m) => m.status === "JOINED").map((m) => shape(m, true)));
+
+    res.json({
+      invites,
+      active: joined.filter((item) => !item.ended),
+      past: joined
+        .filter((item) => item.ended)
+        .sort((a, b) => +new Date(b.endAt) - +new Date(a.endAt))
+        .slice(0, 10),
+    });
   } catch (error) {
     console.error("GET /api/challenges failed:", error);
     res.status(500).json({ error: "Could not load challenges" });
   }
 });
 
+// ---------- confirming lifts ----------
+
+function candidateJson(candidate: NonNullable<Awaited<ReturnType<typeof candidateFor>>>) {
+  return {
+    setId: candidate.setId,
+    weightKg: candidate.weightKg,
+    reps: candidate.reps,
+    value: candidate.value,
+    performedAt: candidate.performedAt,
+    workoutId: candidate.workoutId,
+    workoutName: candidate.workoutName,
+  };
+}
+
+// GET /api/challenges/claims/pending  -> lifts the user should confirm (shown after a workout)
+router.get("/claims/pending", async (req, res) => {
+  try {
+    const me = req.userId as string;
+    const now = new Date();
+    const memberships = await prisma.challengeMember.findMany({
+      where: {
+        userId: me,
+        status: "JOINED",
+        challenge: { kind: { in: ["FIRST_TO_LIFT", "BEST_LIFT"] }, endedAt: null, endAt: { gt: now } },
+      },
+      select: { challenge: { select: coreSelect } },
+    });
+
+    const items = [];
+    for (const { challenge } of memberships) {
+      const candidate = await candidateFor(challenge, me);
+      if (!candidate) continue;
+      items.push({
+        challengeId: challenge.id,
+        challengeName: challenge.name,
+        kind: challenge.kind,
+        rule: ruleOf(challenge),
+        exercise: exerciseOf(challenge),
+        liftMeasure: challenge.liftMeasure,
+        set: candidateJson(candidate),
+      });
+    }
+    res.json({ items });
+  } catch (error) {
+    console.error("GET /api/challenges/claims/pending failed:", error);
+    res.status(500).json({ error: "Could not check your lifts" });
+  }
+});
+
+// ---------- one challenge ----------
+
 // The user's membership row, or null (also null when the creator and the user blocked each other)
 async function findMembership(challengeId: string, me: string) {
   if (!UUID_RE.test(challengeId)) return null;
   const member = await prisma.challengeMember.findUnique({
     where: { challengeId_userId: { challengeId, userId: me } },
-    select: { id: true, status: true, challenge: { select: { id: true, name: true, metric: true, startAt: true, endAt: true, creatorId: true } } },
+    select: { id: true, status: true, joinedAt: true, challenge: { select: coreSelect } },
   });
   if (!member) return null;
   if (member.challenge.creatorId !== me && (await isBlockedEitherWay(me, member.challenge.creatorId))) return null;
   return member;
 }
 
-// GET /api/challenges/:id  -> the challenge with its leaderboard (members only)
+// GET /api/challenges/:id  -> the challenge with its board (members only)
 router.get("/:id", async (req, res) => {
   try {
     const me = req.userId as string;
@@ -228,29 +336,41 @@ router.get("/:id", async (req, res) => {
       return;
     }
 
-    const challenge = member.challenge;
-    const isCreator = challenge.creatorId === me;
-    const [board, creator, invitedRows] = await Promise.all([
-      leaderboard(challenge, me),
-      prisma.user.findUnique({ where: { id: challenge.creatorId }, select: publicUserSelect }),
-      prisma.challengeMember.findMany({
-        where: { challengeId: challenge.id, status: "INVITED" },
-        select: { user: { select: publicUserSelect } },
-      }),
+    const ch = member.challenge;
+    const isCreator = ch.creatorId === me;
+    const [board, creator, invitedRows, candidate] = await Promise.all([
+      computeBoard(ch, me),
+      prisma.user.findUnique({ where: { id: ch.creatorId }, select: publicUserSelect }),
+      prisma.challengeMember.findMany({ where: { challengeId: ch.id, status: "INVITED" }, select: { user: { select: publicUserSelect } } }),
+      member.status === "JOINED" ? candidateFor(ch, me) : Promise.resolve(null),
     ]);
 
-    const ended = challenge.endAt <= new Date();
     res.json({
-      id: challenge.id,
-      name: challenge.name,
-      metric: challenge.metric,
-      startAt: challenge.startAt,
-      endAt: challenge.endAt,
-      ended,
+      id: ch.id,
+      name: ch.name,
+      kind: ch.kind,
+      metric: ch.metric,
+      rule: ruleOf(ch),
+      exercise: exerciseOf(ch),
+      config: {
+        muscle: ch.muscle,
+        targetValue: ch.targetValue === null ? null : Number(ch.targetValue),
+        targetReps: ch.targetReps,
+        liftMeasure: ch.liftMeasure,
+        perWeek: ch.perWeek,
+        weeks: ch.weeks,
+        lives: ch.lives,
+      },
+      startAt: ch.startAt,
+      endAt: board.ended && board.endedAt ? board.endedAt : ch.endAt,
+      ended: board.ended,
       creator,
       isCreator,
       myStatus: member.status,
-      leaderboard: board,
+      leaderboard: board.rows.map(toRowJson),
+      team: board.team,
+      streak: board.streak,
+      pendingClaim: candidate ? candidateJson(candidate) : null,
       waiting: isCreator ? invitedRows.map((row) => row.user) : [],
       waitingCount: invitedRows.length,
     });
@@ -260,7 +380,121 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-// POST /api/challenges/:id/join
+const claimSchema = z.object({ sessionSetId: z.string().regex(UUID_RE, "Invalid set") });
+
+// POST /api/challenges/:id/claims  { sessionSetId }  -> the member confirms the lift
+router.post("/:id/claims", async (req, res) => {
+  const parsed = claimSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid set" });
+    return;
+  }
+  try {
+    const me = req.userId as string;
+    const member = await findMembership(req.params.id, me);
+    if (!member || member.status !== "JOINED") {
+      res.status(404).json({ error: "Challenge not found" });
+      return;
+    }
+    const ch = member.challenge;
+    if (ch.kind !== "FIRST_TO_LIFT" && ch.kind !== "BEST_LIFT") {
+      res.status(400).json({ error: "This challenge has no lifts to confirm" });
+      return;
+    }
+    if (ch.endedAt !== null || ch.endAt <= new Date()) {
+      res.status(409).json({ error: "This challenge has ended" });
+      return;
+    }
+
+    // Only the lift the app asked about counts (its values come from the workout, not from the request)
+    const candidate = await candidateFor(ch, me);
+    if (!candidate || candidate.setId !== parsed.data.sessionSetId) {
+      res.status(409).json({ error: "That lift can't be confirmed (it changed or was already handled)" });
+      return;
+    }
+
+    await prisma.challengeClaim.create({
+      data: {
+        challengeId: ch.id,
+        userId: me,
+        sessionSetId: candidate.setId,
+        status: "CONFIRMED",
+        weightKg: candidate.weightKg,
+        reps: candidate.reps,
+        value: candidate.value,
+        performedAt: candidate.performedAt,
+      },
+    });
+
+    // First to lift: the first confirmation ends the challenge
+    let won = false;
+    if (ch.kind === "FIRST_TO_LIFT") {
+      const result = await prisma.challenge.updateMany({ where: { id: ch.id, endedAt: null }, data: { endedAt: new Date() } });
+      won = result.count === 1;
+    }
+
+    res.status(201).json({ ok: true, won });
+  } catch (error) {
+    if ((error as { code?: string }).code === "P2002") {
+      res.status(409).json({ error: "That lift was already handled" });
+      return;
+    }
+    console.error("POST /api/challenges/:id/claims failed:", error);
+    res.status(500).json({ error: "Could not confirm the lift" });
+  }
+});
+
+// POST /api/challenges/:id/claims/dismiss  { sessionSetId }  -> "that's not right / don't count it"
+router.post("/:id/claims/dismiss", async (req, res) => {
+  const parsed = claimSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: "Invalid set" });
+    return;
+  }
+  try {
+    const me = req.userId as string;
+    const member = await findMembership(req.params.id, me);
+    if (!member || member.status !== "JOINED" || !member.challenge.exerciseId) {
+      res.status(404).json({ error: "Challenge not found" });
+      return;
+    }
+    const ch = member.challenge;
+    const set = await prisma.sessionSet.findFirst({
+      where: {
+        id: parsed.data.sessionSetId,
+        isCompleted: true,
+        sessionExercise: { exerciseId: ch.exerciseId as string, session: { userId: me, status: "COMPLETED" } },
+      },
+      select: { weightKg: true, reps: true, sessionExercise: { select: { session: { select: { finishedAt: true } } } } },
+    });
+    if (!set) {
+      res.status(404).json({ error: "Set not found" });
+      return;
+    }
+
+    await prisma.challengeClaim.upsert({
+      where: { challengeId_userId_sessionSetId: { challengeId: ch.id, userId: me, sessionSetId: parsed.data.sessionSetId } },
+      create: {
+        challengeId: ch.id,
+        userId: me,
+        sessionSetId: parsed.data.sessionSetId,
+        status: "DISMISSED",
+        weightKg: set.weightKg ?? 0,
+        reps: set.reps ?? 0,
+        value: 0,
+        performedAt: set.sessionExercise.session.finishedAt ?? new Date(),
+      },
+      update: {},
+    });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error("POST /api/challenges/:id/claims/dismiss failed:", error);
+    res.status(500).json({ error: "Could not dismiss the lift" });
+  }
+});
+
+// ---------- joining, leaving, deleting ----------
+
 router.post("/:id/join", async (req, res) => {
   try {
     const me = req.userId as string;
@@ -274,11 +508,13 @@ router.post("/:id/join", async (req, res) => {
       return;
     }
     const now = new Date();
-    if (member.challenge.endAt <= now) {
+    if (member.challenge.endedAt !== null || member.challenge.endAt <= now) {
       res.status(409).json({ error: "This challenge has ended" });
       return;
     }
-    const active = await prisma.challengeMember.count({ where: { userId: me, status: "JOINED", challenge: { endAt: { gt: now } } } });
+    const active = await prisma.challengeMember.count({
+      where: { userId: me, status: "JOINED", challenge: { endAt: { gt: now }, endedAt: null } },
+    });
     if (active >= MAX_ACTIVE_PER_USER) {
       res.status(400).json({ error: `You can be in at most ${MAX_ACTIVE_PER_USER} active challenges` });
       return;
@@ -291,8 +527,8 @@ router.post("/:id/join", async (req, res) => {
   }
 });
 
-// POST /api/challenges/:id/decline  (an invite)  and  /leave (a challenge you joined) both remove your place
-async function removeSelf(req: import("express").Request, res: import("express").Response, wanted: "INVITED" | "JOINED") {
+// decline (an invite) and leave (a challenge you joined) both remove your place
+async function removeSelf(req: Request, res: Response, wanted: "INVITED" | "JOINED") {
   try {
     const me = req.userId as string;
     const member = await findMembership(String(req.params.id), me);

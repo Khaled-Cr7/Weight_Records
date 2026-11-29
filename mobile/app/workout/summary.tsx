@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { PendingClaims } from '@/components/challenge/PendingClaims';
 import { formatDate, formatDuration, formatKg, setText } from '@/lib/workoutFormat';
 import { SET_STYLE } from '@/lib/setStyle';
 import { WorkoutService } from '@/services/workoutService';
@@ -101,6 +102,8 @@ export default function WorkoutSummaryScreen() {
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: insets.bottom + 80 }}
         showsVerticalScrollIndicator={false}
       >
+        {justFinished && <PendingClaims />}
+
         {justFinished && (
           <View className="items-center mb-4">
             <View className="w-14 h-14 rounded-full bg-[#1D3558] items-center justify-center">

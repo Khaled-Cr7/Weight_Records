@@ -40,6 +40,7 @@ model User {
   sharesReceived        Share[]      @relation("SharesReceived")
   challengesCreated     Challenge[]       @relation("ChallengesCreated")
   challengeMemberships  ChallengeMember[]
+  challengeClaims       ChallengeClaim[]
 
   @@map("users")
 }
@@ -135,6 +136,7 @@ model Exercise {
 
   routineExercises RoutineExercise[]
   sessionExercises SessionExercise[]
+  challenges       Challenge[]
 
   @@index([name])
   @@map("exercises")
@@ -309,6 +311,7 @@ model SessionSet {
 
   sessionExercise  SessionExercise @relation(fields: [sessionExerciseId], references: [id], onDelete: Cascade)
   sourceRoutineSet RoutineSet?     @relation(fields: [sourceRoutineSetId], references: [id], onDelete: SetNull)
+  challengeClaims  ChallengeClaim[]
 
   @@unique([sessionExerciseId, setOrder])
   @@index([sourceRoutineSetId])
@@ -345,6 +348,27 @@ enum ChallengeMetric {
   VOLUME
   SETS
   DURATION
+  REPS
+}
+
+enum ChallengeKind {
+  RACE
+  STREAK
+  FIRST_TO_LIFT
+  BEST_LIFT
+  TARGET_RACE
+  TEAM_GOAL
+}
+
+enum LiftMeasure {
+  HEAVIEST
+  ONE_RM
+  MOST_REPS
+}
+
+enum ClaimStatus {
+  CONFIRMED
+  DISMISSED
 }
 
 enum ChallengeMemberStatus {
@@ -355,19 +379,60 @@ enum ChallengeMemberStatus {
 // A friends-only competition. Scores are not stored: they are worked out from the members'
 // finished workouts between start_at and end_at.
 model Challenge {
-  id        String          @id @default(uuid()) @db.Uuid
-  creatorId String          @map("creator_id") @db.Uuid
-  name      String          @db.VarChar(60)
-  metric    ChallengeMetric
-  startAt   DateTime        @map("start_at") @db.Timestamptz(6)
-  endAt     DateTime        @map("end_at") @db.Timestamptz(6)
-  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  id        String        @id @default(uuid()) @db.Uuid
+  creatorId String        @map("creator_id") @db.Uuid
+  name      String        @db.VarChar(60)
+  kind      ChallengeKind @default(RACE)
+  // What is counted (RACE, TARGET_RACE, TEAM_GOAL)
+  metric ChallengeMetric?
+  // Optional filter for the counted metric, or the exercise of a lift challenge
+  exerciseId String? @map("exercise_id") @db.VarChar(100)
+  muscle     String? @db.VarChar(50)
+  // TARGET_RACE / TEAM_GOAL: amount to reach. FIRST_TO_LIFT: weight in kg
+  targetValue Decimal?     @map("target_value") @db.Decimal(12, 2)
+  targetReps  Int?         @map("target_reps")
+  liftMeasure LiftMeasure? @map("lift_measure")
+  // STREAK: training days needed each week, number of weeks, misses allowed
+  perWeek Int? @map("per_week")
+  weeks   Int?
+  lives   Int?
+  // Minutes to add to UTC to get the creator's local time (days are counted in it)
+  tzOffsetMinutes Int @default(0) @map("tz_offset_minutes")
 
-  creator User              @relation("ChallengesCreated", fields: [creatorId], references: [id], onDelete: Cascade)
-  members ChallengeMember[]
+  startAt   DateTime  @map("start_at") @db.Timestamptz(6)
+  endAt     DateTime  @map("end_at") @db.Timestamptz(6)
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  creator  User             @relation("ChallengesCreated", fields: [creatorId], references: [id], onDelete: Cascade)
+  exercise Exercise?        @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  members  ChallengeMember[]
+  claims   ChallengeClaim[]
 
   @@index([creatorId])
   @@map("challenges")
+}
+
+// A lift a member confirmed (or dismissed) for a FIRST_TO_LIFT / BEST_LIFT challenge
+model ChallengeClaim {
+  id           String      @id @default(uuid()) @db.Uuid
+  challengeId  String      @map("challenge_id") @db.Uuid
+  userId       String      @map("user_id") @db.Uuid
+  sessionSetId String?     @map("session_set_id") @db.Uuid
+  status       ClaimStatus
+  weightKg     Decimal     @map("weight_kg") @db.Decimal(8, 2)
+  reps         Int
+  value        Decimal     @db.Decimal(12, 2)
+  performedAt  DateTime    @map("performed_at") @db.Timestamptz(6)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  challenge  Challenge   @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionSet SessionSet? @relation(fields: [sessionSetId], references: [id], onDelete: SetNull)
+
+  @@unique([challengeId, userId, sessionSetId])
+  @@index([challengeId, userId])
+  @@map("challenge_claims")
 }
 
 model ChallengeMember {

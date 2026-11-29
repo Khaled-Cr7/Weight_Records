@@ -1,35 +1,24 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Avatar } from '@/components/Avatar';
 import { SmallButton } from '@/components/UserRow';
+import { ChallengeCard } from '@/components/challenge/ChallengeCard';
+import { PendingClaims } from '@/components/challenge/PendingClaims';
 import { ChallengeService } from '@/services/challengeService';
-import type { ChallengeList, ChallengeListItem } from '@/services/types/challenge';
-import { metricTitle, ordinal, timeLeft } from '@/lib/challengeFormat';
+import type { ChallengeList } from '@/services/types/challenge';
+import { KIND_ORDER, KINDS } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
 
-function Card({ item, onPress, right }: { item: ChallengeListItem; onPress: () => void; right?: React.ReactNode }) {
+function SectionTitle({ text, count }: { text: string; count?: number }) {
   return (
-    <TouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.8}
-      className="bg-[#142238] border border-[#263B55] rounded-2xl p-4 mb-2"
-    >
-      <View className="flex-row items-center">
-        <View className="flex-1">
-          <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Text className="text-[#91A5C0] text-xs mt-1" numberOfLines={1}>
-            {metricTitle(item.metric)} · {item.memberCount} {item.memberCount === 1 ? 'person' : 'people'} · {timeLeft(item.endAt)}
-          </Text>
-        </View>
-        {right}
-      </View>
-    </TouchableOpacity>
+    <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-3">
+      {text}
+      {count !== undefined ? ` (${count})` : ''}
+    </Text>
   );
 }
 
@@ -65,24 +54,14 @@ export default function Challenges() {
   };
 
   const open = (id: string) => router.push({ pathname: '/challenges/[id]', params: { id } } as any);
-  const rank = (item: ChallengeListItem) =>
-    item.myRank ? (
-      <View className="items-end ml-3">
-        <Text className="text-[#8CB5EC] text-lg font-bold">{ordinal(item.myRank)}</Text>
-        <Text className="text-[#7186A1] text-[10px]">YOUR RANK</Text>
-      </View>
-    ) : null;
+  const newChallenge = () => router.push('/challenges/new' as any);
 
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
       <ScreenHeader
         title="Challenges"
         right={
-          <TouchableOpacity
-            onPress={() => router.push('/challenges/new' as any)}
-            activeOpacity={0.8}
-            className="w-10 h-10 rounded-full bg-[#719AD1] items-center justify-center"
-          >
+          <TouchableOpacity onPress={newChallenge} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#719AD1] items-center justify-center">
             <Ionicons name="add" size={24} color="#0B1422" />
           </TouchableOpacity>
         }
@@ -101,14 +80,16 @@ export default function Challenges() {
           />
         }
       >
+        <PendingClaims onChanged={load} />
+
         {!data && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
         {error ? <Text className="text-[#F2A0A0] text-center mt-6">{error}</Text> : null}
 
         {data && data.invites.length > 0 ? (
           <View className="mb-6">
-            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">INVITES ({data.invites.length})</Text>
+            <SectionTitle text="INVITES" count={data.invites.length} />
             {data.invites.map((item) => (
-              <Card
+              <ChallengeCard
                 key={item.id}
                 item={item}
                 onPress={() => open(item.id)}
@@ -125,41 +106,34 @@ export default function Challenges() {
 
         {data ? (
           <View className="mb-6">
-            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">ACTIVE ({data.active.length})</Text>
+            <SectionTitle text="ACTIVE" count={data.active.length} />
             {data.active.length === 0 ? (
-              <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6">
-                <Text className="text-[#F1F5FB] font-bold text-lg">No active challenges</Text>
-                <Text className="text-[#91A5C0] mt-2">Challenge your friends: most workouts, most weight lifted and more.</Text>
-                <TouchableOpacity
-                  onPress={() => router.push('/challenges/new' as any)}
-                  className="mt-4 self-start bg-[#719AD1] px-5 py-3 rounded-full"
-                >
+              <LinearGradient colors={['#1B2D4D', '#142238']} style={{ borderRadius: 28, padding: 22, borderWidth: 1, borderColor: '#263B55' }}>
+                <Text className="text-[#F1F5FB] font-extrabold text-xl">Start your first challenge</Text>
+                <Text className="text-[#91A5C0] mt-2">Streaks, lift races, team goals and more. Pick one and invite your friends.</Text>
+                <View className="flex-row flex-wrap mt-4">
+                  {KIND_ORDER.map((kind) => (
+                    <View key={kind} style={{ backgroundColor: KINDS[kind].colors[0] }} className="flex-row items-center rounded-full px-3 py-1.5 mr-2 mb-2">
+                      <Ionicons name={KINDS[kind].icon} size={13} color="#FFFFFF" />
+                      <Text className="text-white text-xs font-semibold ml-1.5">{KINDS[kind].title}</Text>
+                    </View>
+                  ))}
+                </View>
+                <TouchableOpacity onPress={newChallenge} className="mt-2 self-start bg-[#719AD1] px-5 py-3 rounded-full">
                   <Text className="text-[#0B1422] font-bold">Start a challenge</Text>
                 </TouchableOpacity>
-              </View>
+              </LinearGradient>
             ) : (
-              data.active.map((item) => <Card key={item.id} item={item} onPress={() => open(item.id)} right={rank(item)} />)
+              data.active.map((item) => <ChallengeCard key={item.id} item={item} onPress={() => open(item.id)} />)
             )}
           </View>
         ) : null}
 
         {data && data.past.length > 0 ? (
           <View>
-            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">FINISHED</Text>
+            <SectionTitle text="FINISHED" />
             {data.past.map((item) => (
-              <Card
-                key={item.id}
-                item={item}
-                onPress={() => open(item.id)}
-                right={
-                  item.myRank ? (
-                    <View className="flex-row items-center ml-3">
-                      {item.myRank === 1 ? <Ionicons name="trophy" size={18} color="#E6C65C" /> : null}
-                      <Text className="text-[#8CB5EC] text-lg font-bold ml-1">{ordinal(item.myRank)}</Text>
-                    </View>
-                  ) : null
-                }
-              />
+              <ChallengeCard key={item.id} item={item} onPress={() => open(item.id)} />
             ))}
           </View>
         ) : null}

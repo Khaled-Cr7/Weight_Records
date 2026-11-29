@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SocialService } from '@/services/socialService';
@@ -19,6 +20,7 @@ export default function Social() {
   const [unsaved, setUnsaved] = useState(0);
   const [challengeInvites, setChallengeInvites] = useState(0);
   const [activeChallenges, setActiveChallenges] = useState(0);
+  const [pendingLifts, setPendingLifts] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -29,6 +31,9 @@ export default function Social() {
           setChallengeInvites(r.invites.length);
           setActiveChallenges(r.active.length);
         })
+        .catch(() => {});
+      ChallengeService.pending()
+        .then((items) => setPendingLifts(items.length))
         .catch(() => {});
       setError('');
     } catch (e) {
@@ -171,26 +176,26 @@ export default function Social() {
           </View>
         ) : null}
 
-        <TouchableOpacity
-          onPress={() => router.push('/challenges' as any)}
-          activeOpacity={0.8}
-          className="bg-[#142238] border border-[#263B55] rounded-3xl p-6 mt-8"
-        >
-          <View className="flex-row items-center">
-            <Ionicons name="trophy-outline" size={22} color="#8CB5EC" />
-            <Text className="text-[#F1F5FB] text-xl font-bold ml-3 flex-1">Challenges</Text>
-            {challengeInvites > 0 ? (
-              <View className="bg-[#719AD1] min-w-[24px] h-6 px-2 rounded-full items-center justify-center mr-2">
-                <Text className="text-[#0B1422] text-xs font-bold">{challengeInvites}</Text>
-              </View>
-            ) : null}
-            <Ionicons name="chevron-forward" size={18} color="#7186A1" />
-          </View>
-          <Text className="text-[#91A5C0] mt-3">
-            {activeChallenges > 0
-              ? `${activeChallenges} active. See how you rank against your friends.`
-              : 'Compete with friends: most workouts, most weight lifted and more.'}
-          </Text>
+        <TouchableOpacity onPress={() => router.push('/challenges' as any)} activeOpacity={0.88} className="mt-8">
+          <LinearGradient colors={['#2B4C9B', '#7A3FA8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 22, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', right: -14, bottom: -24, opacity: 0.18 }}>
+              <Ionicons name="trophy" size={150} color="#FFFFFF" />
+            </View>
+            <View className="flex-row items-center">
+              <Text className="text-white text-2xl font-extrabold flex-1">Challenges</Text>
+              {challengeInvites + pendingLifts > 0 ? (
+                <View className="bg-white min-w-[26px] h-6 px-2 rounded-full items-center justify-center mr-2">
+                  <Text className="text-[#2B4C9B] text-xs font-extrabold">{challengeInvites + pendingLifts}</Text>
+                </View>
+              ) : null}
+              <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+            </View>
+            <Text className="text-white/90 mt-2 pr-16">
+              {activeChallenges > 0
+                ? `${activeChallenges} active. Streaks, lift races and team goals with your friends.`
+                : 'Streaks, lift races, team goals and more. Start one with your friends.'}
+            </Text>
+          </LinearGradient>
         </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
