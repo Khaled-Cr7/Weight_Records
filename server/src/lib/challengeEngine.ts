@@ -129,7 +129,7 @@ export function ruleOf(ch: Core): string {
       return `${ch.perWeek} days a week · ${ch.weeks} ${ch.weeks === 1 ? "week" : "weeks"} · ${lives === 0 ? "no lives" : `${lives} ${lives === 1 ? "life" : "lives"}`}`;
     }
     case "FIRST_TO_LIFT":
-      return `${ch.exercise?.name ?? ""} · ${num(ch.targetValue) > 0 ? `${fmtKg(num(ch.targetValue))} x ${ch.targetReps}` : `${ch.targetReps} reps, bodyweight`}`;
+      return `${ch.exercise?.name ?? ""} · ${fmtKg(num(ch.targetValue))} x ${ch.targetReps}`;
     case "BEST_LIFT":
       return `${ch.exercise?.name ?? ""} · ${ch.liftMeasure ? MEASURE_TITLE[ch.liftMeasure as LiftMeasure] : ""}`;
   }
@@ -361,7 +361,7 @@ export async function computeBoard(ch: Core, viewerId: string): Promise<Board> {
 
       const describe = (claim: (typeof claims)[number]) => {
         const w = num(claim.weightKg);
-        if (ch.kind === "FIRST_TO_LIFT") return { label: w > 0 ? `${fmtKg(w)} x ${claim.reps}` : `${claim.reps} reps`, sub: w > 0 ? null : "bodyweight" };
+        if (ch.kind === "FIRST_TO_LIFT") return { label: `${fmtKg(w)} x ${claim.reps}`, sub: null };
         if (measure === "ONE_RM") return { label: `~${fmtKg(num(claim.value))}`, sub: `${fmtKg(w)} x ${claim.reps}` };
         if (measure === "MOST_REPS") return { label: `${claim.reps} reps`, sub: w > 0 ? `at ${fmtKg(w)}` : "bodyweight" };
         return { label: fmtKg(w), sub: `x ${claim.reps}` };

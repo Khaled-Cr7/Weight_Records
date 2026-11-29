@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { AVATAR_KEYS, Avatar, avatarColor } from '@/components/Avatar';
 import { useAuth } from '@/store/auth';
 import { SocialService } from '@/services/socialService';
+import { LeaderboardService } from '@/services/leaderboardService';
 import { ApiError } from '@/lib/api';
 
 export default function ProfileEdit() {
@@ -16,6 +17,11 @@ export default function ProfileEdit() {
   const [bio, setBio] = useState(user?.bio ?? '');
   const [avatarKey, setAvatarKey] = useState(user?.avatarKey ?? 'a1');
   const [saving, setSaving] = useState(false);
+  const [onBoards, setOnBoards] = useState(true);
+
+  useEffect(() => {
+    LeaderboardService.getPrivacy().then(setOnBoards).catch(() => {});
+  }, []);
 
   if (!user) return null;
 
@@ -23,6 +29,7 @@ export default function ProfileEdit() {
     setSaving(true);
     try {
       const updated = await SocialService.updateMe({ displayName: displayName.trim(), bio: bio.trim(), avatarKey });
+      await LeaderboardService.setPrivacy(onBoards);
       patchUser({ displayName: updated.displayName, bio: updated.bio, avatarKey: updated.avatarKey });
       router.back();
     } catch (e) {
@@ -77,6 +84,14 @@ export default function ProfileEdit() {
             className={`min-h-[96px] py-3 ${inputClass}`}
           />
           <Text className="text-[#7186A1] text-xs mt-1 text-right">{bio.length}/160</Text>
+
+          <View className="flex-row items-center mt-6 p-4 rounded-2xl bg-[#142238] border border-[#263B55]">
+            <View className="flex-1 pr-3">
+              <Text className="text-[#F1F5FB] font-semibold">Show me on friends leaderboards</Text>
+              <Text className="text-[#91A5C0] text-xs mt-1">When off, your friends will not see your numbers in the rankings.</Text>
+            </View>
+            <Switch value={onBoards} onValueChange={setOnBoards} trackColor={{ true: '#719AD1', false: '#263B55' }} thumbColor="#F1F5FB" />
+          </View>
 
           <TouchableOpacity
             onPress={save}

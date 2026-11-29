@@ -176,7 +176,20 @@ export default function Social() {
           </View>
         ) : null}
 
-        <TouchableOpacity onPress={() => router.push('/challenges' as any)} activeOpacity={0.88} className="mt-8">
+        <TouchableOpacity onPress={() => router.push('/leaderboard' as any)} activeOpacity={0.88} className="mt-8">
+          <LinearGradient colors={['#8A6A10', '#D08A22']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 22, overflow: 'hidden' }}>
+            <View style={{ position: 'absolute', right: -14, bottom: -24, opacity: 0.2 }}>
+              <Ionicons name="podium" size={150} color="#FFFFFF" />
+            </View>
+            <View className="flex-row items-center">
+              <Text className="text-white text-2xl font-extrabold flex-1">Friends leaderboard</Text>
+              <Ionicons name="chevron-forward" size={20} color="#FFFFFF" />
+            </View>
+            <Text className="text-white/90 mt-2 pr-16">Volume, lifts, streaks and days trained. See where you rank among your friends.</Text>
+          </LinearGradient>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push('/challenges' as any)} activeOpacity={0.88} className="mt-4">
           <LinearGradient colors={['#2B4C9B', '#7A3FA8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 22, overflow: 'hidden' }}>
             <View style={{ position: 'absolute', right: -14, bottom: -24, opacity: 0.18 }}>
               <Ionicons name="trophy" size={150} color="#FFFFFF" />

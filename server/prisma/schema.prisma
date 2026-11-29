@@ -16,6 +16,9 @@ model User {
   avatarKey    String? @map("avatar_key") @db.VarChar(100)
   bio          String?
 
+  // false hides the user from their friends' leaderboards
+  leaderboardVisible Boolean @default(true) @map("leaderboard_visible")
+
   // Empty until the user enters the code we email them
   emailVerifiedAt   DateTime? @map("email_verified_at") @db.Timestamptz(6)
   // Tokens issued before this moment stop working (set when the password is reset)
