@@ -38,6 +38,8 @@ model User {
   blocksReceived        UserBlock[]  @relation("BlocksReceived")
   sharesSent            Share[]      @relation("SharesSent")
   sharesReceived        Share[]      @relation("SharesReceived")
+  challengesCreated     Challenge[]       @relation("ChallengesCreated")
+  challengeMemberships  ChallengeMember[]
 
   @@map("users")
 }
@@ -336,4 +338,50 @@ model Share {
   @@index([recipientId, createdAt])
   @@index([senderId])
   @@map("shares")
+}
+
+enum ChallengeMetric {
+  WORKOUTS
+  VOLUME
+  SETS
+  DURATION
+}
+
+enum ChallengeMemberStatus {
+  INVITED
+  JOINED
+}
+
+// A friends-only competition. Scores are not stored: they are worked out from the members'
+// finished workouts between start_at and end_at.
+model Challenge {
+  id        String          @id @default(uuid()) @db.Uuid
+  creatorId String          @map("creator_id") @db.Uuid
+  name      String          @db.VarChar(60)
+  metric    ChallengeMetric
+  startAt   DateTime        @map("start_at") @db.Timestamptz(6)
+  endAt     DateTime        @map("end_at") @db.Timestamptz(6)
+  createdAt DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  creator User              @relation("ChallengesCreated", fields: [creatorId], references: [id], onDelete: Cascade)
+  members ChallengeMember[]
+
+  @@index([creatorId])
+  @@map("challenges")
+}
+
+model ChallengeMember {
+  id          String                @id @default(uuid()) @db.Uuid
+  challengeId String                @map("challenge_id") @db.Uuid
+  userId      String                @map("user_id") @db.Uuid
+  status      ChallengeMemberStatus @default(INVITED)
+  invitedAt   DateTime              @default(now()) @map("invited_at") @db.Timestamptz(6)
+  joinedAt    DateTime?             @map("joined_at") @db.Timestamptz(6)
+
+  challenge Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([challengeId, userId])
+  @@index([userId])
+  @@map("challenge_members")
 }

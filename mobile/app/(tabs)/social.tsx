@@ -7,6 +7,7 @@ import { SocialService } from '@/services/socialService';
 import type { FriendsOverview } from '@/services/types/social';
 import { SmallButton, UserRow } from '@/components/UserRow';
 import { ShareService } from '@/services/shareService';
+import { ChallengeService } from '@/services/challengeService';
 import { ApiError } from '@/lib/api';
 
 export default function Social() {
@@ -16,11 +17,19 @@ export default function Social() {
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [unsaved, setUnsaved] = useState(0);
+  const [challengeInvites, setChallengeInvites] = useState(0);
+  const [activeChallenges, setActiveChallenges] = useState(0);
 
   const load = useCallback(async () => {
     try {
       setData(await SocialService.overview());
       ShareService.inbox().then((r) => setUnsaved(r.unsaved)).catch(() => {});
+      ChallengeService.list()
+        .then((r) => {
+          setChallengeInvites(r.invites.length);
+          setActiveChallenges(r.active.length);
+        })
+        .catch(() => {});
       setError('');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load your friends');
@@ -162,10 +171,27 @@ export default function Social() {
           </View>
         ) : null}
 
-        <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6 mt-8">
-          <Text className="text-[#F1F5FB] text-xl font-bold">Weekly Challenge</Text>
-          <Text className="text-[#91A5C0] mt-3">Challenges with friends are coming soon.</Text>
-        </View>
+        <TouchableOpacity
+          onPress={() => router.push('/challenges' as any)}
+          activeOpacity={0.8}
+          className="bg-[#142238] border border-[#263B55] rounded-3xl p-6 mt-8"
+        >
+          <View className="flex-row items-center">
+            <Ionicons name="trophy-outline" size={22} color="#8CB5EC" />
+            <Text className="text-[#F1F5FB] text-xl font-bold ml-3 flex-1">Challenges</Text>
+            {challengeInvites > 0 ? (
+              <View className="bg-[#719AD1] min-w-[24px] h-6 px-2 rounded-full items-center justify-center mr-2">
+                <Text className="text-[#0B1422] text-xs font-bold">{challengeInvites}</Text>
+              </View>
+            ) : null}
+            <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+          </View>
+          <Text className="text-[#91A5C0] mt-3">
+            {activeChallenges > 0
+              ? `${activeChallenges} active. See how you rank against your friends.`
+              : 'Compete with friends: most workouts, most weight lifted and more.'}
+          </Text>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
