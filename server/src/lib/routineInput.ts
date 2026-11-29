@@ -5,7 +5,7 @@ import { isUuid } from "./routineShape.js";
 // ---- Limits (keep one user from filling the database) ----
 export const MAX_PROGRAMS_PER_USER = 50;
 export const MAX_ROUTINES_PER_USER = 300;
-const MAX_EXERCISES_PER_ROUTINE = 40;
+export const MAX_EXERCISES_PER_ROUTINE = 40;
 const MAX_SETS_PER_EXERCISE = 30;
 
 // ---- Building blocks ----
@@ -13,7 +13,7 @@ const name = z.string({ error: "Name is required" }).trim().min(1, "Name is requ
 const description = z.string().trim().max(1000, "Description must be at most 1000 characters").nullable().optional();
 const uuid = z.string().refine(isUuid, "Invalid id");
 
-
+// A program icon is one of the app's pictures, or an emoji written as "emoji:💪"
 const imageKey = z
   .union([
     z.enum(["bench", "dumbell", "plates", "incline", "barbell"]),
@@ -24,9 +24,7 @@ const imageKey = z
 
 const reps = z
   .number({ error: "Enter reps as a number (a range needs both a minimum and a maximum)" })
-  .int("Reps must be a whole number")
-  .min(1, "Reps must be at least 1")
-  .max(999, "Reps must be at most 999");
+  .int("Reps must be a whole number").min(1, "Reps must be at least 1").max(999, "Reps must be at most 999");
 
 // Weights are kept in kg with at most 2 decimals
 const weightKg = z

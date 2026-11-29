@@ -2,7 +2,7 @@ import { Router, type Response } from "express";
 import { Prisma } from "../../generated/prisma/client.js";
 import { routineAccess } from "../lib/access.js";
 import { prisma } from "../lib/prisma.js";
-import { firstIssue } from "../lib/routineInput.js";
+import { firstIssue, MAX_EXERCISES_PER_ROUTINE } from "../lib/routineInput.js";
 import { isUuid, routineDetailSelect } from "../lib/routineShape.js";
 import {
   MAX_EXERCISES_PER_WORKOUT,
@@ -43,6 +43,20 @@ async function requireInProgress(res: Response, id: string, userId: string): Pro
   return false;
 }
 
+// Like requireInProgress, but a finished (COMPLETED) workout can be edited too. Returns the status, or null when it answered.
+async function requireEditable(res: Response, id: string, userId: string): Promise<"IN_PROGRESS" | "COMPLETED" | null> {
+  const workout = await findWorkout(id, userId);
+  if (!workout) {
+    res.status(404).json({ error: NOT_FOUND });
+    return null;
+  }
+  if (workout.status !== "IN_PROGRESS" && workout.status !== "COMPLETED") {
+    res.status(409).json({ error: "This workout can't be edited" });
+    return null;
+  }
+  return workout.status;
+}
+
 async function sendDetail(res: Response, userId: string, id: string, status = 200) {
   const row = await prisma.workoutSession.findFirst({ where: { id, userId }, select: workoutDetailSelect });
   if (!row) {
@@ -51,6 +65,80 @@ async function sendDetail(res: Response, userId: string, id: string, status = 20
   }
   res.status(status).json(await toWorkoutDetail(userId, row));
 }
+
+// GET /api/workouts/stats/exercise/:exerciseId  -> the user's records and recent sessions for one exercise
+router.get("/stats/exercise/:exerciseId", async (req, res) => {
+  try {
+    const userId = req.userId as string;
+    const exerciseId = req.params.exerciseId;
+    if (exerciseId.length > 100) {
+      res.status(400).json({ error: "Invalid exercise" });
+      return;
+    }
+
+    const where = { exerciseId, session: { userId, status: "COMPLETED" as const } };
+    const [totalSessions, recent, working] = await Promise.all([
+      prisma.sessionExercise.count({ where }),
+      prisma.sessionExercise.findMany({
+        where,
+        orderBy: { session: { finishedAt: "desc" } },
+        take: 20,
+        select: {
+          session: { select: { id: true, name: true, startedAt: true, finishedAt: true } },
+          sets: { where: { isCompleted: true }, orderBy: { setOrder: "asc" }, select: { setType: true, weightKg: true, reps: true } },
+        },
+      }),
+      // Records ignore warm-up sets
+      prisma.sessionSet.findMany({
+        where: { isCompleted: true, setType: { not: "WARMUP" }, reps: { not: null }, sessionExercise: where },
+        select: { weightKg: true, reps: true, sessionExercise: { select: { session: { select: { finishedAt: true, startedAt: true } } } } },
+      }),
+    ]);
+
+    type Entry = { weightKg: number | null; reps: number; date: string };
+    const entries: Entry[] = working.map((set) => ({
+      weightKg: set.weightKg === null ? null : Number(set.weightKg),
+      reps: set.reps as number,
+      date: (set.sessionExercise.session.finishedAt ?? set.sessionExercise.session.startedAt).toISOString(),
+    }));
+
+    const best = (score: (entry: Entry) => number) => {
+      let top: Entry | null = null;
+      let topScore = -Infinity;
+      for (const entry of entries) {
+        const value = score(entry);
+        if (value > topScore) {
+          top = entry;
+          topScore = value;
+        }
+      }
+      return top;
+    };
+    const weighted = entries.filter((entry) => (entry.weightKg ?? 0) > 0);
+    const round2 = (value: number) => Math.round(value * 100) / 100;
+    const heaviest = weighted.length ? best((entry) => (entry.weightKg ?? 0) * 1000 + entry.reps) : null;
+    const strongest = weighted.length ? best((entry) => (entry.weightKg ?? 0) * (1 + entry.reps / 30)) : null;
+
+    res.json({
+      totalSessions,
+      records: {
+        heaviest: heaviest && weighted.includes(heaviest) ? heaviest : null,
+        mostReps: best((entry) => entry.reps * 10000 + (entry.weightKg ?? 0)),
+        bestVolumeSet: weighted.length ? best((entry) => (entry.weightKg ?? 0) * entry.reps) : null,
+        estimatedOneRepMaxKg: strongest ? round2((strongest.weightKg ?? 0) * (1 + strongest.reps / 30)) : null,
+      },
+      sessions: recent.map((item) => ({
+        id: item.session.id,
+        name: item.session.name,
+        date: (item.session.finishedAt ?? item.session.startedAt).toISOString(),
+        sets: item.sets.map((set) => ({ setType: set.setType, weightKg: set.weightKg === null ? null : Number(set.weightKg), reps: set.reps })),
+      })),
+    });
+  } catch (error) {
+    console.error("GET exercise stats failed:", error);
+    res.status(500).json({ error: "Could not load your exercise history" });
+  }
+});
 
 // GET /api/workouts/active  -> the workout in progress, or { workout: null }
 router.get("/active", async (req, res) => {
@@ -293,9 +381,10 @@ router.post("/:id/exercises", async (req, res) => {
   }
 });
 
-// Finds an exercise of a workout in progress that belongs to the user; answers 404/409 and returns null otherwise
+// Finds an exercise of the user's workout (in progress or finished); answers 404/409 and returns null otherwise
 async function ownedExercise(res: Response, workoutId: string, exerciseId: string, userId: string) {
-  if (await requireInProgress(res, workoutId, userId)) return null;
+  const status = await requireEditable(res, workoutId, userId);
+  if (!status) return null;
   const found = isUuid(exerciseId)
     ? await prisma.sessionExercise.findFirst({ where: { id: exerciseId, sessionId: workoutId }, select: { id: true } })
     : null;
@@ -303,7 +392,7 @@ async function ownedExercise(res: Response, workoutId: string, exerciseId: strin
     res.status(404).json({ error: "Exercise not found in this workout" });
     return null;
   }
-  return found;
+  return { ...found, status };
 }
 
 // PATCH /api/workouts/:id/exercises/:exerciseId  -> rest time or notes
@@ -341,6 +430,14 @@ router.delete("/:id/exercises/:exerciseId", async (req, res) => {
     const found = await ownedExercise(res, req.params.id, req.params.exerciseId, userId);
     if (!found) return;
 
+    if (found.status === "COMPLETED") {
+      const others = await prisma.sessionExercise.count({ where: { sessionId: req.params.id, id: { not: found.id } } });
+      if (others === 0) {
+        res.status(400).json({ error: "A workout needs at least one exercise. Delete the workout instead." });
+        return;
+      }
+    }
+
     await prisma.sessionExercise.delete({ where: { id: found.id } });
     await sendDetail(res, userId, req.params.id);
   } catch (error) {
@@ -366,7 +463,7 @@ router.post("/:id/exercises/:exerciseId/sets", async (req, res) => {
       where: { sessionExerciseId: found.id },
       orderBy: { setOrder: "desc" },
       take: 1,
-      select: { setOrder: true, repMode: true, targetRepsMin: true, targetRepsMax: true },
+      select: { setOrder: true, repMode: true, targetRepsMin: true, targetRepsMax: true, weightKg: true, reps: true },
     });
     const count = await prisma.sessionSet.count({ where: { sessionExerciseId: found.id } });
     if (count >= MAX_SETS_PER_EXERCISE) {
@@ -383,6 +480,10 @@ router.post("/:id/exercises/:exerciseId/sets", async (req, res) => {
         repMode: last?.repMode ?? "REPS",
         targetRepsMin: last?.repMode === "RANGE" ? last.targetRepsMin : null,
         targetRepsMax: last?.repMode === "RANGE" ? last.targetRepsMax : null,
+        // A set added to a finished workout is already done, with the same numbers as the set before it
+        ...(found.status === "COMPLETED"
+          ? { isCompleted: true, completedAt: new Date(), weightKg: last?.weightKg ?? null, reps: last?.reps ?? 1 }
+          : {}),
       },
     });
     await sendDetail(res, userId, req.params.id, 201);
@@ -402,7 +503,12 @@ router.patch("/:id/sets/:setId", async (req, res) => {
 
   try {
     const userId = req.userId as string;
-    if (await requireInProgress(res, req.params.id, userId)) return;
+    const workoutStatus = await requireEditable(res, req.params.id, userId);
+    if (!workoutStatus) return;
+    if (workoutStatus === "COMPLETED" && parsed.data.isCompleted === false) {
+      res.status(400).json({ error: "Sets of a finished workout stay completed. Delete the set instead." });
+      return;
+    }
 
     const current = isUuid(req.params.setId)
       ? await prisma.sessionSet.findFirst({
@@ -463,12 +569,13 @@ router.patch("/:id/sets/:setId", async (req, res) => {
 router.delete("/:id/sets/:setId", async (req, res) => {
   try {
     const userId = req.userId as string;
-    if (await requireInProgress(res, req.params.id, userId)) return;
+    const workoutStatus = await requireEditable(res, req.params.id, userId);
+    if (!workoutStatus) return;
 
     const current = isUuid(req.params.setId)
       ? await prisma.sessionSet.findFirst({
           where: { id: req.params.setId, sessionExercise: { sessionId: req.params.id } },
-          select: { id: true },
+          select: { id: true, sessionExerciseId: true },
         })
       : null;
     if (!current) {
@@ -476,7 +583,19 @@ router.delete("/:id/sets/:setId", async (req, res) => {
       return;
     }
 
+    if (workoutStatus === "COMPLETED") {
+      const total = await prisma.sessionSet.count({ where: { sessionExercise: { sessionId: req.params.id } } });
+      if (total <= 1) {
+        res.status(400).json({ error: "A workout needs at least one set. Delete the workout instead." });
+        return;
+      }
+    }
+
     await prisma.sessionSet.delete({ where: { id: current.id } });
+    // A finished workout keeps no exercise without sets
+    if (workoutStatus === "COMPLETED") {
+      await prisma.sessionExercise.deleteMany({ where: { id: current.sessionExerciseId, sets: { none: {} } } });
+    }
     await sendDetail(res, userId, req.params.id);
   } catch (error) {
     console.error("DELETE set failed:", error);
@@ -503,14 +622,15 @@ router.post("/:id/finish", async (req, res) => {
         startedAt: true,
         sourceRoutineId: true,
         exercises: {
+          orderBy: { sortOrder: "asc" },
           select: {
             id: true,
+            exerciseId: true,
             restSeconds: true,
             notes: true,
             sourceRoutineExercise: {
               select: {
                 id: true,
-                routine: { select: { id: true, ownerId: true, deletedAt: true } },
                 sets: { select: { id: true, setOrder: true }, orderBy: { setOrder: "asc" } },
               },
             },
@@ -532,6 +652,14 @@ router.post("/:id/finish", async (req, res) => {
       },
     });
 
+    // The routine this workout came from, if it still exists and belongs to the user
+    const routine = session.sourceRoutineId
+      ? await prisma.routine.findFirst({
+          where: { id: session.sourceRoutineId, ownerId: userId, deletedAt: null },
+          select: { id: true, exercises: { select: { id: true, createdAt: true } } },
+        })
+      : null;
+
     const completed = session.exercises.flatMap((item) => item.sets).filter((set) => set.isCompleted);
     if (completed.length === 0) {
       res.status(400).json({ error: "Complete at least one set before finishing, or discard the workout" });
@@ -543,50 +671,71 @@ router.post("/:id/finish", async (req, res) => {
     let routineUpdated = false;
 
     await prisma.$transaction(async (tx) => {
-      // 1. Routine: each exercise of the routine becomes what was done in the workout
-      //    (the completed sets with their type, rep mode, weight and reps, plus rest time and note).
-      //    Exercises added to or removed from the workout are not copied to the routine.
-      if (parsed.data.updateRoutine && session.sourceRoutineId) {
-        const touched = new Set<string>();
+      // 1. Routine: it becomes a copy of what was done in the workout
+      //    - exercises with completed sets get those sets (type, rep mode, weight, reps) plus the rest time and note
+      //    - exercises added during the workout are added to the routine
+      //    - exercises removed from the workout are removed from the routine (only ones that existed when it started)
+      //    - the order follows the workout
+      //    Exercises that were left in the workout but not done stay in the routine as they were.
+      if (parsed.data.updateRoutine && routine) {
+        let changed = false;
+        const inWorkout = new Set(session.exercises.map((item) => item.sourceRoutineExercise?.id).filter((x): x is string => !!x));
+        const removedIds = routine.exercises.filter((item) => !inWorkout.has(item.id) && item.createdAt < session.startedAt).map((item) => item.id);
+        if (removedIds.length > 0) {
+          await tx.routineExercise.deleteMany({ where: { id: { in: removedIds } } });
+          changed = true;
+        }
+
+        let count = routine.exercises.length - removedIds.length;
+        let position = 0;
         for (const item of session.exercises) {
           const source = item.sourceRoutineExercise;
-          const routine = source?.routine;
           const done = item.sets.filter((set) => set.isCompleted);
-          if (!source || !routine || routine.ownerId !== userId || routine.deletedAt !== null || done.length === 0) continue;
-
-          await tx.routineExercise.update({
-            where: { id: source.id },
-            data: { restSeconds: item.restSeconds, notes: item.notes },
+          const setData = (set: (typeof done)[number]) => ({
+            setType: set.setType,
+            targetWeightKg: set.weightKg,
+            repMode: set.repMode,
+            targetReps: set.repMode === "REPS" ? set.reps : null,
+            targetRepsMin: set.repMode === "RANGE" ? set.targetRepsMin : null,
+            targetRepsMax: set.repMode === "RANGE" ? set.targetRepsMax : null,
           });
 
-          for (let index = 0; index < done.length; index++) {
-            const set = done[index];
-            const data = {
-              setType: set.setType,
-              targetWeightKg: set.weightKg,
-              repMode: set.repMode,
-              targetReps: set.repMode === "REPS" ? set.reps : null,
-              targetRepsMin: set.repMode === "RANGE" ? set.targetRepsMin : null,
-              targetRepsMax: set.repMode === "RANGE" ? set.targetRepsMax : null,
-            };
-            const existing = source.sets[index];
-            if (existing) {
-              await tx.routineSet.update({ where: { id: existing.id }, data });
-            } else {
-              await tx.routineSet.create({ data: { ...data, routineExerciseId: source.id, setOrder: index + 1 } });
+          if (source) {
+            await tx.routineExercise.update({
+              where: { id: source.id },
+              data: { sortOrder: position++, ...(done.length > 0 ? { restSeconds: item.restSeconds, notes: item.notes } : {}) },
+            });
+            if (done.length === 0) continue;
+
+            for (let index = 0; index < done.length; index++) {
+              const existing = source.sets[index];
+              if (existing) {
+                await tx.routineSet.update({ where: { id: existing.id }, data: setData(done[index]) });
+              } else {
+                await tx.routineSet.create({ data: { ...setData(done[index]), routineExerciseId: source.id, setOrder: index + 1 } });
+              }
             }
+            const extra = source.sets.slice(done.length).map((set) => set.id);
+            if (extra.length > 0) await tx.routineSet.deleteMany({ where: { id: { in: extra } } });
+            changed = true;
+          } else if (done.length > 0 && count < MAX_EXERCISES_PER_ROUTINE) {
+            await tx.routineExercise.create({
+              data: {
+                routineId: routine.id,
+                exerciseId: item.exerciseId,
+                sortOrder: position++,
+                restSeconds: item.restSeconds,
+                notes: item.notes,
+                sets: { create: done.map((set, index) => ({ ...setData(set), setOrder: index + 1 })) },
+              },
+            });
+            count++;
+            changed = true;
           }
-
-          // Sets the routine had beyond what was done are removed
-          const extra = source.sets.slice(done.length).map((set) => set.id);
-          if (extra.length > 0) await tx.routineSet.deleteMany({ where: { id: { in: extra } } });
-
-          touched.add(routine.id);
         }
-        for (const routineId of touched) {
-          await tx.routine.update({ where: { id: routineId }, data: { updatedAt: now } });
-        }
-        routineUpdated = touched.size > 0;
+
+        if (changed) await tx.routine.update({ where: { id: routine.id }, data: { updatedAt: now } });
+        routineUpdated = changed;
       }
 
       // 2. The saved workout only keeps what was done

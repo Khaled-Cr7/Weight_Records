@@ -1,6 +1,7 @@
 import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api';
 import type { RepMode, SetType } from './types/program';
 import type {
+  ExerciseStats,
   Workout,
   WorkoutListItem,
   WorkoutSetCore,
@@ -28,6 +29,11 @@ export const WorkoutService = {
   // Finished workouts, newest first
   history: (limit = 20, offset = 0): Promise<{ total: number; items: WorkoutListItem[] }> => {
     return apiGet<{ total: number; items: WorkoutListItem[] }>('/api/workouts', { limit, offset });
+  },
+
+  // Your records and recent sessions for one exercise
+  exerciseStats: (exerciseId: string): Promise<ExerciseStats> => {
+    return apiGet<ExerciseStats>(`/api/workouts/stats/exercise/${enc(exerciseId)}`);
   },
 
   // Rename the workout or change its note

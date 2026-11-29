@@ -18,6 +18,7 @@ import { SET_STYLE } from '@/lib/setStyle';
 import { ExerciseService } from '@/services/exerciseService';
 import type { Exercise } from '@/services/types/exercise';
 import type { RoutineSet } from '@/services/types/program';
+import { ExerciseHistory } from '@/components/ExerciseHistory';
 
 export default function ExerciseDetail() {
   const { id, setsJson } = useLocalSearchParams<{ id: string; setsJson?: string }>();
@@ -201,6 +202,8 @@ export default function ExerciseDetail() {
           </View>
         )}
 
+        <ExerciseHistory exerciseId={exercise.id} />
+        
         {/* Primary muscles */}
         {exercise.primaryMuscles.length > 0 && (
           <View className="mt-8">

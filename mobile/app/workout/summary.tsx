@@ -1,8 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { formatDate, formatDuration, formatKg, setText } from '@/lib/workoutFormat';
 import { SET_STYLE } from '@/lib/setStyle';
@@ -31,18 +31,16 @@ export default function WorkoutSummaryScreen() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    setStatus('loading');
     WorkoutService.getById(id)
       .then((data) => {
         setWorkout(data);
         setStatus('ready');
       })
-      .catch(() => setStatus('error'));
+      .catch(() => setStatus((current) => (current === 'ready' ? current : 'error')));
   }, [id]);
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  // Reloads every time the screen is shown again (for example after editing the workout)
+  useFocusEffect(load);
 
   const leave = () => {
     if (justFinished) router.replace('/(tabs)/training' as any);
@@ -168,6 +166,14 @@ export default function WorkoutSummaryScreen() {
 
         <TouchableOpacity onPress={leave} activeOpacity={0.85} className="bg-[#719AD1] h-12 rounded-xl items-center justify-center mt-6">
           <Text className="text-[#0B1422] font-bold">Done</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => router.push({ pathname: '/workout/edit', params: { id: workout.id } } as any)}
+          activeOpacity={0.85}
+          className="h-12 rounded-xl border border-[#263B55] bg-[#142238] flex-row items-center justify-center gap-2 mt-3"
+        >
+          <Ionicons name="create-outline" size={18} color="#8CB5EC" />
+          <Text className="text-[#DCE6F4] font-semibold">Edit workout</Text>
         </TouchableOpacity>
         <TouchableOpacity
           onPress={confirmDelete}

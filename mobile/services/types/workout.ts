@@ -72,3 +72,26 @@ export interface WorkoutListItem {
   setCount: number;
   volumeKg: number;
 }
+
+// A best set of an exercise (see GET /api/workouts/stats/exercise/:id)
+export interface RecordSet {
+  weightKg: number | null;
+  reps: number;
+  date: string;
+}
+
+export interface ExerciseStats {
+  totalSessions: number;
+  records: {
+    heaviest: RecordSet | null;
+    mostReps: RecordSet | null;
+    bestVolumeSet: RecordSet | null;
+    estimatedOneRepMaxKg: number | null;
+  };
+  sessions: {
+    id: string;
+    name: string;
+    date: string;
+    sets: { setType: 'NORMAL' | 'WARMUP' | 'DROP'; weightKg: number | null; reps: number | null }[];
+  }[];
+}
