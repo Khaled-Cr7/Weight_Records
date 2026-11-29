@@ -14,6 +14,7 @@ type AuthState = {
   signUp: (email: string, username: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
+  patchUser: (patch: Partial<AuthUser>) => void; // after editing the profile
 };
 
 export const useAuth = create<AuthState>((set) => {
@@ -60,6 +61,8 @@ export const useAuth = create<AuthState>((set) => {
       const { user } = await AuthService.verifyEmail(code);
       set({ user });
     },
+
+    patchUser: (patch) => set((state) => (state.user ? { user: { ...state.user, ...patch } } : {})),
 
     signOut: async () => {
       await clearToken();

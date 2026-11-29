@@ -31,7 +31,51 @@ model User {
   routines        Routine[]        @relation("UserRoutines")
   workoutSessions WorkoutSession[]
 
+  friendshipsAsA        Friendship[] @relation("FriendshipUserA")
+  friendshipsAsB        Friendship[] @relation("FriendshipUserB")
+  friendRequestsSent    Friendship[] @relation("FriendshipRequester")
+  blocksMade            UserBlock[]  @relation("BlocksMade")
+  blocksReceived        UserBlock[]  @relation("BlocksReceived")
+
   @@map("users")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+// One row per pair of users. userAId is always the smaller id of the two, so a pair can only exist once.
+model Friendship {
+  id            String           @id @default(uuid()) @db.Uuid
+  userAId       String           @map("user_a_id") @db.Uuid
+  userBId       String           @map("user_b_id") @db.Uuid
+  requestedById String           @map("requested_by_id") @db.Uuid
+  status        FriendshipStatus @default(PENDING)
+  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  respondedAt   DateTime?        @map("responded_at") @db.Timestamptz(6)
+
+  userA       User @relation("FriendshipUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB       User @relation("FriendshipUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  requestedBy User @relation("FriendshipRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+  @@map("friendships")
+}
+
+model UserBlock {
+  id        String   @id @default(uuid()) @db.Uuid
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  blocker User @relation("BlocksMade", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlocksReceived", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("user_blocks")
 }
 
 enum EmailCodePurpose {

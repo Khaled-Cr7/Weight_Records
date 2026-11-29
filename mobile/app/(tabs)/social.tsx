@@ -1,29 +1,152 @@
-
-import React from 'react';
-import { View, Text } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
+import { SocialService } from '@/services/socialService';
+import type { FriendsOverview } from '@/services/types/social';
+import { SmallButton, UserRow } from '@/components/UserRow';
+import { ApiError } from '@/lib/api';
 
 export default function Social() {
-  return (
-    <SafeAreaView className="flex-1 bg-[#0B1422] px-6 pt-6">
-      <Text className="text-[#F1F5FB] text-3xl font-bold">
-        Social
-      </Text>
-      <Text className="text-[#91A5C0] mt-2">
-        Train together. Grow stronger.
-      </Text>
+  const router = useRouter();
+  const [data, setData] = useState<FriendsOverview | null>(null);
+  const [error, setError] = useState('');
+  const [refreshing, setRefreshing] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
-      <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6 mt-8">
-        <Text className="text-[#F1F5FB] text-xl font-bold">
-          Weekly Challenge
-        </Text>
-        <Text className="text-[#91A5C0] mt-3">
-          Complete 4 workouts this week.
-        </Text>
-        <Text className="text-[#8CB5EC] font-semibold mt-4">
-          2 / 4 workouts completed
-        </Text>
-      </View>
+  const load = useCallback(async () => {
+    try {
+      setData(await SocialService.overview());
+      setError('');
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : 'Could not load your friends');
+    }
+  }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      void load();
+    }, [load])
+  );
+
+  const answer = async (userId: string, accept: boolean) => {
+    setBusyId(userId);
+    try {
+      if (accept) await SocialService.accept(userId);
+      else await SocialService.removeRequest(userId);
+      await load();
+    } catch (e) {
+      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const cancel = async (userId: string) => {
+    setBusyId(userId);
+    try {
+      await SocialService.removeRequest(userId);
+      await load();
+    } catch (e) {
+      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+      <ScrollView
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 24, paddingBottom: 40 }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            tintColor="#8CB5EC"
+            onRefresh={async () => {
+              setRefreshing(true);
+              await load();
+              setRefreshing(false);
+            }}
+          />
+        }
+      >
+        <View className="flex-row items-center">
+          <View className="flex-1">
+            <Text className="text-[#F1F5FB] text-3xl font-bold">Social</Text>
+            <Text className="text-[#91A5C0] mt-2">Train together. Grow stronger.</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => router.push('/friend-search')}
+            activeOpacity={0.8}
+            className="w-12 h-12 rounded-full bg-[#719AD1] items-center justify-center"
+          >
+            <Ionicons name="person-add" size={22} color="#0B1422" />
+          </TouchableOpacity>
+        </View>
+
+        {!data && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
+        {error ? <Text className="text-[#F2A0A0] mt-6">{error}</Text> : null}
+
+        {data && data.incoming.length > 0 ? (
+          <View className="mt-8">
+            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">
+              REQUESTS ({data.incoming.length})
+            </Text>
+            {data.incoming.map((row) => (
+              <UserRow
+                key={row.user.id}
+                user={row.user}
+                right={
+                  <View className="flex-row">
+                    <SmallButton label="Decline" tone="ghost" disabled={busyId === row.user.id} onPress={() => answer(row.user.id, false)} />
+                    <SmallButton label="Accept" disabled={busyId === row.user.id} onPress={() => answer(row.user.id, true)} />
+                  </View>
+                }
+              />
+            ))}
+          </View>
+        ) : null}
+
+        {data ? (
+          <View className="mt-8">
+            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">FRIENDS ({data.friends.length})</Text>
+            {data.friends.length === 0 ? (
+              <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6">
+                <Text className="text-[#F1F5FB] font-bold text-lg">No friends yet</Text>
+                <Text className="text-[#91A5C0] mt-2">Search a username to add your first training partner.</Text>
+                <TouchableOpacity
+                  onPress={() => router.push('/friend-search')}
+                  className="mt-4 self-start bg-[#719AD1] px-5 py-3 rounded-full"
+                >
+                  <Text className="text-[#0B1422] font-bold">Find friends</Text>
+                </TouchableOpacity>
+              </View>
+            ) : (
+              data.friends.map((row) => <UserRow key={row.user.id} user={row.user} />)
+            )}
+          </View>
+        ) : null}
+
+        {data && data.outgoing.length > 0 ? (
+          <View className="mt-8">
+            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">SENT ({data.outgoing.length})</Text>
+            {data.outgoing.map((row) => (
+              <UserRow
+                key={row.user.id}
+                user={row.user}
+                subtitle="Waiting for a reply"
+                right={<SmallButton label="Cancel" tone="ghost" disabled={busyId === row.user.id} onPress={() => cancel(row.user.id)} />}
+              />
+            ))}
+          </View>
+        ) : null}
+
+        <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6 mt-8">
+          <Text className="text-[#F1F5FB] text-xl font-bold">Weekly Challenge</Text>
+          <Text className="text-[#91A5C0] mt-3">Challenges with friends are coming soon.</Text>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
