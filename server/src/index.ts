@@ -12,6 +12,7 @@ import usersRouter from "./routes/users.js";
 import sharesRouter from "./routes/shares.js";
 import challengesRouter from "./routes/challenges.js";
 import leaderboardRouter from "./routes/leaderboard.js";
+import messagesRouter from "./routes/messages.js";
 import { checkAuthConfig } from "./lib/token.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { requireVerified } from "./middleware/requireVerified.js";
@@ -36,6 +37,7 @@ app.use("/api/users", requireAuth, requireVerified, usersRouter);
 app.use("/api/shares", requireAuth, requireVerified, sharesRouter);
 app.use("/api/challenges", requireAuth, requireVerified, challengesRouter);
 app.use("/api/leaderboard", requireAuth, requireVerified, leaderboardRouter);
+app.use("/api/messages", requireAuth, requireVerified, messagesRouter);
 
 app.use("/api/exercises", exercisesRouter);
 

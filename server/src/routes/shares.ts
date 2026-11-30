@@ -3,6 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { Prisma } from "../../generated/prisma/client.js";
 import { programAccess, routineAccess } from "../lib/access.js";
+import { postMessage } from "../lib/chat.js";
 import { prisma } from "../lib/prisma.js";
 import { MAX_PROGRAMS_PER_USER, MAX_ROUTINES_PER_USER } from "../lib/routineInput.js";
 import { routineCopySelect } from "../lib/routineShape.js";
@@ -122,14 +123,15 @@ router.post("/", sendLimiter, async (req, res) => {
       title = routine.name;
     }
 
-    await prisma.share.createMany({
-      data: recipientIds.map((recipientId) => ({
-        senderId: me,
-        recipientId,
-        kind,
-        title,
-        snapshot: snapshot as unknown as Prisma.InputJsonValue,
-      })),
+    // Each share also shows up as a card in the chat with that friend
+    await prisma.$transaction(async (tx) => {
+      for (const recipientId of recipientIds) {
+        const share = await tx.share.create({
+          data: { senderId: me, recipientId, kind, title, snapshot: snapshot as unknown as Prisma.InputJsonValue },
+          select: { id: true },
+        });
+        await postMessage(tx, me, recipientId, { kind: "SHARE", shareId: share.id });
+      }
     });
 
     res.status(201).json({ sent: recipientIds.length });

@@ -9,6 +9,7 @@ import type { FriendsOverview } from '@/services/types/social';
 import { SmallButton, UserRow } from '@/components/UserRow';
 import { ShareService } from '@/services/shareService';
 import { ChallengeService } from '@/services/challengeService';
+import { MessageService } from '@/services/messageService';
 import { ApiError } from '@/lib/api';
 
 export default function Social() {
@@ -21,6 +22,7 @@ export default function Social() {
   const [challengeInvites, setChallengeInvites] = useState(0);
   const [activeChallenges, setActiveChallenges] = useState(0);
   const [pendingLifts, setPendingLifts] = useState(0);
+  const [unreadChats, setUnreadChats] = useState(0);
 
   const load = useCallback(async () => {
     try {
@@ -31,6 +33,9 @@ export default function Social() {
           setChallengeInvites(r.invites.length);
           setActiveChallenges(r.active.length);
         })
+        .catch(() => {});
+      MessageService.unread()
+        .then(setUnreadChats)
         .catch(() => {});
       ChallengeService.pending()
         .then((items) => setPendingLifts(items.length))
@@ -107,9 +112,26 @@ export default function Social() {
 
         {data ? (
           <TouchableOpacity
-            onPress={() => router.push('/shared')}
+            onPress={() => router.push('/messages' as any)}
             activeOpacity={0.8}
             className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4 py-4 mt-8"
+          >
+            <Ionicons name="chatbubbles-outline" size={20} color="#8CB5EC" />
+            <Text className="text-[#F1F5FB] font-semibold text-base ml-3 flex-1">Messages</Text>
+            {unreadChats > 0 ? (
+              <View className="bg-[#719AD1] min-w-[24px] h-6 px-2 rounded-full items-center justify-center mr-2">
+                <Text className="text-[#0B1422] text-xs font-bold">{unreadChats}</Text>
+              </View>
+            ) : null}
+            <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+          </TouchableOpacity>
+        ) : null}
+
+        {data ? (
+          <TouchableOpacity
+            onPress={() => router.push('/shared')}
+            activeOpacity={0.8}
+            className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4 py-4 mt-3"
           >
             <Ionicons name="gift-outline" size={20} color="#8CB5EC" />
             <Text className="text-[#F1F5FB] font-semibold text-base ml-3 flex-1">Shared with you</Text>
@@ -157,7 +179,21 @@ export default function Social() {
                 </TouchableOpacity>
               </View>
             ) : (
-              data.friends.map((row) => <UserRow key={row.user.id} user={row.user} />)
+              data.friends.map((row) => (
+                <UserRow
+                  key={row.user.id}
+                  user={row.user}
+                  right={
+                    <TouchableOpacity
+                      onPress={() => router.push({ pathname: '/messages/[userId]', params: { userId: row.user.id } } as any)}
+                      activeOpacity={0.8}
+                      className="w-10 h-10 rounded-full bg-[#192C46] border border-[#344C66] items-center justify-center ml-2"
+                    >
+                      <Ionicons name="chatbubble-outline" size={18} color="#8CB5EC" />
+                    </TouchableOpacity>
+                  }
+                />
+              ))
             )}
           </View>
         ) : null}

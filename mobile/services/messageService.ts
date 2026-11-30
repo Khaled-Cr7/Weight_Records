@@ -1,0 +1,18 @@
+import { apiDelete, apiGet, apiPost } from '@/lib/api';
+import type { ChatMessage, ChatPage, ConversationItem } from './types/message';
+
+const enc = encodeURIComponent;
+
+export const MessageService = {
+  conversations: (): Promise<{ items: ConversationItem[]; unread: number }> => apiGet('/api/messages/conversations'),
+  unread: async (): Promise<number> => (await apiGet<{ unread: number }>('/api/messages/unread')).unread,
+
+  // Latest page, or only what is newer than afterId (polling), or older than beforeId (scroll up)
+  chat: (userId: string, cursor?: { afterId?: string; beforeId?: string }): Promise<ChatPage> => {
+    const q = cursor?.afterId ? `?afterId=${enc(cursor.afterId)}` : cursor?.beforeId ? `?beforeId=${enc(cursor.beforeId)}` : '';
+    return apiGet<ChatPage>(`/api/messages/with/${enc(userId)}${q}`);
+  },
+  send: (userId: string, body: string) => apiPost<ChatMessage>(`/api/messages/with/${enc(userId)}`, { body }),
+  markRead: (userId: string) => apiPost<{ ok: boolean }>(`/api/messages/with/${enc(userId)}/read`, {}),
+  remove: (messageId: string) => apiDelete<{ ok: boolean }>(`/api/messages/${enc(messageId)}`),
+};

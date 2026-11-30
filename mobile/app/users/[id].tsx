@@ -120,6 +120,9 @@ export default function UserProfileScreen() {
             </>
           ) : null}
           {relation === 'friend' ? (
+            <Action label="Message" disabled={busy} onPress={() => router.push({ pathname: '/messages/[userId]', params: { userId: user.id } } as any)} />
+          ) : null}
+          {relation === 'friend' ? (
             <Action
               label="Remove friend"
               tone="ghost"
