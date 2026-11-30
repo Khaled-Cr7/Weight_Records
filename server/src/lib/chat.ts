@@ -20,7 +20,7 @@ export async function postMessage(
   db: Db,
   senderId: string,
   otherId: string,
-  data: { kind: "TEXT"; body: string } | { kind: "SHARE"; shareId: string }
+  data: { kind: "TEXT"; body: string } | { kind: "SHARE"; shareId: string } | { kind: "EXERCISE"; exerciseId: string }
 ) {
   const conversation = await ensureConversation(db, senderId, otherId);
   const now = new Date();
@@ -31,6 +31,7 @@ export async function postMessage(
       kind: data.kind,
       body: data.kind === "TEXT" ? data.body : null,
       shareId: data.kind === "SHARE" ? data.shareId : null,
+      exerciseId: data.kind === "EXERCISE" ? data.exerciseId : null,
       createdAt: now,
     },
     select: { id: true },

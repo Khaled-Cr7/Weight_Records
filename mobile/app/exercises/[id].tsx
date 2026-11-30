@@ -11,17 +11,19 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { ExerciseHistory } from '@/components/ExerciseHistory';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { repsText, weightText } from '@/lib/routineFormat';
 import { SET_STYLE } from '@/lib/setStyle';
 import { ExerciseService } from '@/services/exerciseService';
 import type { Exercise } from '@/services/types/exercise';
 import type { RoutineSet } from '@/services/types/program';
-import { ExerciseHistory } from '@/components/ExerciseHistory';
 
 export default function ExerciseDetail() {
   const { id, setsJson } = useLocalSearchParams<{ id: string; setsJson?: string }>();
+  const router = useRouter();
 
   // The sets of this exercise in the routine it was opened from (if any)
   let routineSets: RoutineSet[] = [];
@@ -36,7 +38,7 @@ export default function ExerciseDetail() {
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [imageIndex, setImageIndex] = useState(0);
-   const [imageRatio, setImageRatio] = useState(1.5); // width / height of the pictures
+  const [imageRatio, setImageRatio] = useState(1.5); // width / height of the pictures
 
   const load = useCallback(() => {
     setStatus('loading');
@@ -52,6 +54,7 @@ export default function ExerciseDetail() {
     load();
   }, [load]);
 
+  // Make the picture box match the picture's own shape, so nothing is cropped and there are no side bars
   useEffect(() => {
     const first = exercise?.images[0];
     if (!first) return;
@@ -63,7 +66,6 @@ export default function ExerciseDetail() {
       () => {}
     );
   }, [exercise]);
-
 
   const onImageScrollEnd = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     setImageIndex(Math.round(event.nativeEvent.contentOffset.x / imageWidth));
@@ -106,7 +108,17 @@ export default function ExerciseDetail() {
 
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
-      <ScreenHeader />
+      <ScreenHeader
+        right={
+          <TouchableOpacity
+            onPress={() => router.push({ pathname: '/send-to', params: { mode: 'exercise', exerciseId: exercise.id, name: exercise.name } } as any)}
+            activeOpacity={0.8}
+            className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
+          >
+            <Ionicons name="paper-plane-outline" size={18} color="#8CB5EC" />
+          </TouchableOpacity>
+        }
+      />
 
       <ScrollView
         className="flex-1"
@@ -158,7 +170,7 @@ export default function ExerciseDetail() {
             {facts.map((fact) => (
               <View key={fact.label} className="bg-[#142238] border border-[#263B55] rounded-xl px-4 py-2">
                 <Text className="text-[#7186A1] text-[10px]">{fact.label}</Text>
-                <Text className="text-[#F1F5FB] font-bold capitalize mt-0.5">{`${fact.value}\u00A0`}</Text>
+                <Text className="text-[#F1F5FB] font-bold capitalize mt-0.5">{`${fact.value} `}</Text>
               </View>
             ))}
           </View>
@@ -203,7 +215,7 @@ export default function ExerciseDetail() {
         )}
 
         <ExerciseHistory exerciseId={exercise.id} />
-        
+
         {/* Primary muscles */}
         {exercise.primaryMuscles.length > 0 && (
           <View className="mt-8">
@@ -211,7 +223,7 @@ export default function ExerciseDetail() {
             <View className="flex-row flex-wrap gap-2">
               {exercise.primaryMuscles.map((muscle) => (
                 <View key={muscle} className="bg-[#719AD1] rounded-full px-4 py-2">
-                  <Text className="text-[#0B1422] font-semibold capitalize">{`${muscle}\u00A0`}</Text>
+                  <Text className="text-[#0B1422] font-semibold capitalize">{`${muscle} `}</Text>
                 </View>
               ))}
             </View>
@@ -225,7 +237,7 @@ export default function ExerciseDetail() {
             <View className="flex-row flex-wrap gap-2">
               {exercise.secondaryMuscles.map((muscle) => (
                 <View key={muscle} className="bg-[#263B55] rounded-full px-4 py-2">
-                  <Text className="text-[#DCE6F4] capitalize">{`${muscle}\u00A0`}</Text>
+                  <Text className="text-[#DCE6F4] capitalize">{`${muscle} `}</Text>
                 </View>
               ))}
             </View>

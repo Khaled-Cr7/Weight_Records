@@ -1,49 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
+import { ActionSheet, type SheetAction } from '@/components/chat/ActionSheet';
+import { ExerciseCard, ShareCard } from '@/components/chat/Cards';
+import { LibraryPicker } from '@/components/chat/LibraryPicker';
 import { MessageService } from '@/services/messageService';
+import { ShareService } from '@/services/shareService';
+import { useExercisePicker } from '@/store/exercisePicker';
 import type { ChatMessage } from '@/services/types/message';
 import type { PublicUser } from '@/services/types/social';
 import { clock, dayLabel, sameDay } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
 
 const POLL_MS = 3500;
-
-function ShareCard({ message, onOpen }: { message: ChatMessage; onOpen: (id: string) => void }) {
-  const share = message.share;
-  const gone = !share || share.id === null;
-  const isProgram = share?.kind === 'PROGRAM';
-  return (
-    <TouchableOpacity disabled={gone} onPress={() => share?.id && onOpen(share.id)} activeOpacity={0.88} style={{ width: 250 }}>
-      <LinearGradient
-        colors={gone ? ['#192C46', '#142238'] : isProgram ? ['#2B4C9B', '#7A3FA8'] : ['#14705A', '#2B6FA8']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 20, padding: 14, overflow: 'hidden' }}
-      >
-        <View style={{ position: 'absolute', right: -8, bottom: -14, opacity: 0.18 }}>
-          <Ionicons name={isProgram ? 'albums' : 'barbell'} size={90} color="#FFFFFF" />
-        </View>
-        <Text className="text-white/80 text-[10px] font-extrabold tracking-widest">{gone ? 'SHARE' : isProgram ? 'PROGRAM' : 'ROUTINE'}</Text>
-        <Text className="text-white text-lg font-extrabold mt-1" numberOfLines={2}>
-          {gone ? 'No longer available' : share?.title}
-        </Text>
-        {!gone ? (
-          <Text className="text-white/85 text-xs mt-1">
-            {isProgram ? `${share?.routineCount} ${share?.routineCount === 1 ? 'routine' : 'routines'} · ` : ''}
-            {message.mine ? 'You shared this' : 'Tap to view and save'}
-          </Text>
-        ) : (
-          <Text className="text-white/60 text-xs mt-1">The sender took it back</Text>
-        )}
-      </LinearGradient>
-    </TouchableOpacity>
-  );
-}
+const EDIT_MS = 15 * 60 * 1000; // the server enforces this too
 
 export default function Chat() {
   const { userId } = useLocalSearchParams<{ userId: string }>();
@@ -58,16 +33,24 @@ export default function Chat() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false); // not friends any more
+  const [menuFor, setMenuFor] = useState<ChatMessage | null>(null);
+  const [editing, setEditing] = useState<ChatMessage | null>(null);
+  const [attachOpen, setAttachOpen] = useState(false);
+  const [libraryKind, setLibraryKind] = useState<'PROGRAM' | 'ROUTINE' | null>(null);
   const stick = useRef(true); // keep the view at the newest message
+  const ticks = useRef(0);
 
   const lastId = useRef<string | null>(null);
   lastId.current = messages.length ? messages[messages.length - 1].id : null;
 
+  // Add new messages, and replace ones we already have (so edits and deletes show up)
   const merge = useCallback((incoming: ChatMessage[]) => {
     setMessages((current) => {
-      const seen = new Set(current.map((m) => m.id));
-      const fresh = incoming.filter((m) => !seen.has(m.id));
-      return fresh.length ? [...current, ...fresh] : current;
+      const byId = new Map(incoming.map((m) => [m.id, m]));
+      const known = new Set(current.map((m) => m.id));
+      const updated = current.map((m) => byId.get(m.id) ?? m);
+      const fresh = incoming.filter((m) => !known.has(m.id));
+      return fresh.length ? [...updated, ...fresh] : updated;
     });
   }, []);
 
@@ -90,26 +73,45 @@ export default function Chat() {
     }
   }, [userId]);
 
-  // Open, then check for new messages every few seconds while this screen is showing
+  // Check for new messages (and now and then for edits / deletes in the latest ones)
+  const poll = useCallback(async () => {
+    try {
+      ticks.current += 1;
+      const full = ticks.current % 4 === 0 || !lastId.current;
+      const page = full ? await MessageService.chat(String(userId)) : await MessageService.chat(String(userId), { afterId: lastId.current as string });
+      setOtherReadAt(page.otherReadAt);
+      if (page.messages.length > 0) {
+        merge(page.messages);
+        if (page.messages.some((m) => !m.mine && !m.deleted)) void MessageService.markRead(String(userId)).catch(() => {});
+      }
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 403) setLocked(true);
+    }
+  }, [userId, merge]);
+
   useFocusEffect(
     useCallback(() => {
       void loadFirst();
-      const timer = setInterval(async () => {
-        if (AppState.currentState !== 'active') return;
-        try {
-          const page = lastId.current ? await MessageService.chat(String(userId), { afterId: lastId.current }) : await MessageService.chat(String(userId));
-          setOtherReadAt(page.otherReadAt);
-          if (page.messages.length > 0) {
-            if (lastId.current) merge(page.messages);
-            else setMessages(page.messages);
-            if (page.messages.some((m) => !m.mine)) void MessageService.markRead(String(userId)).catch(() => {});
+      // Back from the exercise library with something to send
+      const chosen = useExercisePicker.getState().take();
+      if (chosen.length > 0) {
+        void (async () => {
+          try {
+            for (const exercise of chosen.slice(0, 5)) {
+              const sent = await MessageService.sendExercise(String(userId), exercise.id);
+              stick.current = true;
+              merge([sent]);
+            }
+          } catch (e) {
+            Alert.alert('Not sent', e instanceof ApiError ? e.message : 'Could not send the exercise');
           }
-        } catch (e) {
-          if (e instanceof ApiError && e.status === 403) setLocked(true);
-        }
+        })();
+      }
+      const timer = setInterval(() => {
+        if (AppState.currentState === 'active') void poll();
       }, POLL_MS);
       return () => clearInterval(timer);
-    }, [userId, loadFirst, merge])
+    }, [userId, loadFirst, poll, merge])
   );
 
   useEffect(() => {
@@ -132,22 +134,37 @@ export default function Chat() {
     const body = text.trim();
     if (!body || sending || locked) return;
     setSending(true);
-    setText('');
     try {
-      const sent = await MessageService.send(String(userId), body);
-      stick.current = true;
-      merge([sent]);
+      if (editing) {
+        const saved = await MessageService.edit(editing.id, body);
+        merge([saved]);
+        setEditing(null);
+      } else {
+        const sent = await MessageService.send(String(userId), body);
+        stick.current = true;
+        merge([sent]);
+      }
+      setText('');
     } catch (e) {
-      setText(body);
-      Alert.alert('Not sent', e instanceof ApiError ? e.message : 'Could not send the message');
+      Alert.alert(editing ? 'Not saved' : 'Not sent', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setSending(false);
     }
   };
 
-  const removeMine = (m: ChatMessage) => {
-    if (!m.mine || m.deleted) return;
-    Alert.alert('Delete message?', 'It will be deleted for both of you.', [
+  const sendLibraryItem = async (kind: 'PROGRAM' | 'ROUTINE', item: { id: string; name: string }) => {
+    setLibraryKind(null);
+    try {
+      await ShareService.send(kind, item.id, [String(userId)]);
+      stick.current = true;
+      await poll();
+    } catch (e) {
+      Alert.alert('Could not send', e instanceof ApiError ? e.message : 'Something went wrong');
+    }
+  };
+
+  const remove = (m: ChatMessage) =>
+    Alert.alert('Delete message?', m.kind === 'SHARE' ? 'It will be deleted for both of you and your friend can no longer open it. Anything already saved stays.' : 'It will be deleted for both of you.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -155,16 +172,49 @@ export default function Chat() {
         onPress: async () => {
           try {
             await MessageService.remove(m.id);
-            setMessages((current) => current.map((x) => (x.id === m.id ? { ...x, deleted: true, body: null, share: null } : x)));
+            setMessages((current) => current.map((x) => (x.id === m.id ? { ...x, deleted: true, body: null, share: null, exercise: null, edited: false } : x)));
           } catch (e) {
             Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the message');
           }
         },
       },
     ]);
+
+  const openShare = (m: ChatMessage) => m.share?.id && router.push({ pathname: '/shared/[id]', params: { id: m.share.id } } as any);
+  const openExercise = (m: ChatMessage) => m.exercise && router.push({ pathname: '/exercises/[id]', params: { id: m.exercise.id } } as any);
+
+  const actionsFor = (m: ChatMessage): SheetAction[] => {
+    const list: SheetAction[] = [];
+    if (m.kind === 'TEXT') list.push({ label: 'Copy', icon: 'copy-outline', onPress: () => void Clipboard.setStringAsync(m.body ?? '') });
+    if (m.kind === 'SHARE') list.push({ label: 'Open', icon: 'open-outline', onPress: () => openShare(m) });
+    if (m.kind === 'EXERCISE') list.push({ label: 'Open', icon: 'open-outline', onPress: () => openExercise(m) });
+    if (m.mine && m.kind === 'TEXT' && Date.now() - new Date(m.createdAt).getTime() < EDIT_MS) {
+      list.push({
+        label: 'Edit',
+        icon: 'create-outline',
+        onPress: () => {
+          setEditing(m);
+          setText(m.body ?? '');
+        },
+      });
+    }
+    list.push({ label: 'Forward', icon: 'arrow-redo-outline', onPress: () => router.push({ pathname: '/send-to', params: { mode: 'forward', messageId: m.id } } as any) });
+    if (m.mine) list.push({ label: 'Delete', icon: 'trash-outline', danger: true, onPress: () => remove(m) });
+    return list;
   };
 
-  const openShare = (id: string) => router.push({ pathname: '/shared/[id]', params: { id } } as any);
+  const openMenu = (m: ChatMessage) => {
+    if (m.deleted) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setMenuFor(m);
+  };
+
+  const attachActions: SheetAction[] = [
+    { label: 'Program', icon: 'albums-outline', onPress: () => setLibraryKind('PROGRAM') },
+    { label: 'Routine', icon: 'barbell-outline', onPress: () => setLibraryKind('ROUTINE') },
+    { label: 'Exercise', icon: 'body-outline', onPress: () => router.push({ pathname: '/exercises', params: { pick: '1' } } as any) },
+  ];
+
   const lastMineId = [...messages].reverse().find((m) => m.mine && !m.deleted)?.id;
   const name = user ? user.displayName || user.username : '';
 
@@ -203,7 +253,7 @@ export default function Chat() {
           {!loading && !error && messages.length === 0 ? (
             <View className="items-center mt-16">
               <Ionicons name="chatbubble-ellipses-outline" size={44} color="#344C66" />
-              <Text className="text-[#91A5C0] mt-3 text-center">Say hi to {name}. Programs and routines you share with them show up here too.</Text>
+              <Text className="text-[#91A5C0] mt-3 text-center px-6">Say hi to {name}. Tap + to send a program, a routine or an exercise.</Text>
             </View>
           ) : null}
 
@@ -220,23 +270,27 @@ export default function Chat() {
                   </View>
                 ) : null}
                 <View style={{ marginTop: tight ? 3 : 10 }} className={m.mine ? 'items-end' : 'items-start'}>
-                  <TouchableOpacity activeOpacity={0.85} onLongPress={() => removeMine(m)} delayLongPress={350}>
-                    {m.kind === 'SHARE' && !m.deleted ? (
-                      <ShareCard message={m} onOpen={openShare} />
-                    ) : m.deleted ? (
-                      <View className="rounded-2xl px-3.5 py-2 border border-dashed border-[#344C66]">
-                        <Text className="text-[#7186A1] italic">Message deleted</Text>
-                      </View>
-                    ) : (
+                  {m.deleted ? (
+                    <View className="flex-row items-center rounded-2xl px-3.5 py-2 border border-[#263B55]">
+                      <Ionicons name="ban-outline" size={14} color="#7186A1" />
+                      <Text className="text-[#7186A1] italic ml-2">{m.mine ? 'You deleted this message' : 'This message was deleted'}</Text>
+                    </View>
+                  ) : m.kind === 'SHARE' ? (
+                    <ShareCard message={m} onPress={() => openShare(m)} onLongPress={() => openMenu(m)} />
+                  ) : m.kind === 'EXERCISE' ? (
+                    <ExerciseCard message={m} onPress={() => openExercise(m)} onLongPress={() => openMenu(m)} />
+                  ) : (
+                    <TouchableOpacity activeOpacity={0.85} onLongPress={() => openMenu(m)} delayLongPress={350}>
                       <View
                         style={{ maxWidth: 290 }}
                         className={`rounded-2xl px-3.5 py-2.5 ${m.mine ? 'bg-[#719AD1] rounded-br-md' : 'bg-[#142238] border border-[#263B55] rounded-bl-md'}`}
                       >
                         <Text className={`text-base ${m.mine ? 'text-[#0B1422]' : 'text-[#F1F5FB]'}`}>{m.body}</Text>
                       </View>
-                    )}
-                  </TouchableOpacity>
+                    </TouchableOpacity>
+                  )}
                   <Text className="text-[#566C88] text-[10px] mt-1">
+                    {m.edited ? 'edited · ' : ''}
                     {clock(m.createdAt)}
                     {seen ? ' · Seen' : ''}
                   </Text>
@@ -251,27 +305,53 @@ export default function Chat() {
             <Text className="text-[#91A5C0] text-center text-sm">You can only message your friends.</Text>
           </View>
         ) : (
-          <View className="flex-row items-end px-4 py-3 border-t border-[#192C46]">
-            <TextInput
-              value={text}
-              onChangeText={setText}
-              placeholder="Message"
-              placeholderTextColor="#7186A1"
-              multiline
-              maxLength={2000}
-              className="flex-1 bg-[#142238] border border-[#263B55] rounded-3xl px-4 py-3 text-[#F1F5FB] text-base max-h-32"
-            />
-            <TouchableOpacity
-              onPress={send}
-              disabled={!text.trim() || sending}
-              activeOpacity={0.8}
-              className={`w-12 h-12 rounded-full bg-[#719AD1] items-center justify-center ml-2 ${!text.trim() || sending ? 'opacity-40' : ''}`}
-            >
-              <Ionicons name="send" size={20} color="#0B1422" />
-            </TouchableOpacity>
+          <View className="border-t border-[#192C46]">
+            {editing ? (
+              <View className="flex-row items-center px-4 pt-3">
+                <Ionicons name="create-outline" size={16} color="#8CB5EC" />
+                <Text className="text-[#8CB5EC] text-xs font-bold ml-2 flex-1">Editing message</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    setEditing(null);
+                    setText('');
+                  }}
+                  hitSlop={10}
+                >
+                  <Ionicons name="close" size={20} color="#91A5C0" />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+            <View className="flex-row items-end px-4 py-3">
+              {!editing ? (
+                <TouchableOpacity onPress={() => setAttachOpen(true)} activeOpacity={0.8} className="w-12 h-12 rounded-full bg-[#192C46] border border-[#344C66] items-center justify-center mr-2">
+                  <Ionicons name="add" size={26} color="#8CB5EC" />
+                </TouchableOpacity>
+              ) : null}
+              <TextInput
+                value={text}
+                onChangeText={setText}
+                placeholder="Message"
+                placeholderTextColor="#7186A1"
+                multiline
+                maxLength={2000}
+                className="flex-1 bg-[#142238] border border-[#263B55] rounded-3xl px-4 py-3 text-[#F1F5FB] text-base max-h-32"
+              />
+              <TouchableOpacity
+                onPress={send}
+                disabled={!text.trim() || sending}
+                activeOpacity={0.8}
+                className={`w-12 h-12 rounded-full bg-[#719AD1] items-center justify-center ml-2 ${!text.trim() || sending ? 'opacity-40' : ''}`}
+              >
+                <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#0B1422" />
+              </TouchableOpacity>
+            </View>
           </View>
         )}
       </KeyboardAvoidingView>
+
+      <ActionSheet visible={menuFor !== null} actions={menuFor ? actionsFor(menuFor) : []} title={menuFor?.kind === 'TEXT' ? menuFor.body ?? '' : undefined} onClose={() => setMenuFor(null)} />
+      <ActionSheet visible={attachOpen} title="Send" actions={attachActions} onClose={() => setAttachOpen(false)} />
+      <LibraryPicker kind={libraryKind} onPick={sendLibraryItem} onClose={() => setLibraryKind(null)} />
     </SafeAreaView>
   );
 }

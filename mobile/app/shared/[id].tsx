@@ -69,23 +69,6 @@ export default function SharedPreview() {
     else router.push({ pathname: '/routines/[id]', params: { id: created.id } } as any);
   };
 
-  const remove = () =>
-    Alert.alert(share.isMine ? 'Take back this share?' : 'Remove from your inbox?', share.isMine ? 'Your friend will no longer see it.' : 'Anything you already added to your library stays.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: share.isMine ? 'Take back' : 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await ShareService.remove(share.id);
-            router.back();
-          } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
-          }
-        },
-      },
-    ]);
-
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
       <ScreenHeader />
@@ -139,9 +122,6 @@ export default function SharedPreview() {
           )
         ) : null}
 
-        <TouchableOpacity onPress={remove} activeOpacity={0.8} className="h-12 rounded-2xl items-center justify-center mt-3">
-          <Text className="text-[#F2A0A0] font-semibold">{share.isMine ? 'Take back' : 'Remove'}</Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );

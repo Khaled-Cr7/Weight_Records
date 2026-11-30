@@ -1,4 +1,4 @@
-import { apiDelete, apiGet, apiPost } from '@/lib/api';
+import { apiDelete, apiGet, apiPatch, apiPost } from '@/lib/api';
 import type { ChatMessage, ChatPage, ConversationItem } from './types/message';
 
 const enc = encodeURIComponent;
@@ -13,6 +13,9 @@ export const MessageService = {
     return apiGet<ChatPage>(`/api/messages/with/${enc(userId)}${q}`);
   },
   send: (userId: string, body: string) => apiPost<ChatMessage>(`/api/messages/with/${enc(userId)}`, { body }),
+  sendExercise: (userId: string, exerciseId: string) => apiPost<ChatMessage>(`/api/messages/with/${enc(userId)}`, { exerciseId }),
+  edit: (messageId: string, body: string) => apiPatch<ChatMessage>(`/api/messages/${enc(messageId)}`, { body }),
+  forward: (messageId: string, recipientIds: string[]) => apiPost<{ sent: number }>('/api/messages/forward', { messageId, recipientIds }),
   markRead: (userId: string) => apiPost<{ ok: boolean }>(`/api/messages/with/${enc(userId)}/read`, {}),
   remove: (messageId: string) => apiDelete<{ ok: boolean }>(`/api/messages/${enc(messageId)}`),
 };

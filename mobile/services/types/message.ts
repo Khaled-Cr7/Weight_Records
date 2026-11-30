@@ -3,20 +3,30 @@ import type { PublicUser } from './social';
 import type { ShareKind } from './share';
 
 export interface ChatShare {
-  id: string | null; // null = the sender took it back
+  id: string | null; // null = no longer available
   kind: ShareKind | null;
   title: string | null;
   routineCount: number;
 }
 
+export interface ChatExercise {
+  id: string;
+  name: string;
+  equipment: string | null;
+  muscle: string | null;
+  image: string | null;
+}
+
 export interface ChatMessage {
   id: string;
-  kind: 'TEXT' | 'SHARE';
+  kind: 'TEXT' | 'SHARE' | 'EXERCISE';
   mine: boolean;
   createdAt: string;
   deleted: boolean;
+  edited: boolean;
   body: string | null;
   share: ChatShare | null;
+  exercise: ChatExercise | null;
 }
 
 export interface ChatPage {
