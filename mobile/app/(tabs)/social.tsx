@@ -130,7 +130,7 @@ export default function Social() {
             <Text className="text-[#F1F5FB] text-3xl font-bold">Social</Text>
             <Text className="text-[#91A5C0] mt-1">Train together. Grow stronger.</Text>
           </View>
-          <TouchableOpacity onPress={() => router.push('/friends' as any)} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center mr-2">
+          <TouchableOpacity onPress={() => router.push('/friend-list' as any)} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center mr-2">
             <Ionicons name="people" size={20} color="#8CB5EC" />
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/friend-search')} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#719AD1] items-center justify-center">

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,6 +31,7 @@ export default function Chat() {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [ready, setReady] = useState(false); // false until the first view is already at the newest message
   const [error, setError] = useState('');
   const [locked, setLocked] = useState(false); // not friends any more
   const [menuFor, setMenuFor] = useState<ChatMessage | null>(null);
@@ -113,10 +114,6 @@ export default function Chat() {
       return () => clearInterval(timer);
     }, [userId, loadFirst, poll, merge])
   );
-
-  useEffect(() => {
-    if (stick.current) setTimeout(() => scroller.current?.scrollToEnd({ animated: true }), 50);
-  }, [messages.length]);
 
   const older = async () => {
     if (!messages.length) return;
@@ -240,8 +237,18 @@ export default function Chat() {
       </View>
 
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
-        <ScrollView ref={scroller} className="flex-1" contentContainerStyle={{ padding: 16, paddingBottom: 8 }} keyboardShouldPersistTaps="handled">
-          {loading ? <ActivityIndicator color="#8CB5EC" style={{ marginTop: 40 }} /> : null}
+        <ScrollView
+          ref={scroller}
+          className="flex-1"
+          style={{ opacity: ready ? 1 : 0 }}
+          contentContainerStyle={{ padding: 16, paddingBottom: 8 }}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => {
+            // Jump straight to the newest message (no scrolling animation while opening)
+            if (stick.current) scroller.current?.scrollToEnd({ animated: ready });
+            if (!ready && !loading) setReady(true);
+          }}
+        >
           {error && !loading ? <Text className="text-[#F2A0A0] text-center mt-6">{error}</Text> : null}
 
           {hasMore ? (
@@ -348,6 +355,12 @@ export default function Chat() {
           </View>
         )}
       </KeyboardAvoidingView>
+
+      {!ready ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 120, alignItems: 'center' }}>
+          <ActivityIndicator color="#8CB5EC" />
+        </View>
+      ) : null}
 
       <ActionSheet visible={menuFor !== null} actions={menuFor ? actionsFor(menuFor) : []} title={menuFor?.kind === 'TEXT' ? menuFor.body ?? '' : undefined} onClose={() => setMenuFor(null)} />
       <ActionSheet visible={attachOpen} title="Send" actions={attachActions} onClose={() => setAttachOpen(false)} />

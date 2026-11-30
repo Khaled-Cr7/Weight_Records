@@ -61,7 +61,7 @@ export default function MyProfile() {
         <View className="mt-6 mb-6">{stats ? <ProfileStats stats={stats} /> : null}</View>
 
         <Row icon="create-outline" label="Edit profile" onPress={() => router.push('/profile-edit')} />
-        <Row icon="people-outline" label="Friends" onPress={() => router.push('/friends' as any)} />
+        <Row icon="people-outline" label="Friends" onPress={() => router.push('/friend-list' as any)} />
         <Row icon="ban-outline" label="Blocked users" onPress={() => router.push('/blocked')} />
 
         <TouchableOpacity onPress={signOut} className="flex-row items-center justify-center gap-2 mt-6 py-4">

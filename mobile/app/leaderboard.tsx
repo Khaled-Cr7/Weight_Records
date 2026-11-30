@@ -42,7 +42,9 @@ export default function FriendsLeaderboard() {
   const [liftMetric, setLiftMetric] = useState<BoardMetric>('HEAVIEST');
   const [period, setPeriod] = useState<BoardPeriod>('MONTH');
   const [focus, setFocus] = useState<'ALL' | 'EXERCISE' | 'MUSCLE'>('ALL');
-  const [exercise, setExercise] = useState<{ id: string; name: string } | null>(null);
+  const [exercise, setExercise] = useState<{ id: string; name: string } | null>(null); // for Lifts
+  const [focusExercise, setFocusExercise] = useState<{ id: string; name: string } | null>(null); // for "One exercise"
+  const pickTarget = React.useRef<'lift' | 'focus'>('lift');
   const [muscle, setMuscle] = useState<string | null>(null);
   const [featured, setFeatured] = useState<FeaturedExercise[]>([]);
   const [board, setBoard] = useState<FriendsBoard | null>(null);
@@ -53,10 +55,10 @@ export default function FriendsLeaderboard() {
   const cat = CATEGORIES.find((c) => c.key === catKey) ?? CATEGORIES[0];
   const isLifts = cat.metric === null;
   const metric: BoardMetric = isLifts ? liftMetric : (cat.metric as BoardMetric);
-  const exerciseId = isLifts || (cat.focus && focus === 'EXERCISE') ? exercise?.id : undefined;
+  const exerciseId = isLifts ? exercise?.id : cat.focus && focus === 'EXERCISE' ? focusExercise?.id : undefined;
   const muscleName = cat.focus && focus === 'MUSCLE' ? muscle ?? undefined : undefined;
   // Waiting for an exercise / muscle to be chosen
-  const needsChoice = (isLifts && !exercise) || (cat.focus && focus === 'EXERCISE' && !exercise) || (cat.focus && focus === 'MUSCLE' && !muscle);
+  const needsChoice = (isLifts && !exercise) || (cat.focus && focus === 'EXERCISE' && !focusExercise) || (cat.focus && focus === 'MUSCLE' && !muscle);
 
   useEffect(() => {
     LeaderboardService.featured().then(setFeatured).catch(() => {});
@@ -66,7 +68,11 @@ export default function FriendsLeaderboard() {
   useFocusEffect(
     useCallback(() => {
       const chosen = useExercisePicker.getState().take();
-      if (chosen.length > 0) setExercise({ id: chosen[0].id, name: chosen[0].name });
+      if (chosen.length > 0) {
+        const item = { id: chosen[0].id, name: chosen[0].name };
+        if (pickTarget.current === 'focus') setFocusExercise(item);
+        else setExercise(item);
+      }
     }, [])
   );
 
@@ -91,9 +97,12 @@ export default function FriendsLeaderboard() {
     void load();
   }, [load]);
 
-  const pickOther = () => router.push({ pathname: '/exercises', params: { pick: '1' } } as any);
+  const pickOther = (target: 'lift' | 'focus' = 'lift') => {
+    pickTarget.current = target;
+    router.push({ pathname: '/exercises', params: { pick: '1' } } as any);
+  };
   const periodText = !cat.period ? 'current' : PERIODS.find((p) => p.key === period)?.text ?? '';
-  const scope = isLifts ? exercise?.name ?? '' : focus === 'EXERCISE' ? exercise?.name ?? '' : focus === 'MUSCLE' ? muscle ?? '' : 'everything';
+  const scope = isLifts ? exercise?.name ?? '' : focus === 'EXERCISE' ? focusExercise?.name ?? '' : focus === 'MUSCLE' ? muscle ?? '' : 'everything';
   const rows = board?.rows ?? [];
   const hasData = rows.some((r) => r.value > 0);
   const me = board?.me ?? null;
@@ -176,7 +185,7 @@ export default function FriendsLeaderboard() {
                 {featured.map((f) => (
                   <Chip key={f.id} label={f.label} accent={cat.accent} active={exercise?.id === f.id} onPress={() => setExercise({ id: f.id, name: f.label })} />
                 ))}
-                <Chip label={exercise && !featured.some((f) => f.id === exercise.id) ? exercise.name : 'Other...'} icon="search" accent={cat.accent} active={!!exercise && !featured.some((f) => f.id === exercise.id)} onPress={pickOther} />
+                <Chip label={exercise && !featured.some((f) => f.id === exercise.id) ? exercise.name : 'Other...'} icon="search" accent={cat.accent} active={!!exercise && !featured.some((f) => f.id === exercise.id)} onPress={() => pickOther('lift')} />
               </ScrollView>
             </>
           ) : null}
@@ -185,11 +194,11 @@ export default function FriendsLeaderboard() {
             <>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-3">
                 <Chip label="Everything" accent={cat.accent} active={focus === 'ALL'} onPress={() => setFocus('ALL')} />
-                <Chip label={exercise && focus === 'EXERCISE' ? exercise.name : 'One exercise'} icon="barbell" accent={cat.accent} active={focus === 'EXERCISE'} onPress={() => { setFocus('EXERCISE'); if (!exercise) pickOther(); }} />
+                <Chip label={focusExercise && focus === 'EXERCISE' ? focusExercise.name : 'One exercise'} icon="barbell" accent={cat.accent} active={focus === 'EXERCISE'} onPress={() => { setFocus('EXERCISE'); pickOther('focus'); }} />
                 <Chip label="One muscle" icon="body" accent={cat.accent} active={focus === 'MUSCLE'} onPress={() => setFocus('MUSCLE')} />
               </ScrollView>
-              {focus === 'EXERCISE' && exercise ? (
-                <TouchableOpacity onPress={pickOther} className="mb-3">
+              {focus === 'EXERCISE' && focusExercise ? (
+                <TouchableOpacity onPress={() => pickOther('focus')} className="mb-3">
                   <Text style={{ color: cat.accent }} className="text-xs font-bold">Change exercise</Text>
                 </TouchableOpacity>
               ) : null}
