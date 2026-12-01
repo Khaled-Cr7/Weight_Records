@@ -202,7 +202,7 @@ export default function Social() {
               ) : null}
             </View>
 
-            {data.friends.length === 0 ? (
+            {data.friends.length === 0 && !(chats && chats.length > 0) ? (
               <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6">
                 <Text className="text-[#F1F5FB] font-bold text-lg">No friends yet</Text>
                 <Text className="text-[#91A5C0] mt-2">Search a username to add your first training partner. Your chats will show up here.</Text>
