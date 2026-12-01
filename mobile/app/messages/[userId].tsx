@@ -12,7 +12,8 @@ import { LibraryPicker } from '@/components/chat/LibraryPicker';
 import { MessageService } from '@/services/messageService';
 import { ShareService } from '@/services/shareService';
 import { useExercisePicker } from '@/store/exercisePicker';
-import type { ChatMessage } from '@/services/types/message';
+import { SocialService } from '@/services/socialService';
+import type { ChatMessage, ChatState } from '@/services/types/message';
 import type { PublicUser } from '@/services/types/social';
 import { clock, dayLabel, sameDay } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
@@ -33,7 +34,9 @@ export default function Chat() {
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false); // false until the first view is already at the newest message
   const [error, setError] = useState('');
-  const [locked, setLocked] = useState(false); // not friends any more
+  const [locked, setLocked] = useState(false); // no chat is possible at all
+  const [state, setState] = useState<ChatState>('OK');
+  const [headerMenu, setHeaderMenu] = useState(false);
   const [menuFor, setMenuFor] = useState<ChatMessage | null>(null);
   const [editing, setEditing] = useState<ChatMessage | null>(null);
   const [attachOpen, setAttachOpen] = useState(false);
@@ -62,6 +65,7 @@ export default function Chat() {
       setMessages(page.messages);
       setHasMore(page.hasMore);
       setOtherReadAt(page.otherReadAt);
+      setState(page.state);
       setError('');
       setLocked(false);
       stick.current = true;
@@ -81,6 +85,7 @@ export default function Chat() {
       const full = ticks.current % 4 === 0 || !lastId.current;
       const page = full ? await MessageService.chat(String(userId)) : await MessageService.chat(String(userId), { afterId: lastId.current as string });
       setOtherReadAt(page.otherReadAt);
+      setState(page.state);
       if (page.messages.length > 0) {
         merge(page.messages);
         if (page.messages.some((m) => !m.mine && !m.deleted)) void MessageService.markRead(String(userId)).catch(() => {});
@@ -177,6 +182,32 @@ export default function Chat() {
       },
     ]);
 
+  const deleteChat = () =>
+    Alert.alert('Delete this chat?', 'The messages are deleted for you only. Your friend keeps their copy, and a new message starts a fresh chat.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete chat',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await MessageService.deleteChat(String(userId));
+            router.back();
+          } catch (e) {
+            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the chat');
+          }
+        },
+      },
+    ]);
+
+  const unblock = async () => {
+    try {
+      await SocialService.unblock(String(userId));
+      await loadFirst();
+    } catch (e) {
+      Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not unblock');
+    }
+  };
+
   const openShare = (m: ChatMessage) => m.share?.id && router.push({ pathname: '/shared/[id]', params: { id: m.share.id } } as any);
   const openExercise = (m: ChatMessage) => m.exercise && router.push({ pathname: '/exercises/[id]', params: { id: m.exercise.id } } as any);
 
@@ -234,6 +265,11 @@ export default function Chat() {
         ) : (
           <View className="flex-1" />
         )}
+        {!locked ? (
+          <TouchableOpacity onPress={() => setHeaderMenu(true)} activeOpacity={0.8} className="w-10 h-10 rounded-full items-center justify-center ml-2">
+            <Ionicons name="ellipsis-vertical" size={20} color="#91A5C0" />
+          </TouchableOpacity>
+        ) : null}
       </View>
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
@@ -307,9 +343,20 @@ export default function Chat() {
           })}
         </ScrollView>
 
-        {locked ? (
-          <View className="px-5 py-4 border-t border-[#192C46]">
-            <Text className="text-[#91A5C0] text-center text-sm">You can only message your friends.</Text>
+        {locked || state !== 'OK' ? (
+          <View className="px-5 py-4 border-t border-[#192C46] items-center">
+            <Text className="text-[#91A5C0] text-center text-sm">
+              {state === 'BLOCKED_BY_ME'
+                ? 'You blocked this user.'
+                : state === 'BLOCKED_BY_THEM'
+                  ? "You can't message this person."
+                  : 'You are no longer friends. Add them again to keep chatting.'}
+            </Text>
+            {state === 'BLOCKED_BY_ME' ? (
+              <TouchableOpacity onPress={unblock} activeOpacity={0.8} className="mt-3 bg-[#192C46] border border-[#344C66] rounded-full px-5 py-2">
+                <Text className="text-[#8CB5EC] font-bold text-sm">Unblock</Text>
+              </TouchableOpacity>
+            ) : null}
           </View>
         ) : (
           <View className="border-t border-[#192C46]">
@@ -363,6 +410,7 @@ export default function Chat() {
       ) : null}
 
       <ActionSheet visible={menuFor !== null} actions={menuFor ? actionsFor(menuFor) : []} title={menuFor?.kind === 'TEXT' ? menuFor.body ?? '' : undefined} onClose={() => setMenuFor(null)} />
+      <ActionSheet visible={headerMenu} actions={[{ label: 'Delete chat', icon: 'trash-outline', danger: true, onPress: deleteChat }]} onClose={() => setHeaderMenu(false)} />
       <ActionSheet visible={attachOpen} title="Send" actions={attachActions} onClose={() => setAttachOpen(false)} />
       <LibraryPicker kind={libraryKind} onPick={sendLibraryItem} onClose={() => setLibraryKind(null)} />
     </SafeAreaView>

@@ -16,6 +16,8 @@ export const MessageService = {
   sendExercise: (userId: string, exerciseId: string) => apiPost<ChatMessage>(`/api/messages/with/${enc(userId)}`, { exerciseId }),
   edit: (messageId: string, body: string) => apiPatch<ChatMessage>(`/api/messages/${enc(messageId)}`, { body }),
   forward: (messageId: string, recipientIds: string[]) => apiPost<{ sent: number }>('/api/messages/forward', { messageId, recipientIds }),
+  // Deletes the chat for you only
+  deleteChat: (userId: string) => apiDelete<{ ok: boolean }>(`/api/messages/with/${enc(userId)}`),
   markRead: (userId: string) => apiPost<{ ok: boolean }>(`/api/messages/with/${enc(userId)}/read`, {}),
   remove: (messageId: string) => apiDelete<{ ok: boolean }>(`/api/messages/${enc(messageId)}`),
 };

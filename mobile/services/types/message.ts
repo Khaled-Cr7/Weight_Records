@@ -29,8 +29,12 @@ export interface ChatMessage {
   exercise: ChatExercise | null;
 }
 
+// OK = you can write; the others make the chat read-only
+export type ChatState = 'OK' | 'NOT_FRIENDS' | 'BLOCKED_BY_ME' | 'BLOCKED_BY_THEM';
+
 export interface ChatPage {
   user: PublicUser;
+  state: ChatState;
   messages: ChatMessage[];
   hasMore: boolean;
   otherReadAt: string | null;
@@ -38,6 +42,7 @@ export interface ChatPage {
 
 export interface ConversationItem {
   user: PublicUser;
+  state: ChatState;
   lastMessage: { preview: string; mine: boolean; createdAt: string } | null;
   unread: number;
 }

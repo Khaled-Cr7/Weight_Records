@@ -11,7 +11,7 @@ export async function ensureConversation(db: Db, x: string, y: string) {
     where: { userAId_userBId: pair },
     create: pair,
     update: {},
-    select: { id: true, userAId: true, userBId: true, lastReadAtA: true, lastReadAtB: true },
+    select: { id: true, userAId: true, userBId: true, lastReadAtA: true, lastReadAtB: true, clearedAtA: true, clearedAtB: true },
   });
 }
 

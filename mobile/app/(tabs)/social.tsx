@@ -11,6 +11,7 @@ import type { FriendsOverview } from '@/services/types/social';
 import type { ConversationItem } from '@/services/types/message';
 import { SmallButton, UserRow } from '@/components/UserRow';
 import { Avatar } from '@/components/Avatar';
+import { ActionSheet } from '@/components/chat/ActionSheet';
 import { listTime } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
 
@@ -58,6 +59,7 @@ export default function Social() {
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [chatMenu, setChatMenu] = useState<ConversationItem | null>(null);
   const [challengeBadge, setChallengeBadge] = useState(0);
   const [activeChallenges, setActiveChallenges] = useState(0);
 
@@ -106,6 +108,23 @@ export default function Social() {
       setBusyId(null);
     }
   };
+
+  const deleteChat = (c: ConversationItem) =>
+    Alert.alert('Delete this chat?', 'The messages are deleted for you only. A new message from your friend starts a fresh chat.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Delete chat',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await MessageService.deleteChat(c.user.id);
+            setChats((current) => (current ? current.filter((x) => x.user.id !== c.user.id) : current));
+          } catch (e) {
+            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the chat');
+          }
+        },
+      },
+    ]);
 
   const openChat = (userId: string) => router.push({ pathname: '/messages/[userId]', params: { userId } } as any);
 
@@ -201,7 +220,7 @@ export default function Social() {
               </View>
             ) : (
               chats?.map((c) => (
-                <TouchableOpacity key={c.user.id} onPress={() => openChat(c.user.id)} activeOpacity={0.8} className="flex-row items-center py-3">
+                <TouchableOpacity key={c.user.id} onPress={() => openChat(c.user.id)} onLongPress={() => setChatMenu(c)} delayLongPress={350} activeOpacity={0.8} className="flex-row items-center py-3">
                   <Avatar user={c.user} size={54} />
                   <View className="flex-1 ml-3">
                     <View className="flex-row items-center">
@@ -227,6 +246,12 @@ export default function Social() {
           </View>
         ) : null}
       </ScrollView>
+      <ActionSheet
+        visible={chatMenu !== null}
+        title={chatMenu ? chatMenu.user.displayName || chatMenu.user.username : undefined}
+        actions={chatMenu ? [{ label: 'Delete chat', icon: 'trash-outline', danger: true, onPress: () => deleteChat(chatMenu) }] : []}
+        onClose={() => setChatMenu(null)}
+      />
     </SafeAreaView>
   );
 }
