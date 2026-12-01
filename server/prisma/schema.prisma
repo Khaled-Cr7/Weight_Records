@@ -42,6 +42,7 @@ model User {
   sharesSent            Share[]      @relation("SharesSent")
   sharesReceived        Share[]      @relation("SharesReceived")
   messagesSent          Message[]    @relation("MessagesSent")
+  customFoods           CustomFood[]
   conversationsAsA      Conversation[] @relation("ConversationUserA")
   conversationsAsB      Conversation[] @relation("ConversationUserB")
   challengesCreated     Challenge[]       @relation("ChallengesCreated")
@@ -507,4 +508,80 @@ model Message {
   @@index([shareId])
   @@index([exerciseId])
   @@map("messages")
+}
+
+// ---- Nutrition: the food database (imported from open datasets, nobody edits it) ----
+
+enum FoodSource {
+  USDA_FOUNDATION
+  USDA_SR_LEGACY
+  USDA_FNDDS
+  OPEN_FOOD_FACTS
+}
+
+// One food. All nutrient amounts are per 100 g.
+model Food {
+  id         String     @id @default(uuid()) @db.Uuid
+  source     FoodSource
+  sourceId   String     @map("source_id") @db.VarChar(40) // USDA fdc_id or the barcode
+  name       String     @db.VarChar(300)
+  brand      String?    @db.VarChar(200)
+  category   String?    @db.VarChar(150)
+  isGeneric  Boolean    @map("is_generic") // raw / basic foods rank above packaged products
+  popularity Int        @default(0)
+
+  kcal     Decimal  @db.Decimal(8, 2)
+  protein  Decimal  @db.Decimal(8, 2)
+  carbs    Decimal  @db.Decimal(8, 2)
+  fat      Decimal  @db.Decimal(8, 2)
+  fiber    Decimal? @db.Decimal(8, 2)
+  sugar    Decimal? @db.Decimal(8, 2)
+  satFat   Decimal? @map("sat_fat") @db.Decimal(8, 2)
+  sodiumMg Decimal? @map("sodium_mg") @db.Decimal(9, 2)
+
+  portions FoodPortion[]
+
+  @@unique([source, sourceId])
+  @@index([isGeneric])
+  @@map("foods")
+}
+
+// Household measures with their weight, e.g. "1 cup, chopped" = 125 g
+model FoodPortion {
+  id     String  @id @default(uuid()) @db.Uuid
+  foodId String  @map("food_id") @db.Uuid
+  label  String  @db.VarChar(150)
+  grams  Decimal @db.Decimal(8, 2)
+  seq    Int     @default(0)
+
+  food Food @relation(fields: [foodId], references: [id], onDelete: Cascade)
+
+  @@index([foodId])
+  @@map("food_portions")
+}
+
+// A food only its owner can see ("quick add"). Amounts are per serving, not per 100 g.
+model CustomFood {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  name         String   @db.VarChar(120)
+  brand        String?  @db.VarChar(80)
+  servingLabel String   @default("1 serving") @map("serving_label") @db.VarChar(60)
+  servingGrams Decimal? @map("serving_grams") @db.Decimal(8, 2)
+
+  kcal     Decimal  @db.Decimal(8, 2)
+  protein  Decimal  @default(0) @db.Decimal(8, 2)
+  carbs    Decimal  @default(0) @db.Decimal(8, 2)
+  fat      Decimal  @default(0) @db.Decimal(8, 2)
+  fiber    Decimal? @db.Decimal(8, 2)
+  sugar    Decimal? @db.Decimal(8, 2)
+  sodiumMg Decimal? @map("sodium_mg") @db.Decimal(9, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, name])
+  @@map("custom_foods")
 }

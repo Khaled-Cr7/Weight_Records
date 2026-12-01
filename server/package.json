@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "seed:exercises": "tsx src/scripts/seedExercises.ts",
     "seed:dev-user": "tsx src/scripts/seedDevUser.ts",
-    "seed:programs": "tsx src/scripts/seedPrograms.ts"
+    "import:foods": "tsx src/scripts/importFoods.ts"
   },
   "keywords": [],
   "author": "",
@@ -21,6 +21,7 @@
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "cors": "^2.8.6",
+    "csv-parse": "^7.0.3",
     "dotenv": "^18.0.9",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
