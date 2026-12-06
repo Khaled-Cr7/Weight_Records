@@ -13,9 +13,8 @@ import { useFoodFlow } from '@/store/foodFlow';
 import type { AnyFood, CustomItem, FoodItem, Meal, RecentItem } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
-type Tab = 'search' | 'recent' | 'favs' | 'mine';
+type Tab = 'recent' | 'favs' | 'mine';
 const TABS: { key: Tab; label: string }[] = [
-  { key: 'search', label: 'Search' },
   { key: 'recent', label: 'Recent' },
   { key: 'favs', label: 'Favourites' },
   { key: 'mine', label: 'My foods' },
@@ -27,7 +26,7 @@ export default function FoodSearch() {
   const date = typeof params.date === 'string' && params.date ? params.date : localDay();
   const [meal, setMeal] = useState<Meal>(MEALS.includes(params.meal as Meal) ? (params.meal as Meal) : 'BREAKFAST');
 
-  const [tab, setTab] = useState<Tab>('search');
+  const [tab, setTab] = useState<Tab>('recent');
   const [query, setQuery] = useState('');
   const [custom, setCustom] = useState<CustomItem[]>([]);
   const [foods, setFoods] = useState<FoodItem[]>([]);
@@ -46,8 +45,8 @@ export default function FoodSearch() {
 
   // Search as you type (waits a moment after the last key)
   const q = query.trim();
+  const isSearching = q.length >= 2; // typing in the search box replaces the tab content with results
   useEffect(() => {
-    if (tab !== 'search') return;
     if (q.length < 2) {
       request.current++;
       setCustom([]);
@@ -75,7 +74,7 @@ export default function FoodSearch() {
       }
     }, 350);
     return () => clearTimeout(timer);
-  }, [q, tab]);
+  }, [q]);
 
   const loadMore = async () => {
     setLoadingMore(true);
@@ -139,10 +138,7 @@ export default function FoodSearch() {
           <Ionicons name="search" size={18} color="#7186A1" />
           <TextInput
             value={query}
-            onChangeText={(t) => {
-              setQuery(t);
-              if (tab !== 'search') setTab('search');
-            }}
+            onChangeText={setQuery}
             placeholder="Search foods, e.g. chicken breast"
             placeholderTextColor="#7186A1"
             selectionColor="#719AD1"
@@ -159,8 +155,16 @@ export default function FoodSearch() {
 
         <View className="flex-row mt-3 mb-1">
           {TABS.map((t) => (
-            <TouchableOpacity key={t.key} onPress={() => setTab(t.key)} activeOpacity={0.8} className={`px-3.5 py-2 rounded-full mr-2 ${tab === t.key ? 'bg-[#719AD1]' : 'bg-[#142238] border border-[#263B55]'}`}>
-              <Text className={`text-sm font-semibold ${tab === t.key ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`}>{t.label}</Text>
+            <TouchableOpacity
+              key={t.key}
+              onPress={() => {
+                setQuery('');
+                setTab(t.key);
+              }}
+              activeOpacity={0.8}
+              className={`px-3.5 py-2 rounded-full mr-2 ${!isSearching && tab === t.key ? 'bg-[#719AD1]' : 'bg-[#142238] border border-[#263B55]'}`}
+            >
+              <Text className={`text-sm font-semibold ${!isSearching && tab === t.key ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`}>{t.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -169,11 +173,8 @@ export default function FoodSearch() {
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
         {error ? <Text className="text-[#F2A0A0] text-center mb-3">{error}</Text> : null}
 
-        {tab === 'search' ? (
-          q.length < 2 ? (
-            hint('Type at least 2 letters. Try "oats", "banana" or a brand name.')
-          ) : (
-            <>
+        {isSearching ? (
+          <>
               {searching && custom.length === 0 && foods.length === 0 ? <ActivityIndicator color="#8CB5EC" className="mt-8" /> : null}
               {custom.length > 0 ? (
                 <>
@@ -200,21 +201,20 @@ export default function FoodSearch() {
                   {loadingMore ? <ActivityIndicator color="#8CB5EC" /> : <Text className="text-[#DCE6F4] font-bold">Show more</Text>}
                 </TouchableOpacity>
               ) : null}
-            </>
-          )
+          </>
         ) : null}
 
-        {tab === 'recent' ? (
+        {!isSearching && tab === 'recent' ? (
           recents === null ? (
             <ActivityIndicator color="#8CB5EC" className="mt-8" />
           ) : recents.length === 0 ? (
-            hint('Foods you log will show up here for quick re-adding.')
+            hint('Search above to find a food. Foods you log will show up here for quick re-adding.')
           ) : (
             recents.map((r) => <FoodRow key={r.food.id} food={r.food} onPress={() => openFood(r.food, r.last)} />)
           )
         ) : null}
 
-        {tab === 'favs' ? (
+        {!isSearching && tab === 'favs' ? (
           favs === null ? (
             <ActivityIndicator color="#8CB5EC" className="mt-8" />
           ) : favs.length === 0 ? (
@@ -224,7 +224,7 @@ export default function FoodSearch() {
           )
         ) : null}
 
-        {tab === 'mine' ? (
+        {!isSearching && tab === 'mine' ? (
           <>
             <TouchableOpacity onPress={createFood} activeOpacity={0.85} className="flex-row items-center justify-center bg-[#719AD1] rounded-2xl h-12 mb-4">
               <Ionicons name="add" size={20} color="#0B1422" />

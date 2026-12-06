@@ -3,8 +3,13 @@ export type Meal = 'BREAKFAST' | 'LUNCH' | 'DINNER' | 'SNACKS';
 export interface NutritionGoal {
   calories: number;
   protein: number;
-  carbs: number | null;
-  fat: number | null;
+  carbs: number;
+  fat: number;
+}
+
+export interface GoalResponse {
+  goal: NutritionGoal;
+  isDefault: boolean; // true until the user saves their own goal (2000 kcal starting point)
 }
 
 export interface Totals {
@@ -48,10 +53,11 @@ export interface MealGroup {
 
 export interface DayData {
   date: string;
-  goal: NutritionGoal | null;
+  goal: NutritionGoal;
+  isDefault: boolean;
   meals: MealGroup[];
   totals: Totals;
-  remaining: { kcal: number; protein: number; carbs: number | null; fat: number | null } | null;
+  remaining: { kcal: number; protein: number; carbs: number; fat: number };
 }
 
 export interface ManualEntryInput {

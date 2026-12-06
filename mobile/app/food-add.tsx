@@ -7,6 +7,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import CustomButton from '@/components/CustomButton';
 import { StepperInput } from '@/components/StepperInput';
 import { MealChips } from '@/components/nutrition/MealChips';
+import { NutrientDetails, type NutrientRow } from '@/components/nutrition/NutrientDetails';
 import { MEALS, MEAL_INFO, dayLabel, fmtG, fmtKcal, localDay, parseNumber } from '@/lib/nutritionFormat';
 import { FoodService } from '@/services/foodService';
 import { NutritionService } from '@/services/nutritionService';
@@ -115,6 +116,28 @@ export default function FoodAdd() {
     }
   }
 
+  // Fibre, sugar, sodium and so on for the chosen amount (null = not in our data)
+  const scaleBy = (value: number | null, factor: number) => (value === null ? null : value * factor);
+  let detailRows: NutrientRow[];
+  if (loaded.kind === 'FOOD') {
+    const f = grams !== null ? grams / 100 : 0;
+    const per = loaded.food.per100g;
+    detailRows = [
+      { label: 'Fiber', value: scaleBy(per.fiber, f), unit: 'g' },
+      { label: 'Sugar', value: scaleBy(per.sugar, f), unit: 'g' },
+      { label: 'Saturated fat', value: scaleBy(per.satFat, f), unit: 'g' },
+      { label: 'Sodium', value: scaleBy(per.sodiumMg, f), unit: 'mg' },
+    ];
+  } else {
+    const f = amt !== null && amt > 0 ? amt : 0;
+    const per = loaded.food.perServing;
+    detailRows = [
+      { label: 'Fiber', value: scaleBy(per.fiber, f), unit: 'g' },
+      { label: 'Sugar', value: scaleBy(per.sugar, f), unit: 'g' },
+      { label: 'Sodium', value: scaleBy(per.sodiumMg, f), unit: 'mg' },
+    ];
+  }
+
   const bump = (delta: number) => setAmount(String(Math.max(min, round2((amt ?? 0) + delta))));
 
   const chooseUnit = (next: number) => {
@@ -199,6 +222,8 @@ export default function FoodAdd() {
             </View>
             {grams !== null && !useGrams ? <Text className="text-[#7186A1] text-xs text-center mt-3">About {fmtG(grams)} g</Text> : null}
           </View>
+
+          <NutrientDetails rows={detailRows} />
 
           <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">{isCustom ? `Servings of ${loaded.food.kind === 'CUSTOM' ? loaded.food.servingLabel : ''}` : 'Amount'}</Text>
           {!isCustom ? (

@@ -1,11 +1,10 @@
 import { apiDelete, apiGet, apiPost, apiPut } from '@/lib/api';
-import type { AnyFood, DayData, DiaryEntry, EntryUpdate, LogFoodInput, ManualEntryInput, Meal, NutritionGoal, RecentItem } from './types/nutrition';
+import type { AnyFood, DayData, GoalResponse, DiaryEntry, EntryUpdate, LogFoodInput, ManualEntryInput, Meal, NutritionGoal, RecentItem } from './types/nutrition';
 
 export const NutritionService = {
   day: (date: string): Promise<DayData> => apiGet<DayData>('/api/nutrition/day', { date }),
-  getGoal: async (): Promise<NutritionGoal | null> => (await apiGet<{ goal: NutritionGoal | null }>('/api/nutrition/goals')).goal,
-  saveGoal: async (goal: NutritionGoal): Promise<NutritionGoal | null> =>
-    (await apiPut<{ goal: NutritionGoal | null }>('/api/nutrition/goals', goal)).goal,
+  getGoal: (): Promise<GoalResponse> => apiGet<GoalResponse>('/api/nutrition/goals'),
+  saveGoal: (goal: NutritionGoal): Promise<GoalResponse> => apiPut<GoalResponse>('/api/nutrition/goals', goal),
   addManual: (input: ManualEntryInput): Promise<DiaryEntry> => apiPost<DiaryEntry>('/api/nutrition/logs', input),
   logFood: (input: LogFoodInput): Promise<DiaryEntry> => apiPost<DiaryEntry>('/api/nutrition/logs', input),
   recents: async (): Promise<RecentItem[]> => (await apiGet<{ items: RecentItem[] }>('/api/nutrition/recents')).items,

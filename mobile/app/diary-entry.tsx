@@ -7,6 +7,7 @@ import CustomButton from '@/components/CustomButton';
 import { StepperInput } from '@/components/StepperInput';
 import { Field } from '@/components/nutrition/Field';
 import { MealChips } from '@/components/nutrition/MealChips';
+import { NutrientDetails } from '@/components/nutrition/NutrientDetails';
 import { fmtG, fmtKcal, parseNumber } from '@/lib/nutritionFormat';
 import { NutritionService } from '@/services/nutritionService';
 import type { DiaryEntry, EntryUpdate, Meal } from '@/services/types/nutrition';
@@ -153,6 +154,14 @@ export default function DiaryEntryScreen() {
               ))}
             </View>
           </View>
+
+          <NutrientDetails
+            rows={[
+              { label: 'Fiber', value: entry.fiber === null ? null : entry.fiber * ratio, unit: 'g' },
+              { label: 'Sugar', value: entry.sugar === null ? null : entry.sugar * ratio, unit: 'g' },
+              { label: 'Sodium', value: entry.sodiumMg === null ? null : entry.sodiumMg * ratio, unit: 'mg' },
+            ]}
+          />
 
           <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">Meal</Text>
           <MealChips value={meal} onChange={setMeal} />

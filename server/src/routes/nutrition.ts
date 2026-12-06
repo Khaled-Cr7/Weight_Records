@@ -85,7 +85,24 @@ function totalsOf(entries: Entry[]) {
 }
 
 type GoalRow = { calories: number; protein: number; carbs: number | null; fat: number | null };
-const goalDto = (g: GoalRow | null) => (g ? { calories: g.calories, protein: g.protein, carbs: g.carbs, fat: g.fat } : null);
+
+// Default split used for new accounts and the app's "auto-fill": 30% protein, 25% fat, the rest carbs
+export function suggestMacros(calories: number) {
+  const protein = Math.round((calories * 0.3) / 4);
+  const fat = Math.round((calories * 0.25) / 9);
+  const carbs = Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
+  return { protein, carbs, fat };
+}
+
+const DEFAULT_CALORIES = 2000;
+
+// Everyone always has a complete goal: their own, or a 2000 kcal starting point until they set one
+function goalDto(g: GoalRow | null) {
+  if (!g) return { goal: { calories: DEFAULT_CALORIES, ...suggestMacros(DEFAULT_CALORIES) }, isDefault: true };
+  const fat = g.fat ?? Math.round((g.calories * 0.25) / 9);
+  const carbs = g.carbs ?? Math.max(0, Math.round((g.calories - g.protein * 4 - fat * 9) / 4));
+  return { goal: { calories: g.calories, protein: g.protein, carbs, fat }, isDefault: false };
+}
 
 // ---- Working out what was eaten ----
 
@@ -211,14 +228,14 @@ const bad = (res: { status: (code: number) => { json: (body: unknown) => void } 
 const goalSchema = z.object({
   calories: z.number({ error: "Enter your calorie goal" }).int("Use a whole number").min(500, "Calories must be at least 500").max(10000, "That calorie goal is too high"),
   protein: z.number({ error: "Enter your protein goal" }).int("Use a whole number").min(0, "Protein can't be negative").max(600, "That protein goal is too high"),
-  carbs: z.number().int("Use a whole number").min(0).max(1500).nullable().optional(),
-  fat: z.number().int("Use a whole number").min(0).max(600).nullable().optional(),
+  carbs: z.number({ error: "Enter your carbs goal" }).int("Use a whole number").min(0, "Carbs can't be negative").max(1500, "That carbs goal is too high"),
+  fat: z.number({ error: "Enter your fat goal" }).int("Use a whole number").min(0, "Fat can't be negative").max(600, "That fat goal is too high"),
 });
 
 router.get("/goals", async (req, res) => {
   try {
     const goal = await prisma.nutritionGoal.findUnique({ where: { userId: req.userId as string } });
-    res.json({ goal: goalDto(goal) });
+    res.json(goalDto(goal));
   } catch (error) {
     console.error("GET /api/nutrition/goals failed:", error);
     res.status(500).json({ error: "Could not load your goals" });
@@ -230,9 +247,9 @@ router.put("/goals", async (req, res) => {
   if (!parsed.success) return bad(res, parsed.error.issues[0]?.message ?? "Invalid input");
   try {
     const me = req.userId as string;
-    const data = { calories: parsed.data.calories, protein: parsed.data.protein, carbs: parsed.data.carbs ?? null, fat: parsed.data.fat ?? null };
+    const data = { calories: parsed.data.calories, protein: parsed.data.protein, carbs: parsed.data.carbs, fat: parsed.data.fat };
     const goal = await prisma.nutritionGoal.upsert({ where: { userId: me }, create: { userId: me, ...data }, update: data });
-    res.json({ goal: goalDto(goal) });
+    res.json(goalDto(goal));
   } catch (error) {
     console.error("PUT /api/nutrition/goals failed:", error);
     res.status(500).json({ error: "Could not save your goals" });
@@ -256,15 +273,14 @@ router.get("/day", async (req, res) => {
       return { meal, totals: totalsOf(list), entries: list };
     });
     const totals = totalsOf(entries);
-    const remaining = goal
-      ? {
-          kcal: r1(goal.calories - totals.kcal),
-          protein: r1(goal.protein - totals.protein),
-          carbs: goal.carbs === null ? null : r1(goal.carbs - totals.carbs),
-          fat: goal.fat === null ? null : r1(goal.fat - totals.fat),
-        }
-      : null;
-    res.json({ date: dayText(date), goal: goalDto(goal), meals, totals, remaining });
+    const { goal: shownGoal, isDefault } = goalDto(goal);
+    const remaining = {
+      kcal: r1(shownGoal.calories - totals.kcal),
+      protein: r1(shownGoal.protein - totals.protein),
+      carbs: r1(shownGoal.carbs - totals.carbs),
+      fat: r1(shownGoal.fat - totals.fat),
+    };
+    res.json({ date: dayText(date), goal: shownGoal, isDefault, meals, totals, remaining });
   } catch (error) {
     console.error("GET /api/nutrition/day failed:", error);
     res.status(500).json({ error: "Could not load your diary" });
@@ -291,7 +307,7 @@ router.get("/summary", async (req, res) => {
       prisma.nutritionGoal.findUnique({ where: { userId: me } }),
     ]);
     res.json({
-      goal: goalDto(goal),
+      ...goalDto(goal),
       days: groups.map((g) => ({
         date: dayText(g.date),
         kcal: r1(Number(g._sum.kcal ?? 0)),

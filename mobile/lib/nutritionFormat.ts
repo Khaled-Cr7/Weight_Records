@@ -53,3 +53,16 @@ export function parseNumber(text: string): number | null {
   const value = parseFloat(text.replace(',', '.'));
   return Number.isFinite(value) ? value : null;
 }
+
+// 30% protein, 25% fat, the rest carbs (same split the server uses for the 2000 kcal starting goal)
+export function suggestMacros(calories: number): { protein: number; carbs: number; fat: number } {
+  const protein = Math.round((calories * 0.3) / 4);
+  const fat = Math.round((calories * 0.25) / 9);
+  const carbs = carbsFromRemaining(calories, protein, fat);
+  return { protein, carbs, fat };
+}
+
+// Whatever calories are left after protein (4 kcal/g) and fat (9 kcal/g), as grams of carbs (4 kcal/g)
+export function carbsFromRemaining(calories: number, protein: number, fat: number): number {
+  return Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
+}
