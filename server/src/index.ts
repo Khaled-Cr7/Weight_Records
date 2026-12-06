@@ -14,6 +14,7 @@ import challengesRouter from "./routes/challenges.js";
 import leaderboardRouter from "./routes/leaderboard.js";
 import messagesRouter from "./routes/messages.js";
 import foodsRouter from "./routes/foods.js";
+import nutritionRouter from "./routes/nutrition.js";
 import { checkAuthConfig } from "./lib/token.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { requireVerified } from "./middleware/requireVerified.js";
@@ -40,6 +41,7 @@ app.use("/api/challenges", requireAuth, requireVerified, challengesRouter);
 app.use("/api/leaderboard", requireAuth, requireVerified, leaderboardRouter);
 app.use("/api/messages", requireAuth, requireVerified, messagesRouter);
 app.use("/api/foods", requireAuth, requireVerified, foodsRouter);
+app.use("/api/nutrition", requireAuth, requireVerified, nutritionRouter);
 
 app.use("/api/exercises", exercisesRouter);
 

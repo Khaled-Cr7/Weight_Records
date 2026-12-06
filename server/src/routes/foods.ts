@@ -278,4 +278,28 @@ router.get("/:id", async (req, res) => {
   }
 });
 
+// Used by the nutrition diary (recents and favourites)
+export function dtoFromFood(food: Prisma.FoodGetPayload<{ include: { portions: true } }>) {
+  const first = food.portions.slice().sort((a, b) => a.seq - b.seq)[0];
+  return foodDto({
+    id: food.id,
+    name: food.name,
+    brand: food.brand,
+    category: food.category,
+    source: food.source,
+    is_generic: food.isGeneric,
+    kcal: Number(food.kcal),
+    protein: Number(food.protein),
+    carbs: Number(food.carbs),
+    fat: Number(food.fat),
+    fiber: n(food.fiber),
+    sugar: n(food.sugar),
+    sat_fat: n(food.satFat),
+    sodium_mg: n(food.sodiumMg),
+    portion_label: first?.label ?? null,
+    portion_grams: first ? Number(first.grams) : null,
+  });
+}
+export { customDto };
+
 export default router;

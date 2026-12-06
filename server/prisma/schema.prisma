@@ -43,6 +43,9 @@ model User {
   sharesReceived        Share[]      @relation("SharesReceived")
   messagesSent          Message[]    @relation("MessagesSent")
   customFoods           CustomFood[]
+  nutritionGoal         NutritionGoal?
+  foodLogs              FoodLog[]
+  favoriteFoods         FavoriteFood[]
   conversationsAsA      Conversation[] @relation("ConversationUserA")
   conversationsAsB      Conversation[] @relation("ConversationUserB")
   challengesCreated     Challenge[]       @relation("ChallengesCreated")
@@ -539,7 +542,9 @@ model Food {
   satFat   Decimal? @map("sat_fat") @db.Decimal(8, 2)
   sodiumMg Decimal? @map("sodium_mg") @db.Decimal(9, 2)
 
-  portions FoodPortion[]
+  portions  FoodPortion[]
+  logs      FoodLog[]
+  favorites FavoriteFood[]
 
   @@unique([source, sourceId])
   @@index([isGeneric])
@@ -580,8 +585,86 @@ model CustomFood {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs      FoodLog[]
+  favorites FavoriteFood[]
 
   @@index([userId, name])
   @@map("custom_foods")
+}
+
+// ---- Nutrition: goals and the daily diary ----
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACKS
+}
+
+model NutritionGoal {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @unique @map("user_id") @db.Uuid
+  calories  Int
+  protein   Int
+  carbs     Int?
+  fat       Int?
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("nutrition_goals")
+}
+
+// One logged food. The name and nutrients are copied here when it is logged,
+// so a diary entry never changes if the food list is updated later.
+model FoodLog {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  date         DateTime @db.Date
+  meal         MealType
+  foodId       String?  @map("food_id") @db.Uuid
+  customFoodId String?  @map("custom_food_id") @db.Uuid
+
+  name         String   @db.VarChar(300)
+  brand        String?  @db.VarChar(200)
+  grams        Decimal? @db.Decimal(8, 2)
+  servings     Decimal? @db.Decimal(8, 2)
+  portionLabel String?  @map("portion_label") @db.VarChar(150)
+
+  kcal     Decimal  @db.Decimal(8, 2)
+  protein  Decimal  @db.Decimal(8, 2)
+  carbs    Decimal  @db.Decimal(8, 2)
+  fat      Decimal  @db.Decimal(8, 2)
+  fiber    Decimal? @db.Decimal(8, 2)
+  sugar    Decimal? @db.Decimal(8, 2)
+  sodiumMg Decimal? @map("sodium_mg") @db.Decimal(9, 2)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food       Food?       @relation(fields: [foodId], references: [id], onDelete: SetNull)
+  customFood CustomFood? @relation(fields: [customFoodId], references: [id], onDelete: SetNull)
+
+  @@index([userId, date])
+  @@index([userId, createdAt])
+  @@map("food_logs")
+}
+
+model FavoriteFood {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  foodId       String?  @map("food_id") @db.Uuid
+  customFoodId String?  @map("custom_food_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food       Food?       @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  customFood CustomFood? @relation(fields: [customFoodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, foodId])
+  @@unique([userId, customFoodId])
+  @@index([userId, createdAt])
+  @@map("favorite_foods")
 }
