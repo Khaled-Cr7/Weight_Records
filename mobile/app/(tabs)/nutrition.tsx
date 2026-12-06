@@ -44,7 +44,7 @@ export default function Nutrition() {
   const today = localDay();
 
   const goals = () => router.push('/nutrition-goals' as any);
-  const add = (meal: Meal) => router.push({ pathname: '/quick-add', params: { date, meal } } as any);
+  const add = (meal: Meal) => router.push({ pathname: '/food-search', params: { date, meal } } as any);
   const open = (entry: DiaryEntry) => router.push({ pathname: '/diary-entry', params: { id: entry.id, date } } as any);
 
   const remove = (entry: DiaryEntry) => {

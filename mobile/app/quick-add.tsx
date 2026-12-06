@@ -43,7 +43,7 @@ export default function QuickAdd() {
         carbs: parseNumber(carbs) ?? undefined,
         fat: parseNumber(fat) ?? undefined,
       });
-      router.back();
+      router.dismissTo('/(tabs)/nutrition' as any); // back to the diary
     } catch (e) {
       const message = e instanceof ApiError ? e.message : 'Could not add that';
       setError(message);

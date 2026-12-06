@@ -74,3 +74,79 @@ export interface EntryUpdate {
   carbs?: number;
   fat?: number;
 }
+
+// ---- Food database ----
+
+export interface FoodNutrients {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number | null;
+  sugar: number | null;
+  satFat: number | null;
+  sodiumMg: number | null;
+}
+
+export interface FoodItem {
+  kind: 'FOOD';
+  id: string;
+  name: string;
+  brand: string | null;
+  category: string | null;
+  source: string;
+  isGeneric: boolean;
+  per100g: FoodNutrients;
+  defaultPortion: { label: string; grams: number } | null;
+}
+
+export interface FoodDetail extends FoodItem {
+  portions: { label: string; grams: number }[];
+}
+
+export interface CustomItem {
+  kind: 'CUSTOM';
+  id: string;
+  name: string;
+  brand: string | null;
+  servingLabel: string;
+  servingGrams: number | null;
+  perServing: { kcal: number; protein: number; carbs: number; fat: number; fiber: number | null; sugar: number | null; sodiumMg: number | null };
+}
+
+export type AnyFood = FoodItem | CustomItem;
+
+export interface SearchResult {
+  custom: CustomItem[];
+  foods: FoodItem[];
+  hasMore: boolean;
+}
+
+export interface RecentItem {
+  food: AnyFood;
+  last: { grams: number | null; servings: number | null; portionLabel: string | null };
+}
+
+export interface CustomFoodInput {
+  name: string;
+  brand?: string | null;
+  servingLabel?: string;
+  servingGrams?: number | null;
+  kcal: number;
+  protein?: number;
+  carbs?: number;
+  fat?: number;
+  fiber?: number | null;
+  sugar?: number | null;
+  sodiumMg?: number | null;
+}
+
+export interface LogFoodInput {
+  date: string;
+  meal: Meal;
+  foodId?: string;
+  customFoodId?: string;
+  grams?: number;
+  portionLabel?: string;
+  servings?: number;
+}
