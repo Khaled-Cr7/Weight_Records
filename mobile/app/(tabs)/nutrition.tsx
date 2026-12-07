@@ -1,8 +1,8 @@
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActionSheet, type SheetAction } from '@/components/chat/ActionSheet';
 import { MealCard } from '@/components/nutrition/MealCard';
 import { SummaryCard } from '@/components/nutrition/SummaryCard';
@@ -20,6 +20,12 @@ export default function Nutrition() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [entryMenu, setEntryMenu] = useState<DiaryEntry | null>(null);
   const request = useRef(0);
+
+  // The weekly summary opens a tapped day here (t makes tapping the same day twice still work)
+  const jump = useLocalSearchParams<{ date?: string; t?: string }>();
+  useEffect(() => {
+    if (typeof jump.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(jump.date)) setDate(jump.date);
+  }, [jump.date, jump.t]);
 
   const load = useCallback(async () => {
     const id = ++request.current;
@@ -88,7 +94,9 @@ export default function Nutrition() {
 
   const menuActions: SheetAction[] = [
     { label: "Copy yesterday's meals", icon: 'copy-outline', onPress: () => copyYesterday() },
+    { label: 'Weekly summary', icon: 'stats-chart-outline', onPress: () => router.push('/nutrition-week' as any) },
     { label: 'Nutrition goals', icon: 'flag-outline', onPress: goals },
+    { label: 'Data sources', icon: 'information-circle-outline', onPress: () => router.push('/data-sources' as any) },
   ];
 
   const entryActions: SheetAction[] = entryMenu

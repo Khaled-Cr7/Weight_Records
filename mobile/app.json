@@ -26,6 +26,7 @@
     },
     "plugins": [
       "expo-router",
+      ["expo-camera", { "cameraPermission": "Repsy uses the camera to scan food barcodes." }],
       [
         "expo-splash-screen",
         {

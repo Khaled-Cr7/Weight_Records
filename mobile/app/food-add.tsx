@@ -8,7 +8,7 @@ import CustomButton from '@/components/CustomButton';
 import { StepperInput } from '@/components/StepperInput';
 import { MealChips } from '@/components/nutrition/MealChips';
 import { NutrientDetails, type NutrientRow } from '@/components/nutrition/NutrientDetails';
-import { MEALS, MEAL_INFO, dayLabel, fmtG, fmtKcal, localDay, parseNumber } from '@/lib/nutritionFormat';
+import { MEALS, MEAL_INFO, SOURCE_NAMES, dayLabel, fmtG, fmtKcal, localDay, parseNumber } from '@/lib/nutritionFormat';
 import { FoodService } from '@/services/foodService';
 import { NutritionService } from '@/services/nutritionService';
 import { useFoodFlow } from '@/store/foodFlow';
@@ -203,7 +203,12 @@ export default function FoodAdd() {
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
           <Text className="text-[#F1F5FB] text-xl font-bold">{food.name}</Text>
           <Text className="text-[#7186A1] mt-1 mb-5">
-            {[food.brand, isCustom ? 'Your own food' : loaded.kind === 'FOOD' && loaded.food.isGeneric ? 'Basic food' : null].filter(Boolean).join(' · ') || ' '}
+            {(loaded.kind === 'FOOD'
+              ? [food.brand, loaded.food.isGeneric ? 'Basic food' : 'Packaged', SOURCE_NAMES[loaded.food.source]]
+              : [food.brand, 'Your own food']
+            )
+              .filter(Boolean)
+              .join(' · ')}
           </Text>
 
           <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-5">

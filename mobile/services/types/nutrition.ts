@@ -156,3 +156,20 @@ export interface LogFoodInput {
   portionLabel?: string;
   servings?: number;
 }
+
+// ---- Weekly summary ----
+
+export interface SummaryDay {
+  date: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  entries: number;
+}
+
+export interface RangeSummary {
+  goal: NutritionGoal;
+  isDefault: boolean;
+  days: SummaryDay[];
+}

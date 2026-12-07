@@ -147,10 +147,13 @@ export default function FoodSearch() {
             className="flex-1 h-12 ml-3 text-[#F1F5FB] text-base"
           />
           {query ? (
-            <TouchableOpacity onPress={() => setQuery('')} hitSlop={10}>
+            <TouchableOpacity onPress={() => setQuery('')} hitSlop={10} className="mr-3">
               <Ionicons name="close-circle" size={18} color="#7186A1" />
             </TouchableOpacity>
           ) : null}
+          <TouchableOpacity onPress={() => router.push({ pathname: '/barcode-scan', params: { date, meal } } as any)} hitSlop={8} accessibilityLabel="Scan a barcode">
+            <Ionicons name="barcode-outline" size={24} color="#8CB5EC" />
+          </TouchableOpacity>
         </View>
 
         <View className="flex-row mt-3 mb-1">

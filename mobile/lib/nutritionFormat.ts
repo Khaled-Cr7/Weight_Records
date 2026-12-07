@@ -66,3 +66,22 @@ export function suggestMacros(calories: number): { protein: number; carbs: numbe
 export function carbsFromRemaining(calories: number, protein: number, fat: number): number {
   return Math.max(0, Math.round((calories - protein * 4 - fat * 9) / 4));
 }
+
+// "2026-12-07" -> "7 Dec"
+export function shortDate(day: string): string {
+  const [, m, d] = day.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+// The Monday of the week that contains this day
+export function mondayOf(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return shiftDay(day, -((new Date(y, m - 1, d).getDay() + 6) % 7));
+}
+
+export const SOURCE_NAMES: Record<string, string> = {
+  USDA_FOUNDATION: 'USDA FoodData Central',
+  USDA_SR_LEGACY: 'USDA FoodData Central',
+  USDA_FNDDS: 'USDA FoodData Central',
+  OPEN_FOOD_FACTS: 'Open Food Facts',
+};

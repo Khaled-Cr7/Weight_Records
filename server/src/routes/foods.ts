@@ -3,6 +3,7 @@ import { z } from "zod";
 import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { UUID_RE } from "../lib/social.js";
+import { barcodeCandidates, fetchFromOpenFoodFacts, LookupError } from "../lib/offLookup.js";
 
 const router = Router();
 
@@ -238,40 +239,69 @@ router.delete("/custom/:id", async (req, res) => {
   }
 });
 
+async function loadDetail(id: string) {
+  const food = await prisma.food.findUnique({ where: { id }, include: { portions: { orderBy: { seq: "asc" } } } });
+  if (!food) return null;
+  return {
+    ...foodDto({
+      id: food.id,
+      name: food.name,
+      brand: food.brand,
+      category: food.category,
+      source: food.source,
+      is_generic: food.isGeneric,
+      kcal: Number(food.kcal),
+      protein: Number(food.protein),
+      carbs: Number(food.carbs),
+      fat: Number(food.fat),
+      fiber: n(food.fiber),
+      sugar: n(food.sugar),
+      sat_fat: n(food.satFat),
+      sodium_mg: n(food.sodiumMg),
+      portion_label: food.portions[0]?.label ?? null,
+      portion_grams: food.portions[0] ? Number(food.portions[0].grams) : null,
+    }),
+    portions: food.portions.map((p) => ({ label: p.label, grams: Number(p.grams) })),
+  };
+}
+
+// GET /api/foods/barcode/:code -> the product with that barcode: ours first, else asked from Open Food Facts once
+router.get("/barcode/:code", async (req, res) => {
+  const code = String(req.params.code).trim();
+  if (!/^\d{6,14}$/.test(code)) {
+    res.status(400).json({ error: "That does not look like a food barcode" });
+    return;
+  }
+  try {
+    const candidates = barcodeCandidates(code);
+    const local = await prisma.food.findFirst({ where: { source: "OPEN_FOOD_FACTS", sourceId: { in: candidates } }, select: { id: true } });
+    const id = local?.id ?? (await fetchFromOpenFoodFacts(code));
+    const detail = await loadDetail(id);
+    if (!detail) {
+      res.status(404).json({ error: "Product not found" });
+      return;
+    }
+    res.json(detail);
+  } catch (error) {
+    if (error instanceof LookupError) {
+      res.status(error.status).json({ error: error.message });
+      return;
+    }
+    console.error("GET /api/foods/barcode/:code failed:", error);
+    res.status(500).json({ error: "Could not look up that barcode" });
+  }
+});
+
 // GET /api/foods/:id -> a database food with all its portions
 router.get("/:id", async (req, res) => {
   try {
     const id = String(req.params.id);
-    if (!UUID_RE.test(id)) {
+    const detail = UUID_RE.test(id) ? await loadDetail(id) : null;
+    if (!detail) {
       res.status(404).json({ error: "Food not found" });
       return;
     }
-    const food = await prisma.food.findUnique({ where: { id }, include: { portions: { orderBy: { seq: "asc" } } } });
-    if (!food) {
-      res.status(404).json({ error: "Food not found" });
-      return;
-    }
-    res.json({
-      ...foodDto({
-        id: food.id,
-        name: food.name,
-        brand: food.brand,
-        category: food.category,
-        source: food.source,
-        is_generic: food.isGeneric,
-        kcal: Number(food.kcal),
-        protein: Number(food.protein),
-        carbs: Number(food.carbs),
-        fat: Number(food.fat),
-        fiber: n(food.fiber),
-        sugar: n(food.sugar),
-        sat_fat: n(food.satFat),
-        sodium_mg: n(food.sodiumMg),
-        portion_label: food.portions[0]?.label ?? null,
-        portion_grams: food.portions[0] ? Number(food.portions[0].grams) : null,
-      }),
-      portions: food.portions.map((p) => ({ label: p.label, grams: Number(p.grams) })),
-    });
+    res.json(detail);
   } catch (error) {
     console.error("GET /api/foods/:id failed:", error);
     res.status(500).json({ error: "Could not load the food" });
