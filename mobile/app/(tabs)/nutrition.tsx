@@ -103,9 +103,7 @@ export default function Nutrition() {
       <View className="flex-row items-center px-5 pt-4">
         <Text className="text-[#F1F5FB] text-3xl font-bold flex-1">Nutrition</Text>
         {[
-          { icon: 'copy-outline', label: "Copy yesterday's meals", onPress: () => copyYesterday() },
           { icon: 'stats-chart-outline', label: 'Weekly summary', onPress: () => router.push('/nutrition-week' as any) },
-          { icon: 'flag-outline', label: 'Nutrition goals', onPress: goals },
           { icon: 'information-circle-outline', label: 'Data sources', onPress: () => router.push('/data-sources' as any) },
         ].map((item) => (
           <TouchableOpacity
@@ -159,7 +157,7 @@ export default function Nutrition() {
 
         {shown ? (
           <>
-            <SummaryCard data={shown} onEditGoals={goals} />
+            <SummaryCard data={shown} onEditGoals={goals} onCopyYesterday={() => copyYesterday()} />
             {shown.meals.map((group) => (
               <MealCard
                 key={group.meal}

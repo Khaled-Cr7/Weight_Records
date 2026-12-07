@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { MACRO_COLORS, fmtG, fmtKcal } from '@/lib/nutritionFormat';
 import type { DayData } from '@/services/types/nutrition';
@@ -30,7 +31,7 @@ function MacroRow({ label, value, goal, color }: { label: string; value: number;
 }
 
 // The big card at the top of the diary: what is left today, plus protein / carbs / fat
-export function SummaryCard({ data, onEditGoals }: { data: DayData; onEditGoals: () => void }) {
+export function SummaryCard({ data, onEditGoals, onCopyYesterday }: { data: DayData; onEditGoals: () => void; onCopyYesterday: () => void }) {
   const { goal, totals, remaining, isDefault } = data;
   const over = remaining.kcal < 0;
 
@@ -57,6 +58,11 @@ export function SummaryCard({ data, onEditGoals }: { data: DayData; onEditGoals:
       <MacroRow label="Protein" value={totals.protein} goal={goal.protein} color={MACRO_COLORS.protein} />
       <MacroRow label="Carbs" value={totals.carbs} goal={goal.carbs} color={MACRO_COLORS.carbs} />
       <MacroRow label="Fat" value={totals.fat} goal={goal.fat} color={MACRO_COLORS.fat} />
+
+      <TouchableOpacity onPress={onCopyYesterday} activeOpacity={0.8} className="flex-row items-center justify-center mt-1 pt-4 border-t border-[#263B55]">
+        <Ionicons name="copy-outline" size={16} color="#8CB5EC" />
+        <Text className="text-[#8CB5EC] font-bold ml-2">Copy yesterday's log</Text>
+      </TouchableOpacity>
     </LinearGradient>
   );
 }
