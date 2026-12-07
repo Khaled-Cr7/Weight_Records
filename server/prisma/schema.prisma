@@ -46,6 +46,7 @@ model User {
   nutritionGoal         NutritionGoal?
   foodLogs              FoodLog[]
   favoriteFoods         FavoriteFood[]
+  aiFoodChoices         AiFoodChoice[]
   conversationsAsA      Conversation[] @relation("ConversationUserA")
   conversationsAsB      Conversation[] @relation("ConversationUserB")
   challengesCreated     Challenge[]       @relation("ChallengesCreated")
@@ -545,6 +546,7 @@ model Food {
   portions  FoodPortion[]
   logs      FoodLog[]
   favorites FavoriteFood[]
+  aiChoices AiFoodChoice[]
 
   @@unique([source, sourceId])
   @@index([isGeneric])
@@ -588,6 +590,7 @@ model CustomFood {
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   logs      FoodLog[]
   favorites FavoriteFood[]
+  aiChoices AiFoodChoice[]
 
   @@index([userId, name])
   @@map("custom_foods")
@@ -667,4 +670,22 @@ model FavoriteFood {
   @@unique([userId, customFoodId])
   @@index([userId, createdAt])
   @@map("favorite_foods")
+}
+
+// What a person meant by a phrase last time ("rice" -> "Rice, brown, cooked"), so the AI logger learns their usual foods
+model AiFoodChoice {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @map("user_id") @db.Uuid
+  phraseKey    String   @map("phrase_key") @db.VarChar(120)
+  foodId       String?  @map("food_id") @db.Uuid
+  customFoodId String?  @map("custom_food_id") @db.Uuid
+  uses         Int      @default(1)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  food       Food?       @relation(fields: [foodId], references: [id], onDelete: Cascade)
+  customFood CustomFood? @relation(fields: [customFoodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, phraseKey])
+  @@map("ai_food_choices")
 }
