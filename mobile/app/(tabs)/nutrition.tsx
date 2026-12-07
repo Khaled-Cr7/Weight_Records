@@ -17,7 +17,6 @@ export default function Nutrition() {
   const [data, setData] = useState<DayData | null>(null);
   const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
   const [entryMenu, setEntryMenu] = useState<DiaryEntry | null>(null);
   const request = useRef(0);
 
@@ -92,13 +91,6 @@ export default function Nutrition() {
     }
   };
 
-  const menuActions: SheetAction[] = [
-    { label: "Copy yesterday's meals", icon: 'copy-outline', onPress: () => copyYesterday() },
-    { label: 'Weekly summary', icon: 'stats-chart-outline', onPress: () => router.push('/nutrition-week' as any) },
-    { label: 'Nutrition goals', icon: 'flag-outline', onPress: goals },
-    { label: 'Data sources', icon: 'information-circle-outline', onPress: () => router.push('/data-sources' as any) },
-  ];
-
   const entryActions: SheetAction[] = entryMenu
     ? [
         { label: 'Edit', icon: 'create-outline', onPress: () => open(entryMenu) },
@@ -110,9 +102,22 @@ export default function Nutrition() {
     <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
       <View className="flex-row items-center px-5 pt-4">
         <Text className="text-[#F1F5FB] text-3xl font-bold flex-1">Nutrition</Text>
-        <TouchableOpacity onPress={() => setMenuOpen(true)} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center">
-          <Ionicons name="ellipsis-horizontal" size={20} color="#F1F5FB" />
-        </TouchableOpacity>
+        {[
+          { icon: 'copy-outline', label: "Copy yesterday's meals", onPress: () => copyYesterday() },
+          { icon: 'stats-chart-outline', label: 'Weekly summary', onPress: () => router.push('/nutrition-week' as any) },
+          { icon: 'flag-outline', label: 'Nutrition goals', onPress: goals },
+          { icon: 'information-circle-outline', label: 'Data sources', onPress: () => router.push('/data-sources' as any) },
+        ].map((item) => (
+          <TouchableOpacity
+            key={item.label}
+            onPress={item.onPress}
+            activeOpacity={0.8}
+            accessibilityLabel={item.label}
+            className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center ml-2"
+          >
+            <Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>['name']} size={19} color="#DCE6F4" />
+          </TouchableOpacity>
+        ))}
       </View>
 
       <View className="flex-row items-center justify-between px-5 mt-4 mb-3">
@@ -169,7 +174,6 @@ export default function Nutrition() {
         ) : null}
       </ScrollView>
 
-      <ActionSheet visible={menuOpen} actions={menuActions} onClose={() => setMenuOpen(false)} />
       <ActionSheet visible={!!entryMenu} title={entryMenu?.name} actions={entryActions} onClose={() => setEntryMenu(null)} />
     </SafeAreaView>
   );
