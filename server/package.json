@@ -13,7 +13,8 @@
     "seed:dev-user": "tsx src/scripts/seedDevUser.ts",
     "import:foods": "tsx src/scripts/importFoods.ts",
     "ai:eval": "tsx src/scripts/aiEval.ts",
-    "ai:staples": "tsx src/scripts/aiStaples.ts"
+    "ai:staples": "tsx src/scripts/aiStaples.ts",
+    "ai:bench": "tsx src/scripts/aiBench.ts"
   },
   "keywords": [],
   "author": "",

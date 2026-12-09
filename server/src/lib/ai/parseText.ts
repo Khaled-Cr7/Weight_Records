@@ -6,6 +6,8 @@ export type Unit =
   | "cup" | "tbsp" | "tsp" | "slice" | "glass" | "bowl" | "plate" | "handful"
   | "can" | "bottle" | "serving" | "scoop" | "bar" | "clove" | "piece" | "count";
 
+export const ALL_UNITS: Unit[] = ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "cup", "tbsp", "tsp", "slice", "glass", "bowl", "plate", "handful", "can", "bottle", "serving", "scoop", "bar", "clove", "piece", "count"];
+
 export type Meal = "BREAKFAST" | "LUNCH" | "DINNER" | "SNACKS";
 
 export type ParsedItem = {
@@ -242,4 +244,21 @@ export function parseText(input: string): ParsedText {
 // Used as the key for "what this person meant last time"
 export function phraseKey(item: Pick<ParsedItem, "tokens" | "states">): string {
   return `${item.tokens.join(" ")}${item.states.length ? `|${[...item.states].sort().join(",")}` : ""}`.slice(0, 120);
+}
+
+// Builds an item from what the language model returned (food words, amount, unit), with the same cleaning the rules use
+export function itemFromModel(food: string, quantity: number | null, unit: Unit | null): ParsedItem | null {
+  const cleaned = food.toLowerCase().replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim().replace(/^(?:of|the|some|a|an|my)\s+/, "");
+  const { rest, states } = extractStates(cleaned);
+  const tokens = rest.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(singular);
+  if (tokens.length === 0) return null;
+  const amount = quantity !== null && quantity > 0 ? quantity : null;
+  return {
+    raw: [amount ?? "", amount !== null ? unit ?? "" : "", food].filter((x) => x !== "").join(" "),
+    phrase: rest || cleaned,
+    tokens,
+    states,
+    quantity: amount,
+    unit: amount === null ? null : unit ?? "count",
+  };
 }

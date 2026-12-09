@@ -66,6 +66,7 @@ export default function AiLog() {
 
   const [text, setText] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null); // null = still typing
+  const [parser, setParser] = useState<'rules' | 'model'>('rules');
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -85,6 +86,7 @@ export default function AiLog() {
         return;
       }
       if (result.meal) setMeal(result.meal);
+      setParser(result.parser ?? 'rules');
       setRows(
         result.items.map((item, i) => ({
           id: `${Date.now()}-${i}`,
@@ -218,7 +220,11 @@ export default function AiLog() {
           <>
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
               <MealChips value={meal} onChange={setMeal} />
-              <Text className="text-[#91A5C0] mb-3 mt-1">Check each food and amount, then add them to {dayLabel(date).toLowerCase()}.</Text>
+              <Text className="text-[#91A5C0] mb-1 mt-1">Check each food and amount, then add them to {dayLabel(date).toLowerCase()}.</Text>
+              <View className="flex-row items-center mb-3">
+                <Ionicons name={parser === 'model' ? 'sparkles' : 'text-outline'} size={13} color="#7186A1" />
+                <Text className="text-[#7186A1] text-xs ml-1.5">{parser === 'model' ? 'Read by the AI model' : 'Read by the quick rules'}</Text>
+              </View>
               {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
 
               {rows.map((row) => {

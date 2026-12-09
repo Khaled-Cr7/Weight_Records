@@ -231,4 +231,5 @@ export interface AiParseResult {
   meal: Meal | null;
   items: AiItem[];
   truncated?: boolean;
+  parser?: 'rules' | 'model'; // how the sentence was read
 }

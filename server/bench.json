@@ -1,0 +1,151 @@
+{
+  "date": "2026-12-09T03:36:43.343Z",
+  "results": [
+    {
+      "set": "clean",
+      "rules": {
+        "sentences": 125,
+        "ok": 125,
+        "items": 147,
+        "phraseOk": 147,
+        "amountOk": 147
+      },
+      "qwen2.5:0.5b": {
+        "alone": {
+          "sentences": 125,
+          "ok": 90,
+          "items": 147,
+          "phraseOk": 140,
+          "amountOk": 113
+        },
+        "hybrid": {
+          "sentences": 125,
+          "ok": 122,
+          "items": 147,
+          "phraseOk": 144,
+          "amountOk": 145
+        },
+        "modelCalls": 4,
+        "avgMs": 610,
+        "p95Ms": 928,
+        "loadMs": 5385,
+        "failures": 0
+      },
+      "qwen2.5:1.5b": {
+        "alone": {
+          "sentences": 125,
+          "ok": 95,
+          "items": 147,
+          "phraseOk": 136,
+          "amountOk": 123
+        },
+        "hybrid": {
+          "sentences": 125,
+          "ok": 122,
+          "items": 147,
+          "phraseOk": 144,
+          "amountOk": 145
+        },
+        "modelCalls": 4,
+        "avgMs": 1202,
+        "p95Ms": 1728,
+        "loadMs": 9168,
+        "failures": 0
+      },
+      "qwen2.5:3b": {
+        "alone": {
+          "sentences": 125,
+          "ok": 98,
+          "items": 147,
+          "phraseOk": 142,
+          "amountOk": 120
+        },
+        "hybrid": {
+          "sentences": 125,
+          "ok": 122,
+          "items": 147,
+          "phraseOk": 144,
+          "amountOk": 145
+        },
+        "modelCalls": 4,
+        "avgMs": 2433,
+        "p95Ms": 3705,
+        "loadMs": 19101,
+        "failures": 0
+      }
+    },
+    {
+      "set": "messy",
+      "rules": {
+        "sentences": 23,
+        "ok": 3,
+        "items": 39,
+        "phraseOk": 18,
+        "amountOk": 24
+      },
+      "qwen2.5:0.5b": {
+        "alone": {
+          "sentences": 23,
+          "ok": 11,
+          "items": 39,
+          "phraseOk": 38,
+          "amountOk": 25
+        },
+        "hybrid": {
+          "sentences": 23,
+          "ok": 12,
+          "items": 39,
+          "phraseOk": 38,
+          "amountOk": 26
+        },
+        "modelCalls": 21,
+        "avgMs": 875,
+        "p95Ms": 1311,
+        "loadMs": 664,
+        "failures": 0
+      },
+      "qwen2.5:1.5b": {
+        "alone": {
+          "sentences": 23,
+          "ok": 15,
+          "items": 39,
+          "phraseOk": 39,
+          "amountOk": 31
+        },
+        "hybrid": {
+          "sentences": 23,
+          "ok": 15,
+          "items": 39,
+          "phraseOk": 39,
+          "amountOk": 31
+        },
+        "modelCalls": 21,
+        "avgMs": 1827,
+        "p95Ms": 2515,
+        "loadMs": 1377,
+        "failures": 0
+      },
+      "qwen2.5:3b": {
+        "alone": {
+          "sentences": 23,
+          "ok": 13,
+          "items": 39,
+          "phraseOk": 36,
+          "amountOk": 26
+        },
+        "hybrid": {
+          "sentences": 23,
+          "ok": 14,
+          "items": 39,
+          "phraseOk": 36,
+          "amountOk": 27
+        },
+        "modelCalls": 21,
+        "avgMs": 3550,
+        "p95Ms": 5215,
+        "loadMs": 2312,
+        "failures": 0
+      }
+    }
+  ]
+}

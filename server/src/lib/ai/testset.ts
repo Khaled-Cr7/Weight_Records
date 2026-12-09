@@ -145,3 +145,30 @@ export const TESTSET: Case[] = [
   c("french fries", i("french fries", null, null, "french fri|potato")),
   c("three quarters of a cup of rice", i("rice", 0.75, "cup", "^rice, white.*cooked", 118)),
 ];
+
+// Harder, more natural sentences: this is where the language model should help. Same format as above (no food regex needed for the reading check).
+export const MESSY: Case[] = [
+  c("had a couple scrambled eggs on toast with some orange juice", i("egg", 2, "count"), i("toast", null, null), i("orange juice", null, null)),
+  c("coffee with no sugar", i("coffee", null, null)),
+  c("a bit of rice and some chicken", i("rice", null, null), i("chicken", null, null)),
+  c("two eggs, no toast", i("egg", 2, "count")),
+  c("leftover pizza, about 2 slices", i("pizza", 2, "slice")),
+  c("i think i had around 3 pieces of fried chicken and a coke", i("chicken", 3, "piece"), i("coke", 1, "count")),
+  c("just a small bowl of oatmeal topped with blueberries", i("oatmeal", 1, "bowl"), i("blueberry", null, null)),
+  c("my usual: 2 slices of toast and a banana", i("toast", 2, "slice"), i("banana", 1, "count")),
+  c("ate ham and cheese on 2 slices of bread", i("ham", null, null), i("cheese", null, null), i("bread", 2, "slice")),
+  c("couple of bananas", i("banana", 2, "count")),
+  m("for dinner: steak 200g with fries and a salad", "DINNER", i("steak", 200, "g"), i("fries", null, null), i("salad", 1, "count")),
+  c("snacked on some almonds, roughly 30 grams", i("almond", 30, "g")),
+  c("a tall glass of orange juice", i("orange juice", 1, "glass")),
+  c("one big apple", i("apple", 1, "count")),
+  c("2 eggs over easy and toast", i("egg", 2, "count"), i("toast", null, null)),
+  c("bowl of cereal with milk", i("cereal", 1, "bowl"), i("milk", null, null)),
+  c("three-quarters of a cup of rice and a drumstick", i("rice", 0.75, "cup"), i("drumstick", 1, "count")),
+  c("no breakfast today, just a coffee", i("coffee", 1, "count")),
+  c("drank 2 cans of cola", i("cola", 2, "can")),
+  c("toast x2 and eggs x3", i("toast", 2, "count"), i("egg", 3, "count")),
+  c("about half a cup of oats with a spoonful of honey", i("oat", 0.5, "cup"), i("honey", 1, "count")),
+  c("i ate 2 chicken breasts, no rice", i("chicken breast", 2, "count")),
+  c("lunch was a tuna sandwich and an apple", i("tuna sandwich", 1, "count"), i("apple", 1, "count")),
+];

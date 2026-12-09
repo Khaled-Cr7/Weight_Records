@@ -4,7 +4,9 @@ import { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 import { UUID_RE } from "../lib/social.js";
 import { customDto, dtoFromFood } from "./foods.js";
-import { parseText, phraseKey, type ParsedItem, type Unit } from "../lib/ai/parseText.js";
+import { phraseKey, type ParsedItem, type Unit } from "../lib/ai/parseText.js";
+import { parseSmart, parserMode } from "../lib/ai/hybrid.js";
+import { llmStatus } from "../lib/ai/llm.js";
 import { resolveAmount, type Amount } from "../lib/ai/amount.js";
 import { resolveFood, type Reason, type Resolution } from "../lib/ai/ground.js";
 import { findStaple } from "../lib/ai/staples.js";
@@ -57,6 +59,13 @@ function buildEntry(food: FoodFull | null, custom: CustomFull | null, item: Pick
   };
 }
 
+// GET /api/ai/status -> how sentences are read and whether the language model is ready
+router.get("/status", async (_req, res) => {
+  const mode = parserMode();
+  const model = mode === "rules" ? null : await llmStatus();
+  res.json({ parser: mode, model });
+});
+
 const textSchema = z.object({ text: z.string({ error: "Type what you ate" }).transform((v) => v.trim()).pipe(z.string().min(2, "Type what you ate").max(500, "That is too long, try fewer foods at once")) });
 
 // POST /api/ai/parse { text } -> { meal, items: [{ raw, phrase, quantity, unit, key, reason, food, amount, nutrients, log, alternatives }] }
@@ -68,9 +77,10 @@ router.post("/parse", async (req, res) => {
   }
   try {
     const me = req.userId as string;
-    const result = parseText(parsed.data.text);
+    const smart = await parseSmart(parsed.data.text);
+    const result = smart.parsed;
     if (result.items.length === 0) {
-      res.json({ meal: result.meal, items: [] });
+      res.json({ meal: result.meal, items: [], parser: smart.via });
       return;
     }
     const items = result.items.slice(0, MAX_ITEMS);
@@ -97,7 +107,7 @@ router.post("/parse", async (req, res) => {
       const entry = buildEntry(pick, pickCustom, item);
       return { ...base, reason: r.reason, matched: true, needsCheck: r.relaxed || entry.amount.estimated, ...entry, alternatives };
     });
-    res.json({ meal: result.meal, items: out, truncated: result.items.length > MAX_ITEMS });
+    res.json({ meal: result.meal, items: out, truncated: result.items.length > MAX_ITEMS, parser: smart.via, parseMs: smart.ms });
   } catch (error) {
     console.error("POST /api/ai/parse failed:", error);
     res.status(500).json({ error: "Could not read that. Try the search instead." });
