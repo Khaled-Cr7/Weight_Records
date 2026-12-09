@@ -21,7 +21,7 @@ export type ParsedItem = {
 
 export type ParsedText = { meal: Meal | null; items: ParsedItem[] };
 
-const UNIT_WORDS: Record<string, Unit> = {
+export const UNIT_WORDS: Record<string, Unit> = {
   g: "g", gram: "g", grams: "g", gm: "g", gms: "g", kg: "kg", kgs: "kg", kilo: "kg", kilos: "kg", kilogram: "kg", kilograms: "kg",
   oz: "oz", ounce: "oz", ounces: "oz", lb: "lb", lbs: "lb", pound: "lb", pounds: "lb",
   ml: "ml", milliliter: "ml", milliliters: "ml", millilitre: "ml", millilitres: "ml", l: "l", liter: "l", liters: "l", litre: "l", litres: "l",
@@ -144,12 +144,14 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   for (const [k, v] of Object.entries(FRACTIONS)) text = text.split(k).join(v);
   text = text.replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
   // Filler at the start of a piece: "i think i had around", "my usual:", "snacked on some", "leftover"
-  const FILLER = /^(?:i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|ate|had|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
+  const FILLER = /^(?:i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|ate|had|drank|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
   for (let guard = 0; guard < 8; guard++) {
     const next = text.replace(FILLER, "");
     if (next === text) break;
     text = next;
   }
+  // "a bit of rice", "a lot of chicken": no real amount
+  text = text.replace(/^(?:a\s+)?(?:bit|little|lot|bunch|ton)\s+of\s+/, "");
   // "no toast", "without sugar": something the person did not eat
   if (/^(?:no|without|not|skipped|skip|except|minus)\b/.test(text)) return null;
   if (!text) return null;
@@ -158,11 +160,20 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   let unit: Unit | null = null;
   let phrase = text;
 
+  // "a big bowl of rice", "one tall glass": size words do not change which food it is
+  const SIZE = /^(?:small|big|large|tall|huge|tiny|medium)\s+/;
+  text = text.replace(/^(\d+(?:[.,]\d+)?|an?|one|half an?|half)\s+(?:small|big|large|tall|huge|tiny|medium)\s+(?=[a-z])/, (_m, a: string) => `${a} `);
   const q = takeQuantity(text);
-  if (q) {
-    quantity = q.qty;
+  if (!q) {
+    // "bowl of cereal" with no number means one bowl
+    const bare = text.replace(SIZE, "").match(/^([a-z]+)\s+of\s+(.+)$/);
+    if (bare && UNIT_WORDS[bare[1]] && !["g", "kg", "oz", "lb", "ml", "l", "fl_oz"].includes(UNIT_WORDS[bare[1]])) text = `1 ${bare[1]} of ${bare[2]}`;
+  }
+  const q2 = q ?? takeQuantity(text);
+  if (q2) {
+    quantity = q2.qty;
     // "half a cup", "three quarters of a cup": skip the article before the unit
-    const u = takeUnit(q.rest) ?? takeUnit(q.rest.replace(/^\s+an?\s+/, " "));
+    const u = takeUnit(q2.rest) ?? takeUnit(q2.rest.replace(/^\s+an?\s+/, " "));
     if (u) {
       unit = u.unit;
       phrase = u.rest.trim();
@@ -172,7 +183,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
       }
     } else {
       unit = "count";
-      phrase = q.rest.trim();
+      phrase = q2.rest.trim();
     }
   } else {
     // "rice 200g", "chicken breast - 150 g", "eggs x3"
@@ -200,6 +211,7 @@ const STARTS_WITH_AMOUNT = /^\s*(?:\d|[½¼¾⅓⅔]|an?\s|one\b|two\b|three\b|f
 
 export function parseText(input: string): ParsedText {
   let text = input.toLowerCase().replace(/\r/g, "\n").trim();
+  text = text.replace(/\bthree-quarters?\b/g, "three quarters");
   const mealResult = detectMeal(text);
   text = mealResult.text;
   text = text.replace(/\b(?:today|this morning|this afternoon|tonight|earlier|just now|right now)\b/g, " ").replace(NOISE_LEAD, "").trim();

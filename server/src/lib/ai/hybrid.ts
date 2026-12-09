@@ -1,5 +1,5 @@
 // Reads a sentence with plain rules first, and asks the language model only when the rules look unsure.
-import { amountAfter, parseText, type ParsedItem, type ParsedText } from "./parseText.js";
+import { amountAfter, parseText, UNIT_WORDS, type ParsedItem, type ParsedText } from "./parseText.js";
 import { llmParse, type LlmConfig } from "./llm.js";
 
 export type ParserMode = "rules" | "hybrid" | "model";
@@ -89,6 +89,12 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
         quantity = after.quantity;
         unit = after.unit;
       }
+    }
+    // The model keeps its amount only when it names a real unit that the sentence also uses and the rules did not read it
+    const seen = `${lower.slice(windowStart, at.end)} ${lower.slice(at.end, at.end + 30)}`.split(/[^a-z]+/).some((w) => UNIT_WORDS[w] === item.unit);
+    if (item.quantity !== null && item.unit && item.unit !== "count" && seen && unit !== item.unit) {
+      items.push(item);
+      return;
     }
     items.push({ ...item, quantity, unit: quantity === null ? null : unit ?? "count" });
   });

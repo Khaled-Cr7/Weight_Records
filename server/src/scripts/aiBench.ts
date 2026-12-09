@@ -73,7 +73,9 @@ for (const set of sets) {
       const needModel = uncertainty(test.text, rulesParsed).length > 0;
       let modelParsed: ParsedText | null = null;
       if (flaggedOnly && !needModel) {
-        add(hybrid, scoreParse(test, rulesParsed));
+        const rulesScore = scoreParse(test, rulesParsed);
+        add(hybrid, rulesScore);
+        if (!rulesScore.ok) misses.push(`  MISS (rules, model not asked) "${test.text}"\n       wanted ${test.items.map((w) => `${w.qty ?? "-"}${w.unit ?? ""}:[${w.phrase}]`).join(" | ")}\n       rules  ${show(rulesParsed.items)}`);
         continue;
       }
       try {

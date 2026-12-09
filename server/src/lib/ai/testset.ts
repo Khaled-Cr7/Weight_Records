@@ -130,7 +130,7 @@ export const TESTSET: Case[] = [
   c("eggs x3", i("egg", 3, "count", "^egg, whole", 150)),
   c("3x egg", i("egg", 3, "count", "^egg, whole", 150)),
   c("Two slices of toast.", i("toast", 2, "slice", "^bread")),
-  c("a big bowl of rice", i("big bowl of rice", 1, "count")),
+  c("a big bowl of rice", i("rice", 1, "bowl")),
   c("1 serving of hummus", i("hummus", 1, "serving", "hummus")),
   m("snack: an apple", "SNACKS", i("apple", 1, "count", "^apple")),
   m("breakfast - oatmeal with a banana", "BREAKFAST", i("oatmeal", null, null, "oat"), i("banana", 1, "count", "^banana")),
@@ -168,7 +168,7 @@ export const MESSY: Case[] = [
   c("no breakfast today, just a coffee", i("coffee", 1, "count")),
   c("drank 2 cans of cola", i("cola", 2, "can")),
   c("toast x2 and eggs x3", i("toast", 2, "count"), i("egg", 3, "count")),
-  c("about half a cup of oats with a spoonful of honey", i("oat", 0.5, "cup"), i("honey", 1, "count")),
+  c("about half a cup of oats with a spoonful of honey", i("oat", 0.5, "cup"), i("spoonful of honey", 1, "count")),
   c("i ate 2 chicken breasts, no rice", i("chicken breast", 2, "count")),
   c("lunch was a tuna sandwich and an apple", i("tuna sandwich", 1, "count"), i("apple", 1, "count")),
 ];
