@@ -64,7 +64,7 @@ function pickFor(unit: Unit, parsed: Parsed[], large = false): Parsed | null {
     }
     case "tbsp": return by(/^(tbsp|tablespoon)/) ?? null;
     case "tsp": return by(/^(tsp|teaspoon)/) ?? null;
-    case "slice": return by(/\bslices?\b/) ?? null;
+    case "slice": return by(/\bslices?\b/) ?? by(/\bpieces?\b/) ?? null; // pizza and cake are counted in "pieces"
     case "can": return by(/\bcan\b/) ?? null;
     case "bottle": return by(/\bbottle\b/) ?? null;
     case "scoop": return by(/\bscoop\b/) ?? null;

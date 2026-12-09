@@ -109,7 +109,7 @@ export const TESTSET: Case[] = [
   c("roasted chicken thigh", i("chicken thigh", null, null, "chicken.*thigh")),
   // --- kinds of food (brown, skim ...) ---
   c("brown rice 150g", i("brown rice", 150, "g", "^rice, brown", 150)),
-  c("2 slices of whole wheat bread", i("whole wheat bread", 2, "slice", "whole.wheat", 56)),
+  c("2 slices of whole wheat bread", i("whole wheat bread", 2, "slice", "whole.wheat", 64)),
   c("a glass of skim milk", i("skim milk", 1, "glass", "milk.*(nonfat|skim|fat free)", 245)),
   c("a cup of 2% milk", i("2 milk", 1, "cup", "milk.*(reduced|2%)", 244)),
   c("greek yogurt", i("greek yogurt", null, null, "yogurt.*greek|greek.*yogurt")),

@@ -18,8 +18,8 @@ rice|white rice|steamed rice|boiled rice > rice white | cooked | flour noodle pu
 brown rice > rice brown | cooked | flour noodle pudding bran vinegar cake cracker | long-grain | cup=195,bowl=290,count=195,serving=195
 fried rice > rice fried | | | | cup=198,bowl=300,plate=350,count=198
 pasta|noodle > pasta | cooked | sauce salad gluten dry canned | enriched | cup=140,bowl=220,plate=280,count=140
-spaghetti > spaghetti | cooked | sauce meatball canned dry protein spinach whole | enriched | cup=140,bowl=220,plate=280,count=140
-macaroni > macaroni | cooked | cheese salad canned dry vegetable spinach whole | enriched | cup=140,bowl=220,count=140
+spaghetti > spaghetti | cooked | sauce meatball canned dry protein spinach whole squash | enriched | cup=140,bowl=220,plate=280,count=140
+macaroni > macaroni | cooked | cheese salad canned dry vegetable spinach whole tuna puerto soup | enriched | cup=140,bowl=220,count=140
 bread|white bread > bread white | | crumb stuffing pudding sticks croutons toasted | commercially | slice=28,count=28
 whole wheat bread|wheat bread|brown bread > bread whole wheat | | crumb stuffing toasted | commercially | slice=28,count=28
 toast > bread | toasted | crumb stuffing pudding french cinnamon | white | slice=25,count=25
@@ -57,7 +57,7 @@ chicken wing > chicken wing | cooked | fried breaded coated babyfood | roasted |
 chicken drumstick|chicken leg > chicken drumstick | cooked | fried breaded coated babyfood | roasted | count=44,piece=44
 ground beef|minced beef|beef mince|mince > beef ground | cooked | crumbles loaf sandwich pizza babyfood raw | 85% pan-broiled | cup=220,serving=85
 steak|beef steak > beef steak | cooked | sandwich salisbury babyfood raw game bison ground ingredient | broiled sirloin | serving=170,count=170
-beef > beef | cooked | ground game bison babyfood canned raw sandwich soup stew ingredient | broiled roasted | serving=100
+beef > beef | cooked | ground game bison babyfood canned raw sandwich soup stew ingredient bacon jerky sausage | broiled roasted | serving=100
 burger patty|beef patty > beef patty | cooked | sandwich babyfood | | count=85
 hamburger|burger > hamburger | | | | count=110
 hot dog|hotdog|frankfurter > hot dog, frankfurter | | babyfood canned | | count=45
@@ -68,7 +68,7 @@ pork chop|pork > pork chop | cooked | babyfood canned cured | | count=120
 lamb > lamb | cooked | babyfood canned | | serving=85
 salmon > salmon | cooked | smoked canned patty loaf croquette babyfood sushi nugget salad ingredient | atlantic baked | serving=154,count=154
 tuna > tuna light | | salad noodle babyfood fresh | canned water drained | can=113,count=113,serving=113
-fish > fish | cooked | stick sandwich babyfood canned | | serving=120
+fish > fish | cooked | stick sandwich babyfood canned | cod tilapia | serving=120
 shrimp|prawn > shrimp | cooked | breaded fried cocktail canned babyfood | | count=7,serving=85
 tofu > tofu | | | firm raw | serving=126,cup=252
 hummus > hummus | | | | tbsp=15,cup=246
@@ -110,7 +110,7 @@ corn > corn sweet | cooked | chips bread meal oil babyfood canned | | count=90,c
 peas|pea > pea | cooked | babyfood soup split | green boiled | cup=160
 green beans > bean snap | cooked | babyfood canned | green | cup=125
 almond > almond | | butter milk oil paste flour candy chocolate | | handful=28,serving=28,count=1,cup=143,tbsp=9
-walnut > walnut | | butter oil candy | english | handful=28,serving=28,count=4,cup=117
+walnut > walnut | | butter oil candy honey glazed candied coated | english | handful=28,serving=28,count=4,cup=117
 cashew > cashew | | butter candy | | handful=28,serving=28,count=1,cup=137
 peanut > peanut | | butter oil flour candy | | handful=28,serving=28,count=1,cup=146
 pistachio > pistachio | | butter candy | | handful=28,serving=28,count=1
@@ -120,15 +120,15 @@ tea > tea black brewed | | iced instant | tap | cup=237,glass=237,count=237
 water > water | | mineral carbonated flavored | tap | cup=237,glass=237,bottle=500,count=237
 orange juice > juice orange | | concentrate frozen | | cup=248,glass=248
 apple juice > juice apple | | concentrate frozen | | cup=248,glass=248
-cola|coke|soda|soft drink > cola | | | regular | can=368,glass=248,bottle=500,count=368
+cola|coke|soda|soft drink > cola | | rum whiskey vodka liquor cocktail | regular | can=368,glass=248,bottle=500,count=368
 beer > beer | | non-alcoholic | regular | can=356,bottle=355,glass=355,count=355
 wine > wine | | cooking | | glass=147,count=147
-pizza > pizza cheese | | frozen rolls stuffed | regular_crust | slice=107,count=107
+pizza > pizza cheese | | frozen rolls stuffed topping crust | regular_crust | slice=107,count=107
 french toast > french toast | | | | slice=65,count=65
 pancake > pancake | | mix | plain | count=77,piece=77
 waffle > waffle | | mix | plain | count=75,piece=75
 cookie > cookie chocolate chip | | dough | | count=16,piece=16
-chocolate > chocolate | | | dark milk | bar=43,count=10,piece=10
+chocolate|milk chocolate > candy milk chocolate, chocolate milk | | coated covered filled drink beverage cocoa mix powder syrup | | bar=43,count=10,piece=10,serving=43
 ice cream > ice cream | | cone sandwich cake | vanilla | cup=132,scoop=66,bowl=200
 cake > cake | | | | slice=80,count=80
 chips|crisps|potato chips > potato chips | | | | handful=28,serving=28,count=28
