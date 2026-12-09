@@ -156,6 +156,19 @@ export default function FoodSearch() {
           </TouchableOpacity>
         </View>
 
+        <TouchableOpacity
+          onPress={() => router.push({ pathname: '/ai-log', params: { date, meal } } as any)}
+          activeOpacity={0.85}
+          className="flex-row items-center bg-[#142238] border border-[#344C66] rounded-2xl px-4 py-3 mt-3"
+        >
+          <Ionicons name="sparkles" size={18} color="#8CB5EC" />
+          <View className="flex-1 ml-3">
+            <Text className="text-[#F1F5FB] font-bold">Log by text</Text>
+            <Text className="text-[#91A5C0] text-xs mt-0.5">Type “3 eggs and a cup of rice” and check the result</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+        </TouchableOpacity>
+
         <View className="flex-row mt-3 mb-1">
           {TABS.map((t) => (
             <TouchableOpacity

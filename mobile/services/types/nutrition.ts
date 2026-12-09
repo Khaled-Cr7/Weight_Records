@@ -173,3 +173,62 @@ export interface RangeSummary {
   isDefault: boolean;
   days: SummaryDay[];
 }
+
+// ---- AI text logging ----
+
+export interface AiAmount {
+  grams: number;
+  quantity: number;
+  unit: string | null;
+  portionLabel: string | null;
+  servings: number | null;
+  basis: 'grams' | 'portion' | 'staple' | 'estimate';
+  estimated: boolean; // true = a guess the person should check
+  assumedQuantity: boolean; // true = no amount was given
+  note: string | null;
+}
+
+export interface AiNutrients {
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+export interface AiLogBody {
+  foodId?: string;
+  customFoodId?: string;
+  grams?: number;
+  portionLabel?: string;
+  servings?: number;
+}
+
+export interface AiResolved {
+  food: AnyFood;
+  amount: AiAmount;
+  nutrients: AiNutrients;
+  log: AiLogBody;
+}
+
+export interface AiItem {
+  raw: string;
+  phrase: string;
+  states: string[];
+  quantity: number | null;
+  unit: string | null;
+  key: string;
+  reason: 'history' | 'custom' | 'staple' | 'match' | null;
+  matched: boolean;
+  needsCheck: boolean;
+  food: AnyFood | null;
+  amount: AiAmount | null;
+  nutrients: AiNutrients | null;
+  log: AiLogBody | null;
+  alternatives: AnyFood[];
+}
+
+export interface AiParseResult {
+  meal: Meal | null;
+  items: AiItem[];
+  truncated?: boolean;
+}

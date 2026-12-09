@@ -17,9 +17,7 @@ const LINES = `
 rice|white rice|steamed rice|boiled rice > rice white | cooked | flour noodle pudding bran vinegar wine cake cracker paper glutinous fried milk | long-grain regular | cup=158,bowl=240,plate=300,count=158,serving=158
 brown rice > rice brown | cooked | flour noodle pudding bran vinegar cake cracker | long-grain | cup=195,bowl=290,count=195,serving=195
 fried rice > rice fried | | | | cup=198,bowl=300,plate=350,count=198
-pasta|noodle > pasta | cooked | sauce salad gluten dry canned | enriched | cup=140,bowl=220,plate=280,count=140
-spaghetti > spaghetti | cooked | sauce meatball canned dry protein spinach whole squash | enriched | cup=140,bowl=220,plate=280,count=140
-macaroni > macaroni | cooked | cheese salad canned dry vegetable spinach whole tuna puerto soup | enriched | cup=140,bowl=220,count=140
+pasta|noodle|spaghetti|macaroni|penne > pasta | cooked | sauce salad gluten dry canned | enriched | cup=140,bowl=220,plate=280,count=140
 bread|white bread > bread white | | crumb stuffing pudding sticks croutons toasted | commercially | slice=28,count=28
 whole wheat bread|wheat bread|brown bread > bread whole wheat | | crumb stuffing toasted | commercially | slice=28,count=28
 toast > bread | toasted | crumb stuffing pudding french cinnamon | white | slice=25,count=25
@@ -120,10 +118,10 @@ tea > tea black brewed | | iced instant | tap | cup=237,glass=237,count=237
 water > water | | mineral carbonated flavored | tap | cup=237,glass=237,bottle=500,count=237
 orange juice > juice orange | | concentrate frozen | | cup=248,glass=248
 apple juice > juice apple | | concentrate frozen | | cup=248,glass=248
-cola|coke|soda|soft drink > cola | | rum whiskey vodka liquor cocktail | regular | can=368,glass=248,bottle=500,count=368
+cola|coke|soda|soft drink > cola | | rum whiskey vodka liquor cocktail brandy gin tequila liqueur | regular | can=368,glass=248,bottle=500,count=368
 beer > beer | | non-alcoholic | regular | can=356,bottle=355,glass=355,count=355
 wine > wine | | cooking | | glass=147,count=147
-pizza > pizza cheese | | frozen rolls stuffed topping crust | regular_crust | slice=107,count=107
+pizza > pizza cheese | | frozen rolls stuffed topping | regular_crust | slice=107,count=107
 french toast > french toast | | | | slice=65,count=65
 pancake > pancake | | mix | plain | count=77,piece=77
 waffle > waffle | | mix | plain | count=75,piece=75
