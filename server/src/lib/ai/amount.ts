@@ -52,7 +52,11 @@ const eval2 = (f: string) => {
 const perUnit = (p: Parsed) => p.grams / p.amount;
 
 function pickFor(unit: Unit, parsed: Parsed[], large = false): Parsed | null {
-  const by = (re: RegExp) => parsed.find((p) => re.test(p.desc));
+  // Several sizes ("small or thin slice", "medium or regular slice", "large"): the medium/regular one
+  const by = (re: RegExp) => {
+    const hits = parsed.filter((p) => re.test(p.desc));
+    return hits.find((p) => /medium|regular|average|\bnfs\b/.test(p.desc)) ?? hits[0];
+  };
   switch (unit) {
     case "cup": {
       const cups = parsed.filter((p) => /^cups?\b/.test(p.desc));
@@ -79,8 +83,13 @@ function pickFor(unit: Unit, parsed: Parsed[], large = false): Parsed | null {
 // "1 medium", "1 large", "1 egg", "1 slice": a measure that counts the food rather than weighing or pouring it
 function countPortion(parsed: Parsed[], large = false): Parsed | null {
   const eligible = parsed.filter((p) => !VOLUME_WORD.test(p.desc) && !WEIGHT_WORD.test(p.desc) && !/^(serving|package|container|packet|portion)/.test(p.desc));
-  const order = large ? [/\blarge\b/, /medium/] : [/medium/, /\blarge\b/];
-  return eligible.find((p) => order[0].test(p.desc)) ?? eligible.find((p) => order[1].test(p.desc)) ?? eligible.find((p) => /\b(each|whole|piece|unit|item|egg|fruit)\b/.test(p.desc)) ?? eligible[0] ?? null;
+  const plain = (p: Parsed) => /\b(each|whole|piece|unit|item|egg|fruit|banana|apple|orange)\b/.test(p.desc);
+  const sized = large ? [/\blarge\b/, /medium|regular/] : [/medium|regular/];
+  for (const re of sized) {
+    const hit = eligible.find((p) => re.test(p.desc));
+    if (hit) return hit;
+  }
+  return eligible.find(plain) ?? eligible.find((p) => /\blarge\b/.test(p.desc)) ?? eligible[0] ?? null;
 }
 
 const R = (x: number) => Math.round(x * 100) / 100;

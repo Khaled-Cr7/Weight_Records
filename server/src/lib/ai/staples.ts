@@ -18,24 +18,24 @@ rice|white rice|steamed rice|boiled rice > rice white | cooked | flour noodle pu
 brown rice > rice brown | cooked | flour noodle pudding bran vinegar cake cracker | long-grain | cup=195,bowl=290,count=195,serving=195
 fried rice > rice fried | | | | cup=198,bowl=300,plate=350,count=198
 pasta|noodle > pasta | cooked | sauce salad gluten dry canned | enriched | cup=140,bowl=220,plate=280,count=140
-spaghetti > spaghetti | cooked | sauce meatball canned dry | enriched | cup=140,bowl=220,plate=280,count=140
-macaroni > macaroni | cooked | cheese salad canned dry | enriched | cup=140,bowl=220,count=140
+spaghetti > spaghetti | cooked | sauce meatball canned dry protein spinach whole | enriched | cup=140,bowl=220,plate=280,count=140
+macaroni > macaroni | cooked | cheese salad canned dry vegetable spinach whole | enriched | cup=140,bowl=220,count=140
 bread|white bread > bread white | | crumb stuffing pudding sticks croutons toasted | commercially | slice=28,count=28
 whole wheat bread|wheat bread|brown bread > bread whole wheat | | crumb stuffing toasted | commercially | slice=28,count=28
 toast > bread | toasted | crumb stuffing pudding french cinnamon | white | slice=25,count=25
 bagel > bagel | | chips | plain | count=105
 tortilla|wrap > tortilla flour | | chips | | count=49
 oatmeal|porridge > oat | cooked | bran flour cookie bar dry babyfood | water | cup=234,bowl=250,serving=234
-oat|rolled oat > oat | | bran flour cookie bar cooked babyfood | dry regular quick | cup=81,tbsp=5
+oat|rolled oat > cereal oat dry, oat | | bran flour cookie bar cooked babyfood instant | regular quick | cup=81,tbsp=5
 cereal|cornflake > cereal corn flakes | | bar | | cup=28,bowl=40
 egg > egg whole | cooked | white yolk substitute salad sandwich omelet powder dried duck goose quail | hard-boiled | count=50,piece=50
-egg white > egg white | | substitute dried powder | raw | count=33
-egg yolk > egg yolk | | dried powder | raw | count=17
-omelet|omelette > omelet | | | plain | count=100
+egg white > egg white | raw | substitute dried powder salad omelet | fresh | count=33
+egg yolk > egg yolk | raw | dried powder pastry filling salad | fresh | count=17
+omelet|omelette > omelet | | ingredient ingredients | plain | count=100
 scrambled egg > egg scrambled | | substitute | | count=61
-milk|whole milk > milk whole | | chocolate dried condensed evaporated human goat buttermilk shake substitute fat-free soy almond oat | 3.25% | cup=244,glass=244,bottle=500,count=244
-skim milk|nonfat milk|fat free milk > milk nonfat | | chocolate dried condensed evaporated human goat buttermilk shake | fluid | cup=245,glass=245
-low fat milk|2% milk|semi skimmed milk > milk reduced | | chocolate dried condensed evaporated human goat buttermilk shake | fluid | cup=244,glass=244
+milk|whole milk > milk whole | | chocolate dried condensed evaporated human goat buttermilk shake substitute fat-free soy almond oat yogurt strawberry flavored cocoa | 3.25% | cup=244,glass=244,bottle=500,count=244
+skim milk|nonfat milk|fat free milk|skimmed milk > milk nonfat | | chocolate dried condensed evaporated human goat buttermilk shake yogurt strawberry flavored cocoa fruit | fluid | cup=245,glass=245
+low fat milk|2% milk|2 milk|2 percent milk|semi skimmed milk > milk reduced | | chocolate dried condensed evaporated human goat buttermilk shake yogurt strawberry flavored cocoa | fluid | cup=244,glass=244
 almond milk > almond milk | | | unsweetened | cup=240,glass=240
 soy milk > soy milk | | | | cup=243,glass=243
 yogurt|yoghurt > yogurt plain | | frozen drink | whole | cup=245,bowl=245,count=170,serving=170
@@ -51,12 +51,13 @@ peanut butter > peanut butter | | cookie bar cup sandwich candy | smooth | tbsp=
 jam|jelly > jam | | | | tbsp=20,tsp=7
 honey > honey | | | | tbsp=21,tsp=7
 sugar > sugar granulated | | cane brown cookie | | tbsp=12.5,tsp=4.2
-chicken|chicken breast|grilled chicken > chicken breast | cooked | fried breaded coated nugget patty sandwich soup canned babyfood | skinless roasted | count=172,serving=120,piece=172,cup=140
+chicken|chicken breast|grilled chicken > chicken breast | cooked | fried breaded coated nugget patty sandwich soup canned babyfood ingredient | skin_not_eaten skinless roasted | count=172,serving=120,piece=172,cup=140
 chicken thigh > chicken thigh | cooked | fried breaded coated babyfood | roasted | count=52,piece=52
 chicken wing > chicken wing | cooked | fried breaded coated babyfood | roasted | count=34,piece=34
 chicken drumstick|chicken leg > chicken drumstick | cooked | fried breaded coated babyfood | roasted | count=44,piece=44
 ground beef|minced beef|beef mince|mince > beef ground | cooked | crumbles loaf sandwich pizza babyfood raw | 85% pan-broiled | cup=220,serving=85
-beef|steak > steak | cooked | sandwich salisbury babyfood raw | broiled sirloin | serving=170,count=170
+steak|beef steak > beef steak | cooked | sandwich salisbury babyfood raw game bison ground ingredient | broiled sirloin | serving=170,count=170
+beef > beef | cooked | ground game bison babyfood canned raw sandwich soup stew ingredient | broiled roasted | serving=100
 burger patty|beef patty > beef patty | cooked | sandwich babyfood | | count=85
 hamburger|burger > hamburger | | | | count=110
 hot dog|hotdog|frankfurter > hot dog, frankfurter | | babyfood canned | | count=45
@@ -65,7 +66,7 @@ ham > ham | | salad babyfood canned sandwich | sliced | slice=28,count=28
 turkey|turkey breast > turkey breast | | babyfood canned ground | roasted | slice=28,serving=85
 pork chop|pork > pork chop | cooked | babyfood canned cured | | count=120
 lamb > lamb | cooked | babyfood canned | | serving=85
-salmon > salmon | cooked | smoked canned patty loaf croquette babyfood sushi | atlantic | serving=154,count=154
+salmon > salmon | cooked | smoked canned patty loaf croquette babyfood sushi nugget salad ingredient | atlantic baked | serving=154,count=154
 tuna > tuna light | | salad noodle babyfood fresh | canned water drained | can=113,count=113,serving=113
 fish > fish | cooked | stick sandwich babyfood canned | | serving=120
 shrimp|prawn > shrimp | cooked | breaded fried cocktail canned babyfood | | count=7,serving=85
@@ -81,7 +82,7 @@ orange > orange | raw | juice peel babyfood chicken sauce | commercial | count=1
 mandarin|tangerine|clementine > mandarin | raw | juice canned | | count=88
 grape > grape | raw | juice leaves jelly raisin wine | | cup=151,handful=50,count=5
 strawberry > strawberry | raw | juice jam dried babyfood frozen | | cup=152,count=12,handful=75
-blueberry > blueberry | raw | juice jam dried babyfood frozen pie muffin | | cup=148,handful=70
+blueberry > blueberry | raw | juice jam dried babyfood frozen pie muffin wild alaska | | cup=148,handful=70
 raspberry > raspberry | raw | juice jam dried babyfood frozen | | cup=123,handful=60
 watermelon > watermelon | raw | juice | | cup=152,slice=286,count=286
 melon|cantaloupe > cantaloupe | raw | juice | | cup=177,slice=69,count=69
@@ -102,17 +103,17 @@ spinach > spinach | raw | canned frozen souffle | | cup=30,handful=30
 potato > potato | baked | chips fried salad soup dried babyfood pancake sweet | flesh skin | count=173
 sweet potato > sweet potato | baked | fries chips babyfood canned leaves | | count=114
 french fries|fries > french fri | | | | serving=117,count=117
-onion > onion | raw | rings fried soup dehydrated powder babyfood | | count=110,cup=160,slice=14
+onion > onion | raw | rings fried soup dehydrated powder babyfood green spring welsh scallion | | count=110,cup=160,slice=14
 mushroom > mushroom | raw | soup canned babyfood sauce | white | cup=70,count=18
 bell pepper > pepper sweet | raw | hot chili sauce | red | count=119,cup=149
 corn > corn sweet | cooked | chips bread meal oil babyfood canned | | count=90,cup=164
 peas|pea > pea | cooked | babyfood soup split | green boiled | cup=160
 green beans > bean snap | cooked | babyfood canned | green | cup=125
-almond > almond | | butter milk oil paste flour candy chocolate | | handful=28,count=1,cup=143,tbsp=9
-walnut > walnut | | butter oil candy | english | handful=28,count=4,cup=117
-cashew > cashew | | butter candy | | handful=28,count=1,cup=137
-peanut > peanut | | butter oil flour candy | | handful=28,cup=146
-pistachio > pistachio | | butter candy | | handful=28
+almond > almond | | butter milk oil paste flour candy chocolate | | handful=28,serving=28,count=1,cup=143,tbsp=9
+walnut > walnut | | butter oil candy | english | handful=28,serving=28,count=4,cup=117
+cashew > cashew | | butter candy | | handful=28,serving=28,count=1,cup=137
+peanut > peanut | | butter oil flour candy | | handful=28,serving=28,count=1,cup=146
+pistachio > pistachio | | butter candy | | handful=28,serving=28,count=1
 chia seed|chia > chia seed | | | dried | tbsp=12
 coffee > coffee brewed | | instant decaf substitute | tap | cup=237,glass=237,count=237
 tea > tea black brewed | | iced instant | tap | cup=237,glass=237,count=237
@@ -122,7 +123,7 @@ apple juice > juice apple | | concentrate frozen | | cup=248,glass=248
 cola|coke|soda|soft drink > cola | | | regular | can=368,glass=248,bottle=500,count=368
 beer > beer | | non-alcoholic | regular | can=356,bottle=355,glass=355,count=355
 wine > wine | | cooking | | glass=147,count=147
-pizza > pizza cheese | | frozen rolls | regular crust | slice=107,count=107
+pizza > pizza cheese | | frozen rolls stuffed | regular_crust | slice=107,count=107
 french toast > french toast | | | | slice=65,count=65
 pancake > pancake | | mix | plain | count=77,piece=77
 waffle > waffle | | mix | plain | count=75,piece=75

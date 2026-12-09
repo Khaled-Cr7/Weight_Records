@@ -25,7 +25,7 @@ const STATE_BOOST: Record<string, string[]> = {
 const COOKED_WORDS = ["cooked", "boiled", "baked", "roasted", "grilled", "broiled", "steamed", "stewed"];
 
 // Forms people rarely mean when they type a plain food name
-const UNWANTED = ["dried", "dehydrated", "powder", "canned", "frozen", "babyfood", "baby", "infant", "formula", "substitute", "imitation", "flavored", "restaurant", "fast", "school", "sauce", "gravy", "soup", "salad", "sandwich", "pie", "cake", "cookie", "flour", "juice", "oil", "jelly", "jam", "candy", "chips", "bar", "drink", "mix", "dip", "spread", "pudding"];
+const UNWANTED = ["dried", "dehydrated", "powder", "canned", "frozen", "babyfood", "baby", "infant", "formula", "substitute", "imitation", "flavored", "restaurant", "fast", "school", "sauce", "gravy", "soup", "salad", "sandwich", "pie", "cake", "cookie", "flour", "juice", "oil", "jelly", "jam", "candy", "chips", "bar", "drink", "mix", "dip", "spread", "pudding", "ingredient", "ingredients"];
 const NEEDS_COOKING = /poultry|beef|pork|lamb|veal|game|finfish|shellfish|sausage|luncheon|cereal grains|pasta|legume|egg|fish|meat|chicken|turkey/i;
 const SOURCE_RANK: Record<string, number> = { USDA_FNDDS: 12, USDA_SR_LEGACY: 8, USDA_FOUNDATION: 6, OPEN_FOOD_FACTS: 0 };
 
@@ -51,9 +51,10 @@ export function scoreCandidate(c: Cand, ctx: Ctx): number {
   let s = 0;
   if (c.isGeneric) s += 30;
   s += SOURCE_RANK[c.source] ?? 0;
-  if (singularWords(name) === phrase) s += 100;
-  else if (head === phrase) s += 45;
-  else if (head.startsWith(`${phrase} `) || head.startsWith(phrase)) s += 20;
+  // A packaged product with the same name must not beat a basic food: exact-name bonuses are small for products
+  if (singularWords(name) === phrase) s += c.isGeneric ? 100 : 10;
+  else if (head === phrase) s += c.isGeneric ? 45 : 5;
+  else if (head.startsWith(`${phrase} `) || head.startsWith(phrase)) s += c.isGeneric ? 20 : 3;
   else if (ctx.tokens.every((t) => hasWord(`${segs[0] ?? ""} ${segs[1] ?? ""}`, t))) s += 10;
   s -= Math.max(0, segs.length - 3) * 2;
   for (const w of UNWANTED) if (hasWord(name, w) && !ctx.tokens.includes(w) && !ctx.want.includes(w)) s -= 15;
@@ -64,7 +65,7 @@ export function scoreCandidate(c: Cand, ctx: Ctx): number {
     if (hasWord(name, "raw")) s -= 20;
     if (COOKED_WORDS.some((w) => hasWord(name, w))) s += 8;
   }
-  for (const p of ctx.prefer) if (name.includes(p)) s += 6;
+  for (const p of ctx.prefer) if (name.includes(p.replace(/_/g, " "))) s += 8;
   s += Math.min(c.popularity, 50) / 10;
   return s;
 }
