@@ -48,7 +48,7 @@ const FRACTIONS: Record<string, string> = { "½": " 1/2", "¼": " 1/4", "¾": " 
 // Words that describe how a food was prepared; the key is the name we keep, the value is what the user may type
 const STATES: [string, string][] = [
   ["hard-boiled", "hard boiled|hard-boiled|hardboiled"], ["boiled", "soft boiled|soft-boiled|boiled"],
-  ["fried", "pan fried|pan-fried|deep fried|deep-fried|stir fried|stir-fried|fried|sauteed|sautéed"],
+  ["fried", "pan fried|pan-fried|deep fried|deep-fried|stir fried|stir-fried|fried|sauteed|sautéed|over easy|over medium|over hard|sunny side up"],
   ["grilled", "grilled|broiled|bbq|barbecued"], ["baked", "baked"], ["roasted", "roasted"], ["steamed", "steamed"],
   ["scrambled", "scrambled"], ["poached", "poached"], ["toasted", "toasted"], ["raw", "raw|uncooked"], ["cooked", "cooked"],
   ["canned", "canned|tinned"], ["frozen", "frozen"], ["dried", "dried|dry"], ["smoked", "smoked"], ["fresh", "fresh"],
@@ -79,7 +79,7 @@ function detectMeal(text: string): { text: string; meal: Meal | null } {
   let meal: Meal | null = null;
   const pick = (w: string): Meal => (/^(breakfast|brunch)$/.test(w) ? "BREAKFAST" : w === "lunch" ? "LUNCH" : /^(dinner|supper)$/.test(w) ? "DINNER" : "SNACKS");
   const trailing = /\s*\b(?:for|at|during|as)\s+(?:my\s+|the\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\b\s*\.?\s*$/;
-  const leading = /^\s*(?:for\s+|my\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\s*[:\-,]\s*/;
+  const leading = /^\s*(?:for\s+|my\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\s*(?:[:\-,]|\s(?:was|is)\b)\s*/;
   const inner = /\s*\b(?:for|at)\s+(?:my\s+|the\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\b\s*,?\s*/;
   for (const re of [trailing, leading, inner]) {
     const m = text.match(re);
@@ -143,7 +143,15 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   let text = raw.toLowerCase().replace(/[()]/g, " ").replace(/\b(fl\.?\s*oz|fluid\s+ounces?)\b/g, "floz");
   for (const [k, v] of Object.entries(FRACTIONS)) text = text.split(k).join(v);
   text = text.replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
-  text = text.replace(/^(?:about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe)\s+/, "");
+  // Filler at the start of a piece: "i think i had around", "my usual:", "snacked on some", "leftover"
+  const FILLER = /^(?:i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|ate|had|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
+  for (let guard = 0; guard < 8; guard++) {
+    const next = text.replace(FILLER, "");
+    if (next === text) break;
+    text = next;
+  }
+  // "no toast", "without sugar": something the person did not eat
+  if (/^(?:no|without|not|skipped|skip|except|minus)\b/.test(text)) return null;
   if (!text) return null;
 
   let quantity: number | null = null;
@@ -236,7 +244,16 @@ export function parseText(input: string): ParsedText {
     const clean = segment.replace(NOISE_LEAD, "").trim();
     if (!clean) continue;
     const item = parseSegment(clean);
-    if (item) items.push(item);
+    if (!item) continue;
+    // "almonds, roughly 30 grams" / "pizza, about 2 slices": an amount alone belongs to the food before it
+    const prev = items[items.length - 1];
+    const unitOnly = item.tokens.length === 1 ? UNIT_WORDS[item.tokens[0]] : undefined;
+    if (prev && prev.quantity === null && item.quantity !== null && item.unit === "count" && unitOnly && unitOnly !== "bar" && unitOnly !== "can") {
+      prev.quantity = item.quantity;
+      prev.unit = unitOnly;
+      continue;
+    }
+    items.push(item);
   }
   return { meal: mealResult.meal, items };
 }
@@ -261,4 +278,12 @@ export function itemFromModel(food: string, quantity: number | null, unit: Unit 
     quantity: amount,
     unit: amount === null ? null : unit ?? "count",
   };
+}
+
+// "30 grams" / "2 slices" / "x3" written right after a food ("almonds, roughly 30 grams")
+export function amountAfter(tail: string): { quantity: number; unit: Unit } | null {
+  const m = tail.toLowerCase().match(/^\s*[,:\-–(]?\s*(?:about\s+|around\s+|roughly\s+|approximately\s+)?(\d+(?:[.,]\d+)?)\s*([a-z]+)\b/);
+  if (!m) return null;
+  const unit = UNIT_WORDS[m[2]];
+  return unit ? { quantity: parseFloat(m[1].replace(",", ".")), unit } : null;
 }

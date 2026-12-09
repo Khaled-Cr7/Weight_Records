@@ -1,5 +1,5 @@
 // Reads a sentence with plain rules first, and asks the language model only when the rules look unsure.
-import { parseText, type ParsedText } from "./parseText.js";
+import { amountAfter, parseText, type ParsedItem, type ParsedText } from "./parseText.js";
 import { llmParse, type LlmConfig } from "./llm.js";
 
 export type ParserMode = "rules" | "hybrid" | "model";
@@ -12,9 +12,8 @@ export const parserMode = (): ParserMode => {
 // Words that usually mean the sentence is more than "amount + food" ("on toast", "no sugar", "a bit of", "over easy" ...)
 const TRICKY = new Set([
   "on", "topped", "stuffed", "filled", "from", "in", "for", "plus", "then", "after", "before", "like", "bit", "little", "couple", "few",
-  "big", "huge", "tiny", "leftover", "leftovers", "left", "over", "instead", "without", "except", "no", "not", "didn't", "easy", "side",
-  "usual", "think", "maybe", "about", "around", "roughly", "approximately", "mostly", "only", "just", "of", "spoonful", "tall", "small", "large",
-  "bowl", "glass", "cup", "plate", "handful", "slice", "piece", "bottle", "can", "gram", "ate", "had", "drank",
+  "leftover", "leftovers", "left", "over", "instead", "without", "except", "no", "not", "didn't", "easy", "side",
+  "usual", "think", "maybe", "about", "around", "roughly", "approximately", "mostly", "only", "just", "drank",
 ]);
 
 // Why the rules may have misread this sentence (empty list = trust the rules)
@@ -24,13 +23,13 @@ export function uncertainty(text: string, parsed: ParsedText): string[] {
   if (text.length > 140) reasons.push("long sentence");
   for (const item of parsed.items) {
     if (item.tokens.length >= 5) reasons.push(`long food phrase "${item.phrase}"`);
-    if (item.tokens.some((t) => /\d/.test(t))) reasons.push(`number left in "${item.phrase}"`);
+    if (item.tokens.some((t) => /\d/.test(t)) && !/\d\s*%/.test(text)) reasons.push(`number left in "${item.phrase}"`);
     const hint = item.tokens.find((t) => TRICKY.has(t));
     if (hint) reasons.push(`"${hint}" in "${item.phrase}"`);
   }
   // Words in the sentence that the rules dropped (a hint word outside any food phrase also counts)
   const words = text.toLowerCase().split(/[^a-z']+/).filter(Boolean);
-  const hint = words.find((w) => ["no", "without", "except", "instead", "didn't", "not", "bit", "little", "couple", "topped", "leftover", "leftovers"].includes(w));
+  const hint = words.find((w) => ["no", "without", "except", "instead", "didn't", "not", "bit", "little", "topped"].includes(w));
   if (hint && !reasons.some((r) => r.includes(`"${hint}"`))) reasons.push(`"${hint}" in the sentence`);
   return Array.from(new Set(reasons));
 }
@@ -38,6 +37,66 @@ export function uncertainty(text: string, parsed: ParsedText): string[] {
 // After a failure, stop calling the model for a minute so every request does not wait for a timeout
 let downUntil = 0;
 const COOL_DOWN_MS = 60_000;
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const wordForms = (t: string) => (t.endsWith("y") ? `(?:${esc(t)}|${esc(t.slice(0, -1))}ies)` : `${esc(t)}(?:s|es)?`);
+
+// Where do these food words sit in the sentence? Looks only after `from`.
+function locate(lower: string, tokens: string[], from: number): { start: number; end: number } | null {
+  let pos = from;
+  let start = -1;
+  for (const t of tokens) {
+    const m = new RegExp(`(?<![a-z])${wordForms(t)}(?![a-z])`).exec(lower.slice(pos));
+    if (!m) return null;
+    if (start < 0) start = pos + m.index;
+    pos += m.index + m[0].length;
+  }
+  return { start, end: pos };
+}
+
+// The model picks the foods and splits the sentence; the plain rules read the amounts next to each food.
+// Small models drop units ("3 pieces" -> 3) and invent amounts ("a spoonful" -> 0.5 tbsp), the rules do not.
+export function mergeModelWithRules(text: string, rules: ParsedText, model: ParsedText): ParsedText {
+  const lower = text.toLowerCase();
+  const found = model.items.map(() => null as { start: number; end: number } | null);
+  let from = 0;
+  model.items.forEach((item, k) => {
+    const at = locate(lower, item.tokens, from);
+    found[k] = at;
+    if (at) from = at.end;
+  });
+  const items: ParsedItem[] = [];
+  model.items.forEach((item, k) => {
+    const at = found[k];
+    if (!at) {
+      items.push(item); // cannot find it in the sentence, keep what the model said
+      return;
+    }
+    let windowStart = 0;
+    for (let j = k - 1; j >= 0; j--) {
+      if (found[j]) {
+        windowStart = found[j]!.end;
+        break;
+      }
+    }
+    if (/(?:^|[\s,;])(?:no|without|not|skipped|skip|except|minus)\s+(?:\w+\s+)?$/.test(lower.slice(windowStart, at.start))) return; // "no toast"
+    const near = parseText(lower.slice(windowStart, at.end)).items.at(-1);
+    let quantity = near?.quantity ?? null;
+    let unit = near?.unit ?? null;
+    if (quantity === null) {
+      const after = amountAfter(lower.slice(at.end));
+      if (after) {
+        quantity = after.quantity;
+        unit = after.unit;
+      }
+    }
+    items.push({ ...item, quantity, unit: quantity === null ? null : unit ?? "count" });
+  });
+  // A meal is only believed when the sentence names one
+  const mealWords = lower.replace(/\b(?:no|without|skipped|skip|not)\s+\w+/g, " ");
+  const meal = rules.meal ?? (/\b(breakfast|brunch|lunch|dinner|supper|snack)/.test(mealWords) ? model.meal : null);
+  return { meal, items };
+}
 
 export type SmartResult = { parsed: ParsedText; via: "rules" | "model"; ms: number; reasons: string[]; modelError?: string };
 
@@ -53,9 +112,9 @@ export async function parseSmart(text: string, opts: { mode?: ParserMode; llm?: 
     if (result.parsed.items.length === 0 && rules.items.length > 0) {
       return { parsed: rules, via: "rules", ms: Date.now() - started, reasons, modelError: "model found no foods" };
     }
-    // The rules read "for lunch" reliably, keep it if the model missed it
-    const meal = result.parsed.meal ?? rules.meal;
-    return { parsed: { meal, items: result.parsed.items }, via: "model", ms: Date.now() - started, reasons };
+    const merged = mergeModelWithRules(text, rules, result.parsed);
+    if (merged.items.length === 0 && rules.items.length > 0) return { parsed: rules, via: "rules", ms: Date.now() - started, reasons, modelError: "model found no foods" };
+    return { parsed: merged, via: "model", ms: Date.now() - started, reasons };
   } catch (e) {
     downUntil = Date.now() + COOL_DOWN_MS;
     return { parsed: rules, via: "rules", ms: Date.now() - started, reasons, modelError: (e as Error).message };
