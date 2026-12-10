@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { IconBubble } from '@/components/ui/Design';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -217,8 +218,10 @@ export default function AiLog() {
             <CustomButton title="Read it" onPress={() => read()} isLoading={reading} />
             <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mt-8 mb-2">TRY</Text>
             {EXAMPLES.map((example) => (
-              <TouchableOpacity key={example} onPress={() => setText(example)} activeOpacity={0.8} className="bg-[#142238] border border-[#263B55] rounded-2xl px-4 py-3 mb-2">
-                <Text className="text-[#DCE6F4]">{example}</Text>
+              <TouchableOpacity key={example} onPress={() => setText(example)} activeOpacity={0.8} className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-3 py-3 mb-2">
+                <IconBubble icon="sparkles" size={30} />
+                <Text className="text-[#DCE6F4] flex-1 ml-3">{example}</Text>
+                <Ionicons name="arrow-up-outline" size={16} color="#7186A1" style={{ transform: [{ rotate: '-45deg' }] }} />
               </TouchableOpacity>
             ))}
           </ScrollView>
