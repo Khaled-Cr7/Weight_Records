@@ -2,6 +2,9 @@ import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { GRADIENTS, GhostIcon } from '@/components/ui/Design';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
@@ -89,22 +92,38 @@ export default function UserProfileScreen() {
   const name = user.displayName || user.username;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
-      <ScreenHeader />
-      <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 60 }}>
-        <View className="items-center">
-          <Avatar user={user} size={96} />
-          <Text className="text-[#F1F5FB] text-2xl font-bold mt-4">{name}</Text>
-          <Text className="text-[#91A5C0] mt-1">@{user.username}</Text>
-          {user.bio ? <Text className="text-[#DCE6F4] text-center mt-3">{user.bio}</Text> : null}
+    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
+        {/* Banner with the avatar sitting on its bottom edge */}
+        <LinearGradient colors={GRADIENTS.indigo} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 130, borderRadius: 28, overflow: 'hidden', padding: 14 }}>
+          <GhostIcon icon="people" size={150} right={-20} bottom={-40} opacity={0.12} />
+          <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-black/25 items-center justify-center">
+            <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
+          </TouchableOpacity>
+        </LinearGradient>
+
+        <View className="items-center" style={{ marginTop: -50 }}>
+          <View className="rounded-full p-1 bg-[#0B1422]">
+            <Avatar user={user} size={96} />
+          </View>
+          <Text className="text-[#F1F5FB] text-2xl font-extrabold mt-3">{name}</Text>
+          <Text className="text-[#8CB5EC] font-semibold mt-0.5">@{user.username}</Text>
+          {relation === 'friend' ? (
+            <View className="flex-row items-center bg-[#1D3558] border border-[#2F5185] rounded-full px-3 py-1 mt-2">
+              <Ionicons name="checkmark-circle" size={13} color="#8CB5EC" />
+              <Text className="text-[#8CB5EC] text-xs font-bold ml-1">Friends</Text>
+            </View>
+          ) : null}
+          {user.bio ? <Text className="text-[#DCE6F4] text-center mt-3 px-4">{user.bio}</Text> : null}
         </View>
 
         <View className="mt-6">
           {stats ? (
             <ProfileStats stats={stats} />
           ) : (
-            <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4">
-              <Text className="text-[#91A5C0] text-center">Become friends to see {name}'s training stats.</Text>
+            <View className="bg-[#142238] border border-dashed border-[#344C66] rounded-2xl p-5 items-center">
+              <Ionicons name="lock-closed-outline" size={22} color="#7186A1" />
+              <Text className="text-[#91A5C0] text-center mt-2">Become friends to see {name}'s training stats.</Text>
             </View>
           )}
         </View>
