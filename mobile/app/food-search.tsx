@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
+import { GRADIENTS, GradientTile } from '@/components/ui/Design';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -157,31 +158,24 @@ export default function FoodSearch() {
           </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          onPress={() => router.push({ pathname: '/ai-log', params: { date, meal } } as any)}
-          activeOpacity={0.85}
-          className="flex-row items-center bg-[#142238] border border-[#344C66] rounded-2xl px-4 py-3 mt-3"
-        >
-          <Ionicons name="sparkles" size={18} color="#8CB5EC" />
-          <View className="flex-1 ml-3">
-            <Text className="text-[#F1F5FB] font-bold">Log by text</Text>
-            <Text className="text-[#91A5C0] text-xs mt-0.5">Type “3 eggs and a cup of rice” and check the result</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#7186A1" />
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          onPress={() => router.push({ pathname: '/ai-ask', params: { date, meal } } as any)}
-          activeOpacity={0.85}
-          className="flex-row items-center bg-[#142238] border border-[#344C66] rounded-2xl px-4 py-3 mt-2"
-        >
-          <Ionicons name="chatbubble-ellipses" size={18} color="#8CB5EC" />
-          <View className="flex-1 ml-3">
-            <Text className="text-[#F1F5FB] font-bold">Ask about your food</Text>
-            <Text className="text-[#91A5C0] text-xs mt-0.5">“How much protein is left?” or “What should I have for dinner?”</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color="#7186A1" />
-        </TouchableOpacity>
+        <View className="flex-row mt-3" style={{ gap: 10 }}>
+          <GradientTile
+            title="Log by text"
+            hint="“3 eggs and a cup of rice”"
+            icon="sparkles"
+            colors={GRADIENTS.ocean}
+            height={104}
+            onPress={() => router.push({ pathname: '/ai-log', params: { date, meal } } as any)}
+          />
+          <GradientTile
+            title="Ask about food"
+            hint="“How much protein is left?”"
+            icon="chatbubble-ellipses"
+            colors={GRADIENTS.indigo}
+            height={104}
+            onPress={() => router.push({ pathname: '/ai-ask', params: { date, meal } } as any)}
+          />
+        </View>
 
         <View className="flex-row mt-3 mb-1">
           {TABS.map((t) => (

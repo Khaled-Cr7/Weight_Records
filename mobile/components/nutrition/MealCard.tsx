@@ -2,8 +2,17 @@ import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { MEAL_INFO, fmtG, fmtKcal } from '@/lib/nutritionFormat';
 import type { DiaryEntry, MealGroup } from '@/services/types/nutrition';
+
+// One gradient per meal, from the app's blues
+const MEAL_COLORS: Record<MealGroup['meal'], [string, string]> = {
+  BREAKFAST: ['#3A86BF', '#6FB0E0'],
+  LUNCH: ['#2E5A94', '#4E86C8'],
+  DINNER: ['#28408A', '#5A62C2'],
+  SNACKS: ['#26405F', '#5A7FA8'],
+};
 
 export function MealCard({
   group,
@@ -24,16 +33,18 @@ export function MealCard({
   return (
     <View className="bg-[#142238] border border-[#263B55] rounded-3xl mb-4 overflow-hidden">
       <View className="flex-row items-center px-4 pt-4 pb-3">
-        <View className="w-10 h-10 rounded-full bg-[#192C46] items-center justify-center">
-          <Ionicons name={info.icon} size={20} color="#8CB5EC" />
-        </View>
+        <LinearGradient colors={MEAL_COLORS[group.meal]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' }}>
+          <Ionicons name={info.icon.replace('-outline', '') as typeof info.icon} size={21} color="#FFFFFF" />
+        </LinearGradient>
         <View className="flex-1 ml-3">
           <Text className="text-[#F1F5FB] text-lg font-bold">{info.label}</Text>
           {!empty ? (
             <Text className="text-[#91A5C0] text-xs mt-0.5">
-              {fmtKcal(group.totals.kcal)} kcal · P {fmtG(group.totals.protein)} · C {fmtG(group.totals.carbs)} · F {fmtG(group.totals.fat)}
+              <Text className="text-[#F1F5FB] font-bold">{fmtKcal(group.totals.kcal)}</Text> kcal · P {fmtG(group.totals.protein)} · C {fmtG(group.totals.carbs)} · F {fmtG(group.totals.fat)}
             </Text>
-          ) : null}
+          ) : (
+            <Text className="text-[#7186A1] text-xs mt-0.5">Nothing logged yet</Text>
+          )}
         </View>
         <TouchableOpacity onPress={onAdd} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#719AD1] items-center justify-center">
           <Ionicons name="add" size={24} color="#0B1422" />
@@ -63,10 +74,10 @@ export function MealCard({
       ))}
 
       {empty ? (
-        <View className="flex-row items-center justify-between px-4 pb-4">
-          <Text className="text-[#7186A1]">Nothing logged</Text>
-          <TouchableOpacity onPress={onCopyYesterday} activeOpacity={0.7}>
-            <Text className="text-[#8CB5EC] font-semibold">Copy yesterday</Text>
+        <View className="px-4 pb-4">
+          <TouchableOpacity onPress={onCopyYesterday} activeOpacity={0.7} className="self-start flex-row items-center border border-dashed border-[#344C66] rounded-full px-3 py-1.5">
+            <Ionicons name="copy-outline" size={13} color="#8CB5EC" />
+            <Text className="text-[#8CB5EC] text-xs font-semibold ml-1.5">Copy yesterday's {info.label.toLowerCase()}</Text>
           </TouchableOpacity>
         </View>
       ) : null}
