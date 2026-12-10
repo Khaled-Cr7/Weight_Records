@@ -12,6 +12,7 @@ export type Prefs = {
   light: boolean; // low calorie
   maxKcal: number | null;
   exclude: string[]; // meat, fish, dairy, egg, nuts, gluten
+  include: string[]; // "dinner ideas with chicken" -> ["chicken"]
 };
 
 export type Understood = {
@@ -26,7 +27,7 @@ export type Understood = {
   via: "rules" | "model";
 };
 
-export const noPrefs = (): Prefs => ({ highProtein: false, lowCarb: false, lowFat: false, light: false, maxKcal: null, exclude: [] });
+export const noPrefs = (): Prefs => ({ highProtein: false, lowCarb: false, lowFat: false, light: false, maxKcal: null, exclude: [], include: [] });
 
 const NUTRIENTS: [Nutrient, RegExp][] = [
   ["kcal", /\b(calories?|kcals?|cals?|energy)\b/],
@@ -74,6 +75,11 @@ export function prefsOf(q: string): Prefs {
   if (/\b(no fish|without fish|no seafood)\b/.test(q)) ex.add("fish");
   if (/\b(egg[- ]free|no eggs?)\b/.test(q)) ex.add("egg");
   p.exclude = Array.from(ex);
+  // "ideas with chicken", "something with eggs and rice", "a snack using oats"
+  const withPart = q.match(/\b(?:with|using|including|containing|that has|made with)\s+(?:some\s+)?([a-z][a-z ]{2,40}?)(?:\s+(?:for|please|tonight|today|under|below|and no|but)\b|$)/);
+  if (withPart && !/^(?:no|out|less|more|few|fewer|low|high|lots)\b/.test(withPart[1])) {
+    p.include = withPart[1].split(/\s+(?:and|or)\s+|,\s*/).map((w) => w.trim().replace(/s$/, "")).filter((w) => w.length >= 3).slice(0, 3);
+  }
   return p;
 }
 
@@ -137,6 +143,10 @@ export function understand(question: string): Understood {
     out.food = foodAfter(q);
   } else if ((personal || out.range === "week") && (out.nutrient || TOTAL_WORDS.test(q))) out.intent = "total";
   else if (out.nutrient && /\b(today|yesterday|this week)\b/.test(q)) out.intent = "total";
+  // "lunch using rice and tuna", "dinner with lots of protein", "something without meat": a wish, not a diary question
+  const p = out.prefs;
+  const wish = p.include.length > 0 || p.exclude.length > 0 || p.highProtein || p.lowCarb || p.lowFat || p.light || p.maxKcal !== null;
+  if (out.intent === "unknown" && wish && (out.meal || /\b(something|anything|ideas?|options?|food|meal)\b/.test(q)) && !personal) out.intent = "suggest";
   return out;
 }
 

@@ -116,6 +116,10 @@ const kcalRange = (s: Suggestion[]) => {
 // ---- The answer ----
 
 export async function answerQuestion(userId: string, question: string, opts: { today: string; meal?: Meal | null }): Promise<Answer> {
+  // A plain "thanks" gets a friendly reply, not "I can't help with that"
+  if (/^(?:thanks?|thank you|thank u|thx|ty|cheers|ok(?:ay)? thanks?|great,? thanks?|nice,? thanks?|perfect)[.! ]*$/i.test(question.trim())) {
+    return { intent: "help", via: "rules", date: opts.today, meal: null, text: "You're welcome! Ask me anything else about your food.", rows: [], note: null, follow: FOLLOW.help };
+  }
   const u = await understandWithModel(question);
   const base = parseDay(opts.today) ?? parseDay(dayText(new Date())) as Date;
   const picked = u.date ? parseDay(u.date) : null;

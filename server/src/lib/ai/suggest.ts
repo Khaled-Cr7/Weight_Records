@@ -242,6 +242,12 @@ export async function suggestMeals(input: { userId: string; today: Date; meal: M
     if (prefs.lowCarb) score -= Math.max(0, (n.carbs * 4) / Math.max(n.kcal, 1) - 0.2) * 60;
     if (prefs.lowFat) score -= Math.max(0, (n.fat * 9) / Math.max(n.kcal, 1) - 0.25) * 60;
     if (prefs.highProtein) score += Math.min(10, ((n.protein * 4) / Math.max(n.kcal, 1)) * 25);
+    // "with chicken": ideas that contain it come first
+    if (prefs.include.length > 0) {
+      const names = items.map((i) => `${i.name} ${i.foodName}`.toLowerCase()).join(" ");
+      const hits = prefs.include.filter((w) => names.includes(w)).length;
+      score += hits > 0 ? 15 + 35 * hits : -20;
+    }
     const isUsual = "usual" in c && c.usual;
     if (isUsual) score += 8 + Math.min(6, (c as { times: number }).times);
     if (ids.some((id) => todayIds.has(id))) score -= 15;
