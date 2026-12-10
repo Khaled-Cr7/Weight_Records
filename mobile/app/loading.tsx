@@ -1,13 +1,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  Image,
-  Animated,
-  Easing,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import { View, Image, Animated, Easing, TouchableOpacity } from 'react-native';
+import { Text } from '@/components/ui/Text';
 
 type LoadingScreenProps = {
   onCancel?: () => void;

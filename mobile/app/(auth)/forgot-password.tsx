@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { router } from 'expo-router';
 import CustomButton from '@/components/CustomButton';
 import CustomInput from '@/components/CustomInput';

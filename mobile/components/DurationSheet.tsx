@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Modal, Text, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { formatClock } from '@/lib/workoutFormat';

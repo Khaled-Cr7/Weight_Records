@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { MEALS, MEAL_INFO } from '@/lib/nutritionFormat';
 import type { Meal } from '@/services/types/nutrition';
 

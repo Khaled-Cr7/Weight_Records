@@ -1,11 +1,6 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  Image,
-  KeyboardAvoidingView,
-  ScrollView,
-} from 'react-native';
+import { View, Image, KeyboardAvoidingView, ScrollView } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Redirect, Slot, usePathname } from 'expo-router';
 import { useAuth } from '@/store/auth';

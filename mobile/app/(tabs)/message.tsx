@@ -1,4 +1,5 @@
-import { View, Text, ScrollView} from 'react-native'
+import { View, ScrollView } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import React from 'react'
 import { icons } from '@/constants/icons'
 import { Image } from 'react-native'

@@ -2,6 +2,8 @@ import { Stack, useRouter, useSegments } from "expo-router";
 import "./globals.css";
 import { useEffect, useState }  from "react";
 import * as SplashScreen from 'expo-splash-screen';
+import * as Font from 'expo-font';
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
 import LoadingScreen from "./loading"
 import React from "react";
 import { LoadingProvider } from '@/context/LoadingContext';
@@ -35,9 +37,12 @@ export default function RootLayout() {
     async function prepare() {
       try {
         await SplashScreen.hideAsync();
-        // Check for a saved login while the loading screen is visible (at least 1 second)
+        // Check for a saved login and load the app's font while the loading screen is visible (at least 1 second)
         await Promise.all([
           useAuth.getState().restore(),
+          Font.loadAsync({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold }).catch((e) =>
+            console.warn('Font failed to load', e)
+          ),
           new Promise((resolve) => setTimeout(resolve, 1000)),
         ]);
       } catch (error) {

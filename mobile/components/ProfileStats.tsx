@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import type { ProfileStats as Stats } from '@/services/types/social';
 
 function Tile({ value, label }: { value: string; label: string }) {

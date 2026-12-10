@@ -1,5 +1,6 @@
 import React from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 // A labelled text box for the nutrition forms (optional unit shown on the right)
 export function Field({

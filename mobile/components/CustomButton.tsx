@@ -1,11 +1,7 @@
 
 import React from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  ActivityIndicator,
-} from 'react-native';
+import { View, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import { CustomButtonProps } from '@/type';
 import clsx from 'clsx';
 

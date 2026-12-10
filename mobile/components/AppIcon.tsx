@@ -1,4 +1,5 @@
-import { View, Text, TouchableOpacity, Image } from 'react-native'
+import { View, TouchableOpacity, Image } from 'react-native';
+import { Text } from '@/components/ui/Text';
 import React from 'react'
 import {useLoading} from '@/context/LoadingContext'
 import { useRouter } from 'expo-router'

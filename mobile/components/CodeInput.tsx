@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Text, TextInput, View } from 'react-native';
+import { View } from 'react-native';
+import { Text, TextInput } from '@/components/ui/Text';
 
 // Six boxes for a code. One invisible input sits on top, so typing, pasting and SMS/email autofill all work.
 export function CodeInput({
