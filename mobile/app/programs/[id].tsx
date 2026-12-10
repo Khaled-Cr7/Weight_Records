@@ -211,8 +211,25 @@ export default function ProgramScreen() {
           </View>
         </View>
 
+        {/* Already added: open the copy (adding another one stays possible) */}
+        {program.isReadyMade && program.myCopyId ? (
+          <>
+            <TouchableOpacity
+              onPress={() => router.push({ pathname: '/programs/[id]', params: { id: program.myCopyId! } } as any)}
+              activeOpacity={0.85}
+              className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-4"
+            >
+              <Ionicons name="checkmark-circle" size={20} color="#0B1422" />
+              <Text className="text-[#0B1422] font-bold">In your programs · Open</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={addToMyPrograms} disabled={busy} className="items-center py-3">
+              {busy ? <ActivityIndicator color="#8CB5EC" /> : <Text className="text-[#8CB5EC] font-semibold">Add another copy</Text>}
+            </TouchableOpacity>
+          </>
+        ) : null}
+
         {/* Ready-made programs are copied into the user's own programs */}
-        {program.isReadyMade && (
+        {program.isReadyMade && !program.myCopyId && (
           <TouchableOpacity
             onPress={addToMyPrograms}
             disabled={busy}
@@ -330,6 +347,11 @@ export default function ProgramScreen() {
                   <Text className="text-[#91A5C0] text-xs mt-1">
                     {plural(routine.exercises.length, 'exercise')} · {plural(countSets(routine), 'set')}
                   </Text>
+                  {routine.description ? (
+                    <Text className="text-[#DCE6F4] text-xs mt-2 leading-4" numberOfLines={2}>
+                      {routine.description}
+                    </Text>
+                  ) : null}
                 </View>
 
                 {muscles.length > 0 && (

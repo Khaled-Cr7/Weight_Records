@@ -130,7 +130,17 @@ router.get("/:id", async (req, res) => {
       return;
     }
 
-    res.json(toProgramDetail(program));
+    // For a ready-made program: the user's newest copy of it, if they already added it
+    const isReadyMade = (await prisma.program.count({ where: { id, ownerId: null } })) > 0;
+    const myCopy = isReadyMade
+      ? await prisma.program.findFirst({
+          where: { ownerId: userId, sourceProgramId: id, deletedAt: null },
+          orderBy: { createdAt: "desc" },
+          select: { id: true },
+        })
+      : null;
+
+    res.json({ ...toProgramDetail(program), myCopyId: myCopy?.id ?? null });
   } catch (error) {
     console.error("GET /api/programs/:id failed:", error);
     res.status(500).json({ error: "Could not load the program" });

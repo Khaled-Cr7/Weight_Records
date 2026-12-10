@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "seed:exercises": "tsx src/scripts/seedExercises.ts",
     "seed:dev-user": "tsx src/scripts/seedDevUser.ts",
+    "seed:programs": "tsx src/scripts/seedPrograms.ts",
     "import:foods": "tsx src/scripts/importFoods.ts",
     "ai:eval": "tsx src/scripts/aiEval.ts",
     "ai:staples": "tsx src/scripts/aiStaples.ts",

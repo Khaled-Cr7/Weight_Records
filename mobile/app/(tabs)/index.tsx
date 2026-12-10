@@ -314,7 +314,7 @@ export default function Home() {
         <SectionTitle
           title={mine.length > 0 ? 'Your programs' : 'Ready-made programs'}
           action="See all"
-          onAction={() => router.push('/programs' as any)}
+          onAction={() => router.push((mine.length > 0 ? '/(tabs)/training' : '/programs') as any)}
         />
         <View className="flex-row flex-wrap justify-between">
           {(mine.length > 0 ? mine : readyMade).slice(0, 4).map((program) => (

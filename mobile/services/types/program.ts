@@ -64,6 +64,7 @@ export interface ProgramDetail {
   imageKey: string | null;
   isReadyMade: boolean;
   routines: Routine[];
+  myCopyId?: string | null; // ready-made only: the user's copy, if they added it already
 }
 
 // One row in the user's own standalone routines
