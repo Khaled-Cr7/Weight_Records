@@ -18,6 +18,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { DurationSheet } from '@/components/DurationSheet';
 import { StepperInput } from '@/components/StepperInput';
+import { QuickPickSheet } from '@/components/QuickPickSheet';
 import { formatClock } from '@/lib/workoutFormat';
 import { formatWeight, sameWeight, toDisplay, toKg, unitLabel, useWeightUnit, weightInputText, weightStep } from '@/lib/units';
 import { SET_STYLE } from '@/lib/setStyle';
@@ -173,6 +174,7 @@ export default function WorkoutScreen() {
 
   // Set options sheet
   const [sheet, setSheet] = useState<{ exerciseId: string; setId: string } | null>(null);
+  const [pickFor, setPickFor] = useState<{ exerciseId: string; setId: string; field: 'weight' | 'reps' } | null>(null);
   const [sheetMode, setSheetMode] = useState<'REPS' | 'RANGE'>('REPS');
   const [rangeMin, setRangeMin] = useState('');
   const [rangeMax, setRangeMax] = useState('');
@@ -435,6 +437,15 @@ export default function WorkoutScreen() {
     setRowMessage(set.id, null);
   };
 
+  // A value picked from the quick-pick grid
+  const pickValue = (set: WorkoutSet, field: 'weight' | 'reps', value: number) => {
+    const typed = inputs[set.id] ?? { weight: '', reps: '' };
+    setInputs((previous) => ({ ...previous, [set.id]: { ...typed, [field]: String(value) } }));
+    const change = field === 'weight' ? { weightKg: toKg(value) } : { reps: value };
+    saveSet(set, change).catch((e) => setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the set"));
+    setRowMessage(set.id, null);
+  };
+
   // Ticks a set (empty boxes use the grey numbers; a range set needs its reps typed) or unticks it
   const toggleComplete = async (exercise: WorkoutExercise, set: WorkoutSet, showWeight: boolean) => {
     if (!workout) return;
@@ -472,7 +483,7 @@ export default function WorkoutScreen() {
       return;
     }
     if (reps === null) {
-      setRowMessage(set.id, 'Enter your reps (or tap + / -) to complete this set');
+      setRowMessage(set.id, 'Tap the reps box (or + / -) to set your reps');
       return;
     }
 
@@ -1064,6 +1075,7 @@ export default function WorkoutScreen() {
                               onBlur={() => commitInputs(set, showWeight)}
                               onMinus={() => step(set, 'weight', -1)}
                               onPlus={() => step(set, 'weight', 1)}
+                              onPressValue={() => setPickFor({ exerciseId: exercise.id, setId: set.id, field: 'weight' })}
                             />
                           </View>
                         )}
@@ -1076,6 +1088,7 @@ export default function WorkoutScreen() {
                             onBlur={() => commitInputs(set, showWeight)}
                             onMinus={() => step(set, 'reps', -1)}
                             onPlus={() => step(set, 'reps', 1)}
+                            onPressValue={() => setPickFor({ exerciseId: exercise.id, setId: set.id, field: 'reps' })}
                           />
                         </View>
                         <TickButton done={set.isCompleted} onPress={() => toggleComplete(exercise, set, showWeight)} />
@@ -1143,6 +1156,34 @@ export default function WorkoutScreen() {
       </KeyboardAvoidingView>
 
       {/* Rest time of an exercise */}
+      {(() => {
+        const pickExercise = pickFor ? workout?.exercises.find((item) => item.id === pickFor.exerciseId) : undefined;
+        const pickSet = pickExercise?.sets.find((item) => item.id === pickFor?.setId);
+        const field = pickFor?.field ?? 'reps';
+        const typedNow = pickSet ? inputs[pickSet.id] : undefined;
+        const parsedNow = field === 'weight' ? parseWeight(typedNow?.weight ?? '') : parseReps(typedNow?.reps ?? '');
+        const setNumber = pickExercise && pickSet ? pickExercise.sets.findIndex((item) => item.id === pickSet.id) + 1 : 0;
+        return (
+          <QuickPickSheet
+            visible={!!pickSet}
+            kind={field}
+            title={field === 'weight' ? `Weight (${unitLabel()})` : 'Reps'}
+            subtitle={pickExercise ? `${pickExercise.exercise.name} · set ${setNumber}` : undefined}
+            current={typeof parsedNow === 'number' ? parsedNow : null}
+            suggested={pickSet ? hintOf(pickSet)[field] : null}
+            step={weightStep()}
+            unit={unitLabel()}
+            defaultWeight={unitLabel() === 'lb' ? 45 : 20}
+            range={pickSet && pickSet.repMode === 'RANGE' && pickSet.targetRepsMin !== null && pickSet.targetRepsMax !== null ? { min: pickSet.targetRepsMin, max: pickSet.targetRepsMax } : null}
+            onClose={() => setPickFor(null)}
+            onPick={(value) => {
+              if (pickSet) pickValue(pickSet, field, value);
+              setPickFor(null);
+            }}
+          />
+        );
+      })()}
+
       <DurationSheet
         visible={timerSheet?.kind === 'rest' && !!restSheetExercise}
         title="Rest time"

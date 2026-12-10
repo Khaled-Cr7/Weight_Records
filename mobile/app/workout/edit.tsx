@@ -14,6 +14,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StepperInput } from '@/components/StepperInput';
+import { QuickPickSheet } from '@/components/QuickPickSheet';
 import { parseReps, parseWeight, round2, weightShown } from '@/lib/workoutInputs';
 import { SET_STYLE } from '@/lib/setStyle';
 import { sameWeight, toKg, unitLabel, useWeightUnit, weightInputText, weightStep } from '@/lib/units';
@@ -46,6 +47,7 @@ export default function EditWorkoutScreen() {
   const [notesText, setNotesText] = useState('');
   const [exerciseNotes, setExerciseNotes] = useState<Record<string, string>>({});
   const [weightOverride, setWeightOverride] = useState<Record<string, boolean>>({});
+  const [pickFor, setPickFor] = useState<{ exerciseId: string; setId: string; field: 'weight' | 'reps' } | null>(null);
   const [busy, setBusy] = useState(false);
   const queues = useRef<Record<string, Promise<unknown>>>({});
 
@@ -239,6 +241,15 @@ export default function EditWorkoutScreen() {
     setRowMessage(set.id, null);
   };
 
+  // A value picked from the quick-pick grid
+  const pickValue = (set: WorkoutSet, field: 'weight' | 'reps', value: number) => {
+    const typed = inputs[set.id] ?? inputsFor(set);
+    setInputs((previous) => ({ ...previous, [set.id]: { ...typed, [field]: String(value) } }));
+    const change = field === 'weight' ? { weightKg: toKg(value) } : { reps: value };
+    saveSet(set, change).catch((e) => setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the set"));
+    setRowMessage(set.id, null);
+  };
+
   const cycleType = async (set: WorkoutSet) => {
     const next = SET_TYPE_ORDER[(SET_TYPE_ORDER.indexOf(set.setType) + 1) % SET_TYPE_ORDER.length];
     updateSetLocal(set.id, { setType: next });
@@ -286,7 +297,33 @@ export default function EditWorkoutScreen() {
         <TouchableOpacity onPress={load} className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4">
           <Text className="text-[#0B1422] font-bold">Try again</Text>
         </TouchableOpacity>
-      </SafeAreaView>
+        {(() => {
+        const pickExercise = pickFor ? workout?.exercises.find((item) => item.id === pickFor.exerciseId) : undefined;
+        const pickSet = pickExercise?.sets.find((item) => item.id === pickFor?.setId);
+        const field = pickFor?.field ?? 'reps';
+        const typedNow = pickSet ? (inputs[pickSet.id] ?? inputsFor(pickSet)) : undefined;
+        const parsedNow = field === 'weight' ? parseWeight(typedNow?.weight ?? '') : parseReps(typedNow?.reps ?? '');
+        const setNumber = pickExercise && pickSet ? pickExercise.sets.findIndex((item) => item.id === pickSet.id) + 1 : 0;
+        return (
+          <QuickPickSheet
+            visible={!!pickSet}
+            kind={field}
+            title={field === 'weight' ? `Weight (${unitLabel()})` : 'Reps'}
+            subtitle={pickExercise ? `${pickExercise.exercise.name} · set ${setNumber}` : undefined}
+            current={typeof parsedNow === 'number' ? parsedNow : null}
+            suggested={null}
+            step={weightStep()}
+            unit={unitLabel()}
+            defaultWeight={unitLabel() === 'lb' ? 45 : 20}
+            onClose={() => setPickFor(null)}
+            onPick={(value) => {
+              if (pickSet) pickValue(pickSet, field, value);
+              setPickFor(null);
+            }}
+          />
+        );
+      })()}
+    </SafeAreaView>
     );
   }
 
@@ -447,6 +484,7 @@ export default function EditWorkoutScreen() {
                               onBlur={() => commitInputs(set, showWeight)}
                               onMinus={() => step(set, 'weight', -1)}
                               onPlus={() => step(set, 'weight', 1)}
+                              onPressValue={() => setPickFor({ exerciseId: exercise.id, setId: set.id, field: 'weight' })}
                             />
                           </View>
                         )}
@@ -459,6 +497,7 @@ export default function EditWorkoutScreen() {
                             onBlur={() => commitInputs(set, showWeight)}
                             onMinus={() => step(set, 'reps', -1)}
                             onPlus={() => step(set, 'reps', 1)}
+                            onPressValue={() => setPickFor({ exerciseId: exercise.id, setId: set.id, field: 'reps' })}
                           />
                         </View>
                       </View>
