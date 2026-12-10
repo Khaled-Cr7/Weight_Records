@@ -2,7 +2,7 @@
 import { Prisma } from "../../../generated/prisma/client.js";
 import { prisma } from "../prisma.js";
 import { phraseKey, type ParsedItem } from "./parseText.js";
-import { findStaple, type Staple } from "./staples.js";
+import { STAPLE_WORDS, findStaple, type Staple } from "./staples.js";
 
 export type Cand = { id: string; name: string; brand: string | null; category: string | null; source: string; isGeneric: boolean; popularity: number };
 export type Reason = "history" | "custom" | "staple" | "match";
@@ -101,8 +101,48 @@ const uniqueByName = (list: Cand[]) => {
   });
 };
 
-export async function resolveFood(userId: string, item: ParsedItem): Promise<Resolution> {
-  const key = phraseKey(item);
+// Edit distance with swaps counted as one ("chikcen" -> "chicken")
+function editDistance(a: string, b: string): number {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+// The closest everyday-food word, if exactly one is close enough (1 letter off, 2 for long words)
+function closeWord(token: string): string | null {
+  if (token.length < 4 || STAPLE_WORDS.includes(token)) return null;
+  const limit = token.length >= 7 ? 2 : 1;
+  let best: string | null = null;
+  let bestD = limit + 1;
+  let tie = false;
+  for (const w of STAPLE_WORDS) {
+    if (Math.abs(w.length - token.length) > limit) continue;
+    const dist = editDistance(token, w);
+    if (dist < bestD) [best, bestD, tie] = [w, dist, false];
+    else if (dist === bestD) tie = true;
+  }
+  return best && !tie ? best : null;
+}
+
+// A misspelt everyday food ("chiken breast", "bananna"): only when the words as typed match no staple and no basic food,
+// and the fixed words do match a staple. The person is asked to check the result.
+async function fixSpelling(item: ParsedItem): Promise<ParsedItem | null> {
+  if (findStaple(item.tokens, item.phrase)) return null;
+  const fixed = item.tokens.map((t) => closeWord(t) ?? t);
+  if (fixed.every((t, i) => t === item.tokens[i])) return null;
+  if (!findStaple(fixed, fixed.join(" "))) return null;
+  if ((await candidates(item.tokens, [])).some((c) => c.isGeneric)) return null;
+  return { ...item, tokens: fixed, phrase: fixed.join(" ") };
+}
+
+export async function resolveFood(userId: string, typed: ParsedItem): Promise<Resolution> {
+  const corrected = await fixSpelling(typed);
+  const item = corrected ?? typed;
+  const key = phraseKey(typed);
 
   // 1. What this person chose for the same words before
   const past = await prisma.aiFoodChoice.findUnique({ where: { userId_phraseKey: { userId, phraseKey: key } } });
@@ -193,5 +233,5 @@ export async function resolveFood(userId: string, item: ParsedItem): Promise<Res
       alternatives.push({ kind: "FOOD", id: c.id });
     }
   }
-  return { reason, staple, chosen, alternatives, relaxed };
+  return { reason, staple, chosen, alternatives, relaxed: relaxed || !!corrected };
 }

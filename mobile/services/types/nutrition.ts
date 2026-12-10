@@ -220,6 +220,7 @@ export interface AiItem {
   reason: 'history' | 'custom' | 'staple' | 'match' | null;
   matched: boolean;
   needsCheck: boolean;
+  warning?: string | null; // e.g. a very large amount
   food: AnyFood | null;
   amount: AiAmount | null;
   nutrients: AiNutrients | null;

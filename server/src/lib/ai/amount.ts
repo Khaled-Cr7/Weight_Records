@@ -84,6 +84,9 @@ function pickFor(unit: Unit, parsed: Parsed[], large = false): Parsed | null {
 function countPortion(parsed: Parsed[], large = false): Parsed | null {
   const eligible = parsed.filter((p) => !VOLUME_WORD.test(p.desc) && !WEIGHT_WORD.test(p.desc) && !/^(serving|package|container|packet|portion)/.test(p.desc));
   const plain = (p: Parsed) => /\b(each|whole|piece|unit|item|egg|fruit|banana|apple|orange)\b/.test(p.desc);
+  // "a coke" is a can, not a fast-food cup
+  const can = eligible.find((p) => /^can\b/.test(p.desc));
+  if (can) return can;
   const sized = large ? [/\blarge\b/, /medium|regular/] : [/medium|regular/];
   for (const re of sized) {
     const hit = eligible.find((p) => re.test(p.desc));

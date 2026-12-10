@@ -294,6 +294,7 @@ export default function AiLog() {
                       <Text className="text-[#DCE6F4] ml-2 font-semibold">{row.food.kind === 'FOOD' ? 'g' : row.food.servingLabel}</Text>
                     </View>
                     {estimated && row.amount?.note ? <Text className="text-[#E8B86B] text-xs mt-2">{row.amount.note}</Text> : null}
+                    {row.item.warning ? <Text className="text-[#F2A0A0] text-xs mt-2">{row.item.warning}</Text> : null}
                     {row.item.needsCheck && !estimated && row.reason === 'match' ? <Text className="text-[#E8B86B] text-xs mt-2">Only part of what you typed matched, so please check this food.</Text> : null}
 
                     {n ? (

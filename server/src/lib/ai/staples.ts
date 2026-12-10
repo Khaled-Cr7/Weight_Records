@@ -118,10 +118,11 @@ tea > tea black brewed | | iced instant | tap | cup=237,glass=237,count=237
 water > water | | mineral carbonated flavored | tap | cup=237,glass=237,bottle=500,count=237
 orange juice > juice orange | | concentrate frozen | | cup=248,glass=248
 apple juice > juice apple | | concentrate frozen | | cup=248,glass=248
-cola|coke|soda|soft drink > cola | | rum whiskey vodka liquor cocktail brandy gin tequila liqueur | regular | can=368,glass=248,bottle=500,count=368
+smoothie|fruit smoothie > fruit smoothie nfs, fruit smoothie | | juice bottled light | nfs | count=350,glass=250,cup=245,bottle=450
+cola|coke|soda|soft drink|coca cola|pepsi > carbonated cola, cola | | rum whiskey vodka liquor cocktail brandy gin tequila liqueur calorie reduced zevia | regular | can=368,glass=248,bottle=500,count=368
 beer > beer | | non-alcoholic | regular | can=356,bottle=355,glass=355,count=355
 wine > wine | | cooking | | glass=147,count=147
-pizza > pizza cheese | | frozen rolls stuffed topping | regular_crust | slice=107,count=107
+pizza|pizza slice|slice of pizza|cheese pizza > pizza cheese medium crust, pizza cheese | | frozen rolls stuffed topping no school white vegetables vegetable meat meats pepperoni sausage extra fruit | medium_crust | slice=107,count=107
 french toast > french toast | | | | slice=65,count=65
 pancake > pancake | | mix | plain | count=77,piece=77
 waffle > waffle | | mix | plain | count=75,piece=75
@@ -158,6 +159,9 @@ export const STAPLES: Staple[] = LINES.split("\n")
 // Keys are matched on the cleaned phrase, singular or as typed; the first line that lists the phrase wins
 const INDEX = new Map<string, Staple>();
 for (const staple of STAPLES) for (const key of staple.keys) if (!INDEX.has(key)) INDEX.set(key, staple);
+
+// Every word used in a staple name, for spelling fixes ("chiken" -> "chicken")
+export const STAPLE_WORDS: string[] = Array.from(new Set(STAPLES.flatMap((s) => s.keys.flatMap((k) => k.split(/\s+/))).filter((w) => /^[a-z]{4,}$/.test(w))));
 
 export function findStaple(tokens: string[], phrase: string): Staple | null {
   return INDEX.get(tokens.join(" ")) ?? INDEX.get(phrase.toLowerCase()) ?? null;

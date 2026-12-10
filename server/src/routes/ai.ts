@@ -39,6 +39,7 @@ router.post("/parse", async (req, res) => {
       return;
     }
     const items = result.items.slice(0, MAX_ITEMS);
+    const modelDoubts = smart.modelError === "model found no foods";
     const resolutions: Resolution[] = [];
     for (const item of items) resolutions.push(await resolveFood(me, item));
 
@@ -60,9 +61,15 @@ router.post("/parse", async (req, res) => {
       }
       if (!pick && !pickCustom) return { ...base, reason: null as Reason | null, matched: false, needsCheck: true, food: null, amount: null, nutrients: null, log: null, alternatives };
       const entry = buildEntry(pick, pickCustom, item);
-      return { ...base, reason: r.reason, matched: true, needsCheck: r.relaxed || entry.amount.estimated, ...entry, alternatives };
+      // A typing slip like "1000 eggs" or "9999 g rice": still shown, but flagged
+      const huge = entry.amount.grams > 3000 || entry.nutrients.kcal > 4000;
+      const warning = huge ? "That is a very large amount. Check the number before adding it." : null;
+      return { ...base, reason: r.reason, matched: true, needsCheck: r.relaxed || entry.amount.estimated || huge || modelDoubts, warning, ...entry, alternatives };
     });
-    res.json({ meal: result.meal, items: out, truncated: result.items.length > MAX_ITEMS, parser: smart.via, parseMs: smart.ms });
+    // The model read the sentence and found no food ("I went to the gym"): drop lines that matched nothing, flag the rest.
+    // Lines that match nothing and offer nothing to pick from are not foods either ("asdfgh").
+    const kept = out.filter((x) => (modelDoubts ? x.matched : x.matched || x.alternatives.length > 0));
+    res.json({ meal: result.meal, items: kept, truncated: result.items.length > MAX_ITEMS, parser: smart.via, parseMs: smart.ms });
   } catch (error) {
     console.error("POST /api/ai/parse failed:", error);
     res.status(500).json({ error: "Could not read that. Try the search instead." });

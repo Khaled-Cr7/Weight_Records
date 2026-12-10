@@ -22,7 +22,7 @@ export type ParsedItem = {
 export type ParsedText = { meal: Meal | null; items: ParsedItem[] };
 
 export const UNIT_WORDS: Record<string, Unit> = {
-  g: "g", gram: "g", grams: "g", gm: "g", gms: "g", kg: "kg", kgs: "kg", kilo: "kg", kilos: "kg", kilogram: "kg", kilograms: "kg",
+  g: "g", gr: "g", grs: "g", grm: "g", grms: "g", gram: "g", grams: "g", gm: "g", gms: "g", kg: "kg", kgs: "kg", kilo: "kg", kilos: "kg", kilogram: "kg", kilograms: "kg",
   oz: "oz", ounce: "oz", ounces: "oz", lb: "lb", lbs: "lb", pound: "lb", pounds: "lb",
   ml: "ml", milliliter: "ml", milliliters: "ml", millilitre: "ml", millilitres: "ml", l: "l", liter: "l", liters: "l", litre: "l", litres: "l",
   floz: "fl_oz",
@@ -77,9 +77,9 @@ function singular(word: string): string {
 function detectMeal(text: string): { text: string; meal: Meal | null } {
   let meal: Meal | null = null;
   const pick = (w: string): Meal => (/^(breakfast|brunch)$/.test(w) ? "BREAKFAST" : w === "lunch" ? "LUNCH" : /^(dinner|supper)$/.test(w) ? "DINNER" : "SNACKS");
-  const trailing = /\s*\b(?:for|at|during|as)\s+(?:my\s+|the\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\b\s*\.?\s*$/;
+  const trailing = /\s*\b(?:for|at|during|as)\s+(?:my\s+|the\s+|an?\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\b\s*\.?\s*$/;
   const leading = /^\s*(?:for\s+|my\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\s*(?:[:\-,]|\s(?:was|is)\b)\s*/;
-  const inner = /\s*\b(?:for|at)\s+(?:my\s+|the\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\b\s*,?\s*/;
+  const inner = /\s*\b(?:for|at|as)\s+(?:my\s+|the\s+|an?\s+)?(breakfast|brunch|lunch|dinner|supper|snacks?)\b\s*,?\s*/;
   for (const re of [trailing, leading, inner]) {
     const m = text.match(re);
     if (m) {
@@ -162,6 +162,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   // "a big bowl of rice", "one tall glass": size words do not change which food it is
   const SIZE = /^(?:small|big|large|tall|huge|tiny|medium)\s+/;
   text = text.replace(/^(\d+(?:[.,]\d+)?|an?|one|half an?|half)\s+(?:small|big|large|tall|huge|tiny|medium)\s+(?=[a-z])/, (_m, a: string) => `${a} `);
+  text = text.replace(/^(?:an?|one)\s+(?=\d+(?:[.,]\d+)?\s*(?:g|gr|grams?|kg|oz|lbs?|ml|l|litres?|liters?)\b)/, "");
   const q = takeQuantity(text);
   if (!q) {
     // "bowl of cereal" with no number means one bowl
@@ -176,6 +177,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
     if (u) {
       unit = u.unit;
       phrase = u.rest.trim();
+      if (["g", "kg", "oz", "lb", "ml", "l", "fl_oz"].includes(unit)) phrase = phrase.replace(/^(?:can|cans|bottle|bottles|glass|glasses|cup|cups|bowl|bowls|pack|packet|tub|carton)\s+of\s+/, "");
       if (!phrase) {
         phrase = u.unitWord; // "2 bars" -> the bar is the food
         unit = "count";
