@@ -16,7 +16,8 @@
     "ai:staples": "tsx src/scripts/aiStaples.ts",
     "ai:bench": "tsx src/scripts/aiBench.ts",
     "ai:ask-eval": "tsx src/scripts/aiAskEval.ts",
-    "ai:pool": "tsx src/scripts/aiPool.ts"
+    "ai:pool": "tsx src/scripts/aiPool.ts",
+    "ai:ask-bench": "tsx src/scripts/aiAskBench.ts"
   },
   "keywords": [],
   "author": "",

@@ -1,13 +1,13 @@
 // npm run ai:bench -- --models qwen2.5:0.5b,qwen2.5:1.5b,qwen2.5:3b
 // Reads every test sentence with: rules only, each model alone, and rules + model together (the app's default).
-// Options: --set clean|messy|all (default all)   --limit 20 (first N sentences of each set)   --json results.json
+// Options: --set clean|messy|all (default all)   --set holdout (the unseen sentences for the report)   --limit 20 (first N sentences of each set)   --json results.json
 //          --fails (list every sentence the rules + model combination got wrong)   --flagged (ask the model only where the rules are unsure: much faster)
 import { writeFileSync } from "node:fs";
 import { parseText, type ParsedText } from "../lib/ai/parseText.js";
 import { mergeModelWithRules, uncertainty } from "../lib/ai/hybrid.js";
 import { llmParse, llmStatus } from "../lib/ai/llm.js";
 import { scoreParse } from "../lib/ai/score.js";
-import { MESSY, TESTSET, type Case } from "../lib/ai/testset.js";
+import { HOLD_CLEAN, HOLD_MESSY, MESSY, TESTSET, type Case } from "../lib/ai/testset.js";
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,6 +23,10 @@ const show = (items: { quantity: number | null; unit: string | null; tokens: str
 const sets: { name: string; cases: Case[] }[] = [];
 if (which === "all" || which === "clean") sets.push({ name: "clean", cases: TESTSET.slice(0, limit) });
 if (which === "all" || which === "messy") sets.push({ name: "messy", cases: MESSY.slice(0, limit) });
+if (which === "holdout") {
+  sets.push({ name: "unseen clean", cases: HOLD_CLEAN.slice(0, limit) });
+  sets.push({ name: "unseen messy", cases: HOLD_MESSY.slice(0, limit) });
+}
 
 type Tally = { sentences: number; ok: number; items: number; phraseOk: number; amountOk: number };
 const tally = (): Tally => ({ sentences: 0, ok: 0, items: 0, phraseOk: 0, amountOk: 0 });

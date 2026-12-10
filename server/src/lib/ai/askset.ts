@@ -1,5 +1,5 @@
 // Questions with the reading a careful person would give them (used by ai:ask-eval)
-import type { Intent } from "./understand.js";
+import type { Intent, Understood } from "./understand.js";
 import type { Nutrient, Meal } from "./diary.js";
 
 export type AskCase = { q: string; intent: Intent; nutrient?: Nutrient | null; offset?: number; range?: "day" | "week"; meal?: Meal | null; food?: string; exclude?: string[]; highProtein?: boolean };
@@ -68,4 +68,52 @@ export const ASKSET: AskCase[] = [
   a("who won the world cup", "unknown"),
   a("write me a poem", "unknown"),
   a("is it ok to skip carbs entirely", "unknown"),
+];
+
+// What is wrong with how a question was read (empty = fully right)
+export function scoreAsk(t: AskCase, u: Understood): string[] {
+  const bad: string[] = [];
+  if (u.intent !== t.intent) bad.push(`intent ${u.intent} (wanted ${t.intent})`);
+  if (t.nutrient !== undefined && u.nutrient !== t.nutrient) bad.push(`nutrient ${u.nutrient} (wanted ${t.nutrient})`);
+  if (t.offset !== undefined && u.dayOffset !== t.offset) bad.push(`day ${u.dayOffset} (wanted ${t.offset})`);
+  if (t.range && u.range !== t.range) bad.push(`range ${u.range} (wanted ${t.range})`);
+  if (t.meal !== undefined && u.meal !== t.meal) bad.push(`meal ${u.meal} (wanted ${t.meal})`);
+  if (t.food !== undefined && u.food !== t.food) bad.push(`food "${u.food}" (wanted "${t.food}")`);
+  if (t.exclude && [...t.exclude].sort().join() !== [...u.prefs.exclude].sort().join()) bad.push(`exclude ${u.prefs.exclude} (wanted ${t.exclude})`);
+  if (t.highProtein && !u.prefs.highProtein) bad.push("high protein not seen");
+  return bad;
+}
+
+// ---- Hold-out questions for the final report: written after the rules were tuned, never used to change them ----
+export const ASKHOLD: AskCase[] = [
+  a("how many calories have i consumed today", "total", { nutrient: "kcal" }),
+  a("total protein for today", "total", { nutrient: "protein" }),
+  a("how much fat did i eat yesterday", "total", { nutrient: "fat", offset: -1 }),
+  a("did i eat enough protein today", "total", { nutrient: "protein" }),
+  a("calories this week", "total", { nutrient: "kcal", range: "week" }),
+  a("average carbs per day over the last 7 days", "total", { nutrient: "carbs", range: "week" }),
+  a("how am i doing", "total", { nutrient: null }),
+  a("how many calories are left for the day", "remaining", { nutrient: "kcal" }),
+  a("protein remaining", "remaining", { nutrient: "protein" }),
+  a("how many more carbs can i have", "remaining", { nutrient: "carbs" }),
+  a("what do my goals look like", "goal"),
+  a("what is my fat target", "goal", { nutrient: "fat" }),
+  a("list what i ate for breakfast", "history", { meal: "BREAKFAST" }),
+  a("show me what i ate yesterday", "history", { offset: -1 }),
+  a("which meal was the highest in fat", "top", { nutrient: "fat" }),
+  a("calories in a bowl of oatmeal", "food_info", { nutrient: "kcal", food: "a bowl of oatmeal" }),
+  a("how much sugar is in a can of cola", "food_info", { nutrient: "sugar", food: "a can of cola" }),
+  a("protein in 100g tofu", "food_info", { nutrient: "protein", food: "100g tofu" }),
+  a("how many calories in 2 eggs and toast", "food_info", { nutrient: "kcal", food: "2 eggs and toast" }),
+  a("is a croissant high in fat", "food_info", { nutrient: "fat", food: "a croissant" }),
+  a("would two slices of pizza fit my day", "fits", { food: "two slices of pizza" }),
+  a("can i eat a bowl of rice tonight", "fits", { food: "a bowl of rice" }),
+  a("what should i make for lunch", "suggest", { meal: "LUNCH" }),
+  a("gluten free breakfast ideas", "suggest", { meal: "BREAKFAST", exclude: ["gluten"] }),
+  a("i want a snack with lots of protein", "suggest", { meal: "SNACKS", highProtein: true }),
+  a("give me a low carb dinner", "suggest", { meal: "DINNER" }),
+  a("hello", "help"),
+  a("what is the capital of france", "unknown"),
+  a("tell me a joke", "unknown"),
+  a("how many steps did i walk", "unknown"),
 ];

@@ -6,7 +6,7 @@ import { resolveFood, type Resolution } from "./ground.js";
 import { amountLabel, buildEntry, loadCustoms, loadFoods } from "./entry.js";
 import { addDays, dayText, entriesFor, goalFor, loggedDays, MEALS, parseDay, sumEntries, type DayEntry, type Macros, type Meal, type Nutrient } from "./diary.js";
 import { suggestMeals, type Suggestion } from "./suggest.js";
-import { noPrefs, understand, type Intent, type Understood } from "./understand.js";
+import { applyModelIntent, understand, type Intent, type Understood } from "./understand.js";
 
 export type AnswerRow = { label: string; value: string; sub?: string };
 export type FoodLine = { raw: string; matched: boolean; name: string | null; amountText: string | null; nutrients: Macros | null; estimated: boolean; assumed: boolean; food: unknown; log: unknown };
@@ -64,17 +64,7 @@ async function understandWithModel(question: string): Promise<Understood> {
   try {
     const { result } = await llmIntent(question);
     if (result.intent === "unknown") return u;
-    return {
-      ...u,
-      intent: result.intent,
-      nutrient: result.nutrient === "none" ? u.nutrient : result.nutrient,
-      range: result.day === "week" ? "week" : "day",
-      dayOffset: result.day === "yesterday" ? -1 : 0,
-      meal: result.meal === "none" ? u.meal : result.meal,
-      food: result.food.trim() || null,
-      prefs: { ...noPrefs(), ...u.prefs, exclude: Array.from(new Set([...u.prefs.exclude, ...result.exclude])), highProtein: u.prefs.highProtein || result.highProtein },
-      via: "model",
-    };
+    return applyModelIntent(u, result);
   } catch {
     markModelDown();
     return u;

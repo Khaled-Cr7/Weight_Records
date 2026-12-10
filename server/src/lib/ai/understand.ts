@@ -1,6 +1,7 @@
 // Works out what a question is asking: which kind of question, which nutrient, which day, which meal, which food.
 // Plain rules first; the language model is only asked when the rules cannot tell (see answer.ts).
 import type { Meal, Nutrient } from "./diary.js";
+import type { LlmIntent } from "./llm.js";
 
 export type Intent = "total" | "remaining" | "goal" | "history" | "top" | "food_info" | "fits" | "suggest" | "help" | "unknown";
 
@@ -133,4 +134,19 @@ export function understand(question: string): Understood {
   } else if ((personal || out.range === "week") && (out.nutrient || TOTAL_WORDS.test(q))) out.intent = "total";
   else if (out.nutrient && /\b(today|yesterday|this week)\b/.test(q)) out.intent = "total";
   return out;
+}
+
+// Fold the model's labels into what the rules already found (the rules keep what they are sure of)
+export function applyModelIntent(u: Understood, result: LlmIntent): Understood {
+  return {
+    ...u,
+    intent: result.intent,
+    nutrient: result.nutrient === "none" ? u.nutrient : result.nutrient,
+    range: result.day === "week" ? "week" : "day",
+    dayOffset: result.day === "yesterday" ? -1 : 0,
+    meal: result.meal === "none" ? u.meal : result.meal,
+    food: result.food.trim() || null,
+    prefs: { ...noPrefs(), ...u.prefs, exclude: Array.from(new Set([...u.prefs.exclude, ...result.exclude])), highProtein: u.prefs.highProtein || result.highProtein },
+    via: "model",
+  };
 }
