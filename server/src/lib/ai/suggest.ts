@@ -28,12 +28,12 @@ Peanut butter ; 2 tbsp peanut butter ; s single nuts
 Popcorn ; 3 cups popcorn ; s single
 Baby carrots ; 1 cup carrots ; s single
 Hummus ; 3 tbsp hummus ; s single
-Cheddar cheese ; 1 slice cheddar cheese ; s single dairy
-Grilled chicken breast ; 150 g grilled chicken breast ; main l d meat
+Cheddar cheese ; 28 g cheddar cheese ; s single dairy
+Chicken breast ; 150 g chicken breast ; main l d meat
 Turkey breast ; 150 g turkey breast ; main l d meat
 Lean beef steak ; 150 g beef steak ; main l d meat
 Salmon ; 150 g salmon ; main l d fish
-Cod ; 150 g cod ; main l d fish
+Cod ; 150 g cooked cod ; main l d fish
 Tuna ; 1 can tuna ; main l d fish
 Shrimp ; 150 g shrimp ; main l d fish
 Tofu ; 150 g tofu ; main l d
@@ -108,7 +108,7 @@ export async function loadPool(force = false): Promise<Pooled[]> {
     const seen = new Set<number>();
     const variants: Variant[] = [];
     for (const scale of SCALES) {
-      const q = Math.max(step, Math.round((base * scale) / step) * step);
+      const q = scale === 1 ? base : Math.max(step, Math.round((base * scale) / step) * step); // the serving as written stays exact
       if (seen.has(q)) continue;
       seen.add(q);
       variants.push({ scale: q / base, entry: buildEntry(food, null, { ...r.item, quantity: q }) });

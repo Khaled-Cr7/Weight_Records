@@ -15,7 +15,7 @@ for (const d of poolDefs()) {
     continue;
   }
   if (p.relaxed) relaxed++;
-  const one = p.variants.find((v) => v.scale === 1)!.entry;
+  const one = (p.variants.find((v) => v.scale === 1) ?? p.variants[0]).entry;
   console.log(`  ${p.relaxed ? "CHECK  " : "ok     "} ${d.label.padEnd(20)} "${d.phrase}" -> ${p.food.name}  [${p.food.source}]  ${Math.round(one.amount.grams)} g = ${one.nutrients.kcal} kcal, ${one.nutrients.protein} g protein${one.amount.estimated ? "  (estimated amount)" : ""}`);
 }
 console.log(`\n${pool.length} of ${poolDefs().length} found, ${missing} missing, ${relaxed} to check.`);
