@@ -127,6 +127,12 @@ export async function parseSmart(text: string, opts: { mode?: ParserMode; llm?: 
   }
 }
 
+// Shared with the question reader so one failure pauses every model call
+export const modelUsable = () => Date.now() >= downUntil;
+export const markModelDown = () => {
+  downUntil = Date.now() + COOL_DOWN_MS;
+};
+
 export const resetModelBreaker = () => {
   downUntil = 0;
 };

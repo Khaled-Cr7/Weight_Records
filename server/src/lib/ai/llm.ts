@@ -69,35 +69,32 @@ const MESSAGES = [
 
 export type LlmResult = { parsed: ParsedText; raw: string; ms: number };
 
-export async function llmParse(text: string, override: Partial<LlmConfig> = {}): Promise<LlmResult> {
-  const cfg = llmConfig(override);
-  const started = Date.now();
+// One request to Ollama that must come back as JSON in the given shape
+async function chatJson(cfg: LlmConfig, messages: { role: string; content: string }[], format: object): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
-  let content: string;
   try {
     const res = await fetch(`${cfg.url}/api/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: controller.signal,
-      body: JSON.stringify({
-        model: cfg.model,
-        stream: false,
-        format: FORMAT,
-        keep_alive: "30m",
-        options: { temperature: 0, num_ctx: 2048, num_predict: 400 },
-        messages: [...MESSAGES, { role: "user", content: text }],
-      }),
+      body: JSON.stringify({ model: cfg.model, stream: false, format, keep_alive: "30m", options: { temperature: 0, num_ctx: 2048, num_predict: 400 }, messages }),
     });
     if (!res.ok) throw new LlmError(`Model server answered ${res.status}${res.status === 404 ? ` (is "${cfg.model}" installed?)` : ""}`);
     const body = (await res.json()) as { message?: { content?: string } };
-    content = body.message?.content ?? "";
+    return body.message?.content ?? "";
   } catch (e) {
     if (e instanceof LlmError) throw e;
     throw new LlmError((e as Error).name === "AbortError" ? `Model took longer than ${cfg.timeoutMs} ms` : `Model server not reachable (${(e as Error).message})`);
   } finally {
     clearTimeout(timer);
   }
+}
+
+export async function llmParse(text: string, override: Partial<LlmConfig> = {}): Promise<LlmResult> {
+  const cfg = llmConfig(override);
+  const started = Date.now();
+  const content = await chatJson(cfg, [...MESSAGES, { role: "user", content: text }], FORMAT);
 
   let json: unknown;
   try {
@@ -132,4 +129,79 @@ export async function llmStatus(override: Partial<LlmConfig> = {}): Promise<{ re
   } catch {
     return { reachable: false, installed: false, model: cfg.model };
   }
+}
+
+
+// ---- Questions: the model only labels what is being asked; the answer is built from the database ----
+
+const INTENTS = ["total", "remaining", "goal", "history", "top", "food_info", "fits", "suggest", "unknown"] as const;
+const NUTRIENT_ENUM = ["kcal", "protein", "carbs", "fat", "fiber", "sugar", "sodiumMg", "none"] as const;
+const DIET_ENUM = ["meat", "fish", "dairy", "egg", "nuts", "gluten"] as const;
+
+const INTENT_FORMAT = {
+  type: "object",
+  properties: {
+    intent: { type: "string", enum: [...INTENTS] },
+    nutrient: { type: "string", enum: [...NUTRIENT_ENUM] },
+    day: { type: "string", enum: ["today", "yesterday", "week"] },
+    meal: { type: "string", enum: [...MEALS] },
+    food: { type: "string" },
+    exclude: { type: "array", items: { type: "string", enum: [...DIET_ENUM] } },
+    highProtein: { type: "boolean" },
+  },
+  required: ["intent", "nutrient", "day", "meal", "food", "exclude", "highProtein"],
+};
+
+const intentSchema = z.object({
+  intent: z.enum(INTENTS),
+  nutrient: z.enum(NUTRIENT_ENUM),
+  day: z.enum(["today", "yesterday", "week"]),
+  meal: z.enum(MEALS),
+  food: z.string().max(200),
+  exclude: z.array(z.enum(DIET_ENUM)).max(6),
+  highProtein: z.boolean(),
+});
+export type LlmIntent = z.infer<typeof intentSchema>;
+
+const INTENT_SYSTEM = `You label questions a person asks about their food diary. Answer with JSON only.
+intent:
+- total: how much they ate (calories, protein ...) so far, on a day or over the week
+- remaining: how much they still have left of today's goal
+- goal: what their goal is
+- history: what foods they logged
+- top: which food or meal was the biggest
+- food_info: nutrition facts of a food they name
+- fits: whether a named food fits what they have left
+- suggest: asks what to eat
+- unknown: anything not about food or nutrition
+food: only the foods named in the question, with amounts, otherwise empty. meal: only if named, otherwise none. nutrient: the nutrient asked about, otherwise none.`;
+
+const INTENT_EXAMPLES: [string, LlmIntent][] = [
+  ["how much protein did i smash today", { intent: "total", nutrient: "protein", day: "today", meal: "none", food: "", exclude: [], highProtein: false }],
+  ["got room for a donut?", { intent: "fits", nutrient: "none", day: "today", meal: "none", food: "a donut", exclude: [], highProtein: false }],
+  ["whats a good meat free dinner", { intent: "suggest", nutrient: "none", day: "today", meal: "DINNER", food: "", exclude: ["meat", "fish"], highProtein: false }],
+  ["how is the weather", { intent: "unknown", nutrient: "none", day: "today", meal: "none", food: "", exclude: [], highProtein: false }],
+  ["is a mango heavy on sugar", { intent: "food_info", nutrient: "sugar", day: "today", meal: "none", food: "a mango", exclude: [], highProtein: false }],
+];
+const INTENT_MESSAGES = [
+  { role: "system", content: INTENT_SYSTEM },
+  ...INTENT_EXAMPLES.flatMap(([q, a]) => [
+    { role: "user", content: q },
+    { role: "assistant", content: JSON.stringify(a) },
+  ]),
+];
+
+export async function llmIntent(question: string, override: Partial<LlmConfig> = {}): Promise<{ result: LlmIntent; ms: number }> {
+  const cfg = llmConfig(override);
+  const started = Date.now();
+  const content = await chatJson(cfg, [...INTENT_MESSAGES, { role: "user", content: question }], INTENT_FORMAT);
+  let json: unknown;
+  try {
+    json = JSON.parse(content);
+  } catch {
+    throw new LlmError("Model did not return JSON");
+  }
+  const checked = intentSchema.safeParse(json);
+  if (!checked.success) throw new LlmError("Model answer had the wrong shape");
+  return { result: checked.data, ms: Date.now() - started };
 }

@@ -7,57 +7,12 @@ import { customDto, dtoFromFood } from "./foods.js";
 import { phraseKey, type ParsedItem, type Unit } from "../lib/ai/parseText.js";
 import { parseSmart, parserMode } from "../lib/ai/hybrid.js";
 import { llmStatus } from "../lib/ai/llm.js";
-import { resolveAmount, type Amount } from "../lib/ai/amount.js";
 import { resolveFood, type Reason, type Resolution } from "../lib/ai/ground.js";
-import { findStaple } from "../lib/ai/staples.js";
+import { buildEntry, loadCustoms, loadFoods } from "../lib/ai/entry.js";
+import { answerQuestion } from "../lib/ai/answer.js";
 
 const router = Router();
 const MAX_ITEMS = 15;
-const r1 = (x: number) => Math.round(x * 10) / 10;
-const n = (v: Prisma.Decimal | number | null) => (v === null ? null : Number(v));
-
-type FoodFull = Prisma.FoodGetPayload<{ include: { portions: true } }>;
-type CustomFull = Prisma.CustomFoodGetPayload<object>;
-
-async function loadFoods(ids: string[]): Promise<Map<string, FoodFull>> {
-  const rows = ids.length ? await prisma.food.findMany({ where: { id: { in: ids } }, include: { portions: { orderBy: { seq: "asc" } } } }) : [];
-  return new Map(rows.map((r) => [r.id, r]));
-}
-async function loadCustoms(userId: string, ids: string[]): Promise<Map<string, CustomFull>> {
-  const rows = ids.length ? await prisma.customFood.findMany({ where: { userId, id: { in: ids } } }) : [];
-  return new Map(rows.map((r) => [r.id, r]));
-}
-
-// What the confirm screen shows for one food and amount, plus the body to send to POST /api/nutrition/logs
-function buildEntry(food: FoodFull | null, custom: CustomFull | null, item: Pick<ParsedItem, "quantity" | "unit" | "phrase" | "tokens" | "states">) {
-  if (food) {
-    const staple = findStaple(item.tokens, item.phrase);
-    const amount: Amount = resolveAmount(item.quantity, item.unit, food.portions.map((p) => ({ label: p.label, grams: Number(p.grams) })), staple, food.name);
-    const f = amount.grams / 100;
-    return {
-      food: dtoFromFood(food),
-      amount,
-      nutrients: { kcal: r1(Number(food.kcal) * f), protein: r1(Number(food.protein) * f), carbs: r1(Number(food.carbs) * f), fat: r1(Number(food.fat) * f) },
-      log: amount.portionLabel && amount.servings ? { foodId: food.id, portionLabel: amount.portionLabel, servings: amount.servings } : { foodId: food.id, grams: amount.grams },
-    };
-  }
-  const c = custom as CustomFull;
-  const servingGrams = n(c.servingGrams);
-  const q = item.quantity ?? 1;
-  let servings = q;
-  if (item.unit && ["g", "kg", "oz", "lb", "ml", "l"].includes(item.unit) && servingGrams) {
-    const grams = q * ({ g: 1, kg: 1000, oz: 28.35, lb: 453.6, ml: 1, l: 1000 } as Record<string, number>)[item.unit];
-    servings = grams / servingGrams;
-  }
-  servings = Math.round(servings * 100) / 100 || 1;
-  const amount: Amount = { grams: servingGrams ? Math.round(servings * servingGrams * 100) / 100 : 0, quantity: servings, unit: "serving", portionLabel: c.servingLabel, servings, basis: "portion", estimated: false, assumedQuantity: item.quantity === null, note: null };
-  return {
-    food: customDto(c),
-    amount,
-    nutrients: { kcal: r1(Number(c.kcal) * servings), protein: r1(Number(c.protein) * servings), carbs: r1(Number(c.carbs) * servings), fat: r1(Number(c.fat) * servings) },
-    log: { customFoodId: c.id, servings },
-  };
-}
 
 // GET /api/ai/status -> how sentences are read and whether the language model is ready
 router.get("/status", async (_req, res) => {
@@ -157,6 +112,27 @@ router.post("/resolve", async (req, res) => {
   } catch (error) {
     console.error("POST /api/ai/resolve failed:", error);
     res.status(500).json({ error: "Could not load that food" });
+  }
+});
+
+const askSchema = z.object({
+  question: z.string({ error: "Type a question" }).transform((v) => v.trim()).pipe(z.string().min(2, "Type a question").max(300, "That question is too long")),
+  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Send today's date"),
+  meal: z.enum(["BREAKFAST", "LUNCH", "DINNER", "SNACKS"]).nullable().optional(),
+});
+
+// POST /api/ai/ask { question, today, meal? } -> { intent, text, rows, note, foods?, suggestions?, follow, meal, date, via }
+router.post("/ask", async (req, res) => {
+  const parsed = askSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
+    return;
+  }
+  try {
+    res.json(await answerQuestion(req.userId as string, parsed.data.question, { today: parsed.data.today, meal: parsed.data.meal ?? null }));
+  } catch (error) {
+    console.error("POST /api/ai/ask failed:", error);
+    res.status(500).json({ error: "Could not answer that. Try again." });
   }
 });
 

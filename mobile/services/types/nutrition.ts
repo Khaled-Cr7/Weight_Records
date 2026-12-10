@@ -233,3 +233,56 @@ export interface AiParseResult {
   truncated?: boolean;
   parser?: 'rules' | 'model'; // how the sentence was read
 }
+
+// ---- AI questions and suggestions ----
+
+export interface AiAskRow {
+  label: string;
+  value: string;
+  sub?: string;
+}
+
+export interface AiFoodLine {
+  raw: string;
+  matched: boolean;
+  name: string | null;
+  amountText: string | null;
+  nutrients: AiNutrients | null;
+  estimated: boolean;
+  assumed: boolean;
+  food: AnyFood | null;
+  log: AiLogBody | null;
+}
+
+export interface AiSuggestedItem {
+  name: string;
+  foodName: string;
+  amountText: string;
+  nutrients: AiNutrients;
+  log: AiLogBody;
+  estimated: boolean;
+}
+
+export interface AiSuggestion {
+  title: string;
+  kind: 'usual' | 'meal' | 'single';
+  nutrients: AiNutrients;
+  why: string[];
+  meal: Meal;
+  items: AiSuggestedItem[];
+}
+
+export type AiIntent = 'total' | 'remaining' | 'goal' | 'history' | 'top' | 'food_info' | 'fits' | 'suggest' | 'help' | 'unknown';
+
+export interface AiAnswer {
+  intent: AiIntent;
+  via: 'rules' | 'model';
+  date: string;
+  meal: Meal | null;
+  text: string;
+  rows: AiAskRow[];
+  note: string | null;
+  foods?: AiFoodLine[];
+  suggestions?: AiSuggestion[];
+  follow: string[];
+}
