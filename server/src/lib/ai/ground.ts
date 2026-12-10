@@ -113,17 +113,22 @@ function editDistance(a: string, b: string): number {
 }
 
 // The closest everyday-food word, if exactly one is close enough (1 letter off, 2 for long words)
+const VOCAB = new Map<string, string>(); // word or plural -> the staple word
+for (const w of STAPLE_WORDS) {
+  VOCAB.set(w, w);
+  VOCAB.set(w.endsWith("y") ? `${w.slice(0, -1)}ies` : `${w}s`, w);
+}
 function closeWord(token: string): string | null {
-  if (token.length < 4 || STAPLE_WORDS.includes(token)) return null;
+  if (token.length < 4 || VOCAB.has(token)) return null;
   const limit = token.length >= 7 ? 2 : 1;
   let best: string | null = null;
   let bestD = limit + 1;
   let tie = false;
-  for (const w of STAPLE_WORDS) {
+  for (const [w, base] of VOCAB) {
     if (Math.abs(w.length - token.length) > limit) continue;
     const dist = editDistance(token, w);
-    if (dist < bestD) [best, bestD, tie] = [w, dist, false];
-    else if (dist === bestD) tie = true;
+    if (dist < bestD) [best, bestD, tie] = [base, dist, false];
+    else if (dist === bestD && base !== best) tie = true;
   }
   return best && !tie ? best : null;
 }
@@ -132,7 +137,9 @@ function closeWord(token: string): string | null {
 // and the fixed words do match a staple. The person is asked to check the result.
 async function fixSpelling(item: ParsedItem): Promise<ParsedItem | null> {
   if (findStaple(item.tokens, item.phrase)) return null;
-  const fixed = item.tokens.map((t) => closeWord(t) ?? t);
+  const typedWords = item.phrase.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  const words = typedWords.length === item.tokens.length ? typedWords : item.tokens;
+  const fixed = words.map((w, i) => closeWord(w) ?? item.tokens[i]);
   if (fixed.every((t, i) => t === item.tokens[i])) return null;
   if (!findStaple(fixed, fixed.join(" "))) return null;
   if ((await candidates(item.tokens, [])).some((c) => c.isGeneric)) return null;
@@ -188,7 +195,11 @@ export async function resolveFood(userId: string, typed: ParsedItem): Promise<Re
   }
   if (exclude.length > 0) add(tokens, [], false);
   if (staple) add(item.tokens, [], true);
-  for (let n = item.tokens.length - 1; n >= 1; n--) add(item.tokens.slice(0, n), [], true);
+  // Partial matches: drop words from the end, then from the start ("grabbed chicken wrap" -> "chicken wrap").
+  // A word left on its own must be a real food word, and scraps like "m" from "i'm" are never searched alone.
+  const usable = (t: string[]) => t.some((w) => w.length >= 3) && (t.length >= 2 || VOCAB.has(t[0]));
+  for (let n = item.tokens.length - 1; n >= 1; n--) if (usable(item.tokens.slice(0, n)) || n >= 2) add(item.tokens.slice(0, n), [], true);
+  for (let n = 1; n < item.tokens.length; n++) if (usable(item.tokens.slice(n))) add(item.tokens.slice(n), [], true);
   let usedBroad = false;
   let relaxed = false;
   for (const a of attempts) {
@@ -224,7 +235,7 @@ export async function resolveFood(userId: string, typed: ParsedItem): Promise<Re
     alternatives.push({ kind: "FOOD", id: c.id });
   }
   // Still few options (a strict staple search): add the wider family, e.g. every kind of bread
-  if (alternatives.length < 4) {
+  if (alternatives.length < 4 && tokens[0] && tokens[0].length >= 3) {
     const family = { ...ctx, tokens: [tokens[0]], prefer: [] as string[] };
     const wide = uniqueByName(await candidates([tokens[0]], [])).sort((a, b) => scoreCandidate(b, family) - scoreCandidate(a, family));
     for (const c of wide) {

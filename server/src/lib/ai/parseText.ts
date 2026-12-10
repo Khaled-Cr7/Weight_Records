@@ -31,7 +31,8 @@ export const UNIT_WORDS: Record<string, Unit> = {
   tsp: "tsp", tsps: "tsp", teaspoon: "tsp", teaspoons: "tsp",
   slice: "slice", slices: "slice", piece: "piece", pieces: "piece", pc: "piece", pcs: "piece",
   glass: "glass", glasses: "glass", bowl: "bowl", bowls: "bowl", plate: "plate", plates: "plate",
-  handful: "handful", handfuls: "handful", can: "can", cans: "can", bottle: "bottle", bottles: "bottle",
+  handful: "handful", handfuls: "handful", can: "can", cans: "can", tin: "can", tins: "can", mug: "cup", mugs: "cup",
+  packet: "serving", packets: "serving", pack: "serving", packs: "serving", bag: "serving", bags: "serving", portion: "serving", portions: "serving", bottle: "bottle", bottles: "bottle",
   serving: "serving", servings: "serving", scoop: "scoop", scoops: "scoop", bar: "bar", bars: "bar", clove: "clove", cloves: "clove",
 };
 
@@ -143,7 +144,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   for (const [k, v] of Object.entries(FRACTIONS)) text = text.split(k).join(v);
   text = text.replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
   // Filler at the start of a piece: "i think i had around", "my usual:", "snacked on some", "leftover"
-  const FILLER = /^(?:a few|few|several|a lot of|lots of|plenty of|so|well|um|uh|okay|ok|i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|ate|had|drank|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
+  const FILLER = /^(?:a few|few|several|a lot of|lots of|plenty of|so|well|um|uh|okay|ok|i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|grabbed|got|bought|ordered|picked up|made|cooked|enjoyed|finished|ate|had|drank|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
   for (let guard = 0; guard < 8; guard++) {
     const next = text.replace(FILLER, "");
     if (next === text) break;
@@ -201,7 +202,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
     }
   }
 
-  phrase = phrase.replace(/^(?:of|the|some|a|an|my)\s+/, "").replace(/\s+(?:please|thanks)$/, "").replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
+  phrase = phrase.replace(/^(?:of|the|some|a|an|my)\s+/, "").replace(/^(?:small|big|large|tall|huge|tiny|medium|regular)\s+(?!mac\b)(?=\p{L}{3})/u, "").replace(/\s+(?:please|thanks)$/, "").replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
   const { rest, states } = extractStates(phrase);
   const tokens = rest.split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(singular);
   if (tokens.length === 0) return null;

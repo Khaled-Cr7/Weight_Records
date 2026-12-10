@@ -118,6 +118,10 @@ tea > tea black brewed | | iced instant | tap | cup=237,glass=237,count=237
 water > water | | mineral carbonated flavored | tap | cup=237,glass=237,bottle=500,count=237
 orange juice > juice orange | | concentrate frozen | | cup=248,glass=248
 apple juice > juice apple | | concentrate frozen | | cup=248,glass=248
+roti canai|roti prata|prata|paratha|parotta > bread paratha | | frozen | | count=95,piece=95,serving=95,plate=190
+nasi goreng|nasi goreng ayam|chicken fried rice > rice fried chicken, rice fried | | | | plate=350,count=350,serving=350,bowl=300,cup=198
+mee goreng|mi goreng|fried noodles|lo mein > lo mein nfs, lo mein | | | | plate=300,count=300,serving=300,bowl=300,cup=200
+milo|malted milk > milk malted | | dry mix not reconstituted | | glass=240,cup=240,count=240,mug=240
 smoothie|fruit smoothie > fruit smoothie nfs, fruit smoothie | | juice bottled light | nfs | count=350,glass=250,cup=245,bottle=450
 cola|coke|soda|soft drink|coca cola|pepsi > carbonated cola, cola | | rum whiskey vodka liquor cocktail brandy gin tequila liqueur calorie reduced zevia | regular | can=368,glass=248,bottle=500,count=368
 beer > beer | | non-alcoholic | regular | can=356,bottle=355,glass=355,count=355
@@ -161,7 +165,7 @@ const INDEX = new Map<string, Staple>();
 for (const staple of STAPLES) for (const key of staple.keys) if (!INDEX.has(key)) INDEX.set(key, staple);
 
 // Every word used in a staple name, for spelling fixes ("chiken" -> "chicken")
-export const STAPLE_WORDS: string[] = Array.from(new Set(STAPLES.flatMap((s) => s.keys.flatMap((k) => k.split(/\s+/))).filter((w) => /^[a-z]{4,}$/.test(w))));
+export const STAPLE_WORDS: string[] = Array.from(new Set(STAPLES.flatMap((s) => s.keys.flatMap((k) => k.split(/\s+/))).filter((w) => /^[a-z]{3,}$/.test(w))));
 
 export function findStaple(tokens: string[], phrase: string): Staple | null {
   return INDEX.get(tokens.join(" ")) ?? INDEX.get(phrase.toLowerCase()) ?? null;

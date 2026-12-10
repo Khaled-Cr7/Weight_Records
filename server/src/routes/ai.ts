@@ -68,7 +68,7 @@ router.post("/parse", async (req, res) => {
     });
     // The model read the sentence and found no food ("I went to the gym"): drop lines that matched nothing, flag the rest.
     // Lines that match nothing and offer nothing to pick from are not foods either ("asdfgh").
-    const kept = out.filter((x) => (modelDoubts ? x.matched : x.matched || x.alternatives.length > 0));
+    const kept = out.filter((x, i) => (modelDoubts ? x.matched && !resolutions[i].relaxed : x.matched || x.alternatives.length > 0));
     res.json({ meal: result.meal, items: kept, truncated: result.items.length > MAX_ITEMS, parser: smart.via, parseMs: smart.ms });
   } catch (error) {
     console.error("POST /api/ai/parse failed:", error);
