@@ -140,7 +140,12 @@ export function understand(question: string): Understood {
 }
 
 // Fold the model's labels into what the rules already found (the rules keep what they are sure of)
-export function applyModelIntent(u: Understood, result: LlmIntent): Understood {
+export function applyModelIntent(u: Understood, result: LlmIntent, question = ""): Understood {
+  // A small model sometimes files an off-topic question under "total" ("how many steps have I taken"):
+  // a diary question must still name a nutrient, an eating word or a progress phrase
+  const q = norm(question);
+  const diary = result.intent === "total" || result.intent === "history" || result.intent === "top";
+  if (diary && question && result.nutrient === "none" && !u.nutrient && !EATING.test(q) && !PROGRESS.test(q)) return u;
   return {
     ...u,
     intent: result.intent,

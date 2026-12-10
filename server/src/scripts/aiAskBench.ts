@@ -40,7 +40,7 @@ for (const model of models) {
     try {
       const r = await llmIntent(t.q, { model });
       times.push(r.ms);
-      viaModel = applyModelIntent(rules, r.result);
+      viaModel = applyModelIntent(rules, r.result, t.q);
     } catch {
       failed++;
     }

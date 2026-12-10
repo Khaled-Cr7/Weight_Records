@@ -64,7 +64,7 @@ async function understandWithModel(question: string): Promise<Understood> {
   try {
     const { result } = await llmIntent(question);
     if (result.intent === "unknown") return u;
-    return applyModelIntent(u, result);
+    return applyModelIntent(u, result, question);
   } catch {
     markModelDown();
     return u;
