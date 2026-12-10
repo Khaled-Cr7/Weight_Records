@@ -96,6 +96,11 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
       items.push(item);
       return;
     }
+    // If the rules could not read an amount but the model did and the sentence really contains that number, believe the model
+    if (quantity === null && item.quantity !== null && new RegExp(`(?<![\\d.])${item.quantity}(?![\\d.])`).test(lower.slice(windowStart, at.end))) {
+      items.push(item);
+      return;
+    }
     items.push({ ...item, quantity, unit: quantity === null ? null : unit ?? "count" });
   });
   // A meal is only believed when the sentence names one

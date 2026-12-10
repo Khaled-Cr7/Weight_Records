@@ -1,6 +1,6 @@
 // Compares ways of reading questions: rules only, model only, rules + model.
 // Usage (Ollama running):  npm run ai:ask-bench -- --models qwen2.5:1.5b [--set holdout] [--fails]
-import { ASKHOLD, ASKSET, scoreAsk } from "../lib/ai/askset.js";
+import { ASKHOLD, ASKHOLD2, ASKSET, scoreAsk } from "../lib/ai/askset.js";
 import { llmIntent } from "../lib/ai/llm.js";
 import { applyModelIntent, understand } from "../lib/ai/understand.js";
 
@@ -9,9 +9,10 @@ const arg = (name: string) => {
   return k >= 0 ? process.argv[k + 1] : undefined;
 };
 const models = (arg("models") ?? process.env.OLLAMA_MODEL ?? "qwen2.5:1.5b").split(",");
-const holdout = arg("set") === "holdout";
+const which = arg("set") ?? "tuned";
+const holdout = which !== "tuned";
 const showFails = process.argv.includes("--fails");
-const set = holdout ? ASKHOLD : ASKSET;
+const set = which === "holdout2" ? ASKHOLD2 : holdout ? ASKHOLD : ASKSET;
 const pct = (a: number, b: number) => (b === 0 ? "n/a" : `${((a / b) * 100).toFixed(1)}%`);
 
 console.log(`\n=== questions (${set.length}, ${holdout ? "unseen" : "tuned"}) ===`);

@@ -36,7 +36,7 @@ export const UNIT_WORDS: Record<string, Unit> = {
 };
 
 const NUMBER_WORDS: [string, number][] = [
-  ["half a dozen", 6], ["a dozen", 12], ["dozen", 12], ["a couple of", 2], ["a couple", 2], ["couple of", 2], ["a few", 3], ["few", 3],
+  ["half a dozen", 6], ["a dozen", 12], ["dozen", 12], ["a couple of", 2], ["a couple", 2], ["couple of", 2], 
   ["three quarters of", 0.75], ["three quarters", 0.75], ["a quarter of", 0.25], ["quarter of", 0.25], ["a quarter", 0.25], ["quarter", 0.25],
   ["half an", 0.5], ["half a", 0.5], ["half of", 0.5], ["half", 0.5],
   ["one", 1], ["two", 2], ["three", 3], ["four", 4], ["five", 5], ["six", 6], ["seven", 7], ["eight", 8], ["nine", 9], ["ten", 10],
@@ -65,8 +65,7 @@ const NOISE_LEAD = /^(?:i\s+(?:just\s+|also\s+|then\s+)?(?:ate|had|eat|have|dran
 const NOT_EXCEPTIONS = new Set(["fries", "chips", "greens", "hummus", "couscous", "molasses", "asparagus", "grits", "swiss", "citrus", "bass"]);
 
 function singular(word: string): string {
-  if (word === "cookies") return "cookie";
-  if (word === "brownies") return "brownie";
+  if (/(cookie|brownie|veggie|smoothie|hoagie|calorie|selfie)s$/.test(word)) return word.slice(0, -1); // -ie words keep their e
   if (word.length <= 3 || NOT_EXCEPTIONS.has(word)) return word;
   if (/(ss|us|is|ous)$/.test(word)) return word;
   if (word.endsWith("ies") && word.length > 4) return `${word.slice(0, -3)}y`;
@@ -144,7 +143,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   for (const [k, v] of Object.entries(FRACTIONS)) text = text.split(k).join(v);
   text = text.replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
   // Filler at the start of a piece: "i think i had around", "my usual:", "snacked on some", "leftover"
-  const FILLER = /^(?:i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|ate|had|drank|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
+  const FILLER = /^(?:a few|few|several|a lot of|lots of|plenty of|so|well|um|uh|okay|ok|i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|ate|had|drank|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
   for (let guard = 0; guard < 8; guard++) {
     const next = text.replace(FILLER, "");
     if (next === text) break;
@@ -241,7 +240,8 @@ export function parseText(input: string): ParsedText {
     const sep = pieces[i];
     const next = pieces[i + 1] ?? "";
     const weak = /\b(and|with|plus)\b|&|\+/.test(sep);
-    if (weak && DISH_WORDS.test(next) && !STARTS_WITH_AMOUNT.test(next)) {
+    // "egg and cheese sandwich" is one dish, but "rice with curry" is two foods (the dish word stands alone)
+    if (weak && DISH_WORDS.test(next) && !STARTS_WITH_AMOUNT.test(next) && next.trim().split(/\s+/).length > 1) {
       current += ` and ${next}`;
     } else {
       segments.push(current);

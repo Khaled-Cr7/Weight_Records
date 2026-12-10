@@ -1,9 +1,10 @@
 // Checks how well questions are understood (rules only, no database): npm run ai:ask-eval [-- --set holdout]
-import { ASKHOLD, ASKSET, scoreAsk } from "../lib/ai/askset.js";
+import { ASKHOLD, ASKHOLD2, ASKSET, scoreAsk } from "../lib/ai/askset.js";
 import { understand } from "../lib/ai/understand.js";
 
-const holdout = process.argv.includes("holdout");
-const set = holdout ? ASKHOLD : ASKSET;
+const which = process.argv.includes("holdout2") ? "holdout2" : process.argv.includes("holdout") ? "holdout" : "tuned";
+const holdout = which !== "tuned";
+const set = which === "holdout2" ? ASKHOLD2 : holdout ? ASKHOLD : ASKSET;
 let ok = 0;
 let intentOk = 0;
 const misses: string[] = [];

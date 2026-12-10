@@ -7,7 +7,7 @@ import { parseText, type ParsedText } from "../lib/ai/parseText.js";
 import { mergeModelWithRules, uncertainty } from "../lib/ai/hybrid.js";
 import { llmParse, llmStatus } from "../lib/ai/llm.js";
 import { scoreParse } from "../lib/ai/score.js";
-import { HOLD_CLEAN, HOLD_MESSY, MESSY, TESTSET, type Case } from "../lib/ai/testset.js";
+import { HOLD2_CLEAN, HOLD2_MESSY, HOLD_CLEAN, HOLD_MESSY, MESSY, TESTSET, type Case } from "../lib/ai/testset.js";
 
 const arg = (name: string) => {
   const i = process.argv.indexOf(`--${name}`);
@@ -23,6 +23,10 @@ const show = (items: { quantity: number | null; unit: string | null; tokens: str
 const sets: { name: string; cases: Case[] }[] = [];
 if (which === "all" || which === "clean") sets.push({ name: "clean", cases: TESTSET.slice(0, limit) });
 if (which === "all" || which === "messy") sets.push({ name: "messy", cases: MESSY.slice(0, limit) });
+if (which === "holdout2") {
+  sets.push({ name: "second unseen clean", cases: HOLD2_CLEAN.slice(0, limit) });
+  sets.push({ name: "second unseen messy", cases: HOLD2_MESSY.slice(0, limit) });
+}
 if (which === "holdout") {
   sets.push({ name: "unseen clean", cases: HOLD_CLEAN.slice(0, limit) });
   sets.push({ name: "unseen messy", cases: HOLD_MESSY.slice(0, limit) });

@@ -117,3 +117,23 @@ export const ASKHOLD: AskCase[] = [
   a("tell me a joke", "unknown"),
   a("how many steps did i walk", "unknown"),
 ];
+
+// Second unseen set, written after the first round of fixes
+export const ASKHOLD2: AskCase[] = [
+  a("how many steps have i taken", "unknown"),
+  a("who is the best football player", "unknown"),
+  a("what is the weather today", "unknown"),
+  a("do you like pizza", "unknown"),
+  a("how many hours should i sleep", "unknown"),
+  a("how much did i eat today", "total", { nutrient: null }),
+  a("my carbs yesterday", "total", { nutrient: "carbs", offset: -1 }),
+  a("average calories per day", "total", { nutrient: "kcal", range: "week" }),
+  a("protein left", "remaining", { nutrient: "protein" }),
+  a("what is my daily calorie target", "goal", { nutrient: "kcal" }),
+  a("list my meals today", "history"),
+  a("which food had the most protein", "top", { nutrient: "protein" }),
+  a("how much protein in 3 eggs", "food_info", { nutrient: "protein", food: "3 eggs" }),
+  a("can i have a donut", "fits", { food: "a donut" }),
+  a("ideas for a vegan dinner", "suggest", { meal: "DINNER", exclude: ["meat", "fish", "dairy", "egg"] }),
+  a("dairy free snack", "suggest", { meal: "SNACKS", exclude: ["dairy"] }),
+];

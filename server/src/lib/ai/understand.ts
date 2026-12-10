@@ -83,7 +83,10 @@ const FITS = /\b(?:can|could|may|should) i (?:still )?(?:eat|have|afford|fit|add
 const REMAINING = /\b(left|remaining|remain|to go|still (?:need|have|eat|allowed|can)|more (?:can|should|do|could) i|short of|(?:to|until) (?:hit|reach|meet|finish) (?:my )?(?:goal|target)|how (?:much|many) (?:more|else)|budget|how much room|room (?:do i have )?(?:left )?for)\b/;
 const HISTORY = /\bwhat (?:did|have) i (?:eat|eaten|have|had|log|logged)\b|\b(?:show|list|tell) (?:me )?(?:my )?(?:food|foods|meals?|diary|log|everything)\b|\bmy (?:meals|diary|food log|log)\b|\bwhat i (?:ate|had)\b/;
 const TOP = /\b(?:most|highest|biggest|largest|top|heaviest|worst)\b.*\b(?:calorie|calories|protein|carb|carbs|fat|sugar|sodium|salt|food|meal|item|thing)\b/;
-const TOTAL_WORDS = /\b(eat|ate|eaten|had|have|consum\w*|intake|total|so far|track|summary|how am i doing|hit|reach(?:ed)?|did i|exceed|over my|under my|going)\b/;
+// A question only counts as being about the diary when it names a nutrient, an eating word or a progress phrase
+const EATING = /\b(eat|ate|eaten|eating|had|drink|drank|drinking|consum\w*|food|foods|meals?|calories?|kcal|macros?|diet|intake|breakfast|lunch|dinner|snacks?|nutrition)\b/;
+const PROGRESS = /\b(so far|on track|summary|how am i doing|how'?s my day|hit my|reach(?:ed)? my|exceed(?:ed)?|over my (?:goal|target|calories)|under my (?:goal|target|calories))\b/;
+const TOTAL_WORDS = new RegExp(`${EATING.source}|${PROGRESS.source}`);
 const GOAL = /\bmy (?:daily )?(?:(?:calorie|calories|protein|carb|carbs|fat|macro|macros) )?(?:goals?|targets?)\b|\bwhat(?:'s| is) my (?:calorie|protein|carb|fat|daily)\b/;
 const HELP = /^(?:help|hi|hello|hey|what can you do|what do you do|how does this work|commands|examples?)$/;
 
@@ -127,7 +130,7 @@ export function understand(question: string): Understood {
   else if (REMAINING.test(q)) out.intent = "remaining";
   else if (HISTORY.test(q)) out.intent = "history";
   else if (TOP.test(q)) out.intent = "top";
-  else if (GOAL.test(q) && !TOTAL_WORDS.test(q.replace(GOAL, ""))) out.intent = "goal";
+  else if (GOAL.test(q) && !/\b(hit|reach(?:ed)?|meet|met|exceed(?:ed)?|enough|over|under|so far|ate|eat|eaten|had|did i|have i|intake|consumed|total)\b/.test(q)) out.intent = "goal";
   else if (!personal && foodAfter(q) && (out.nutrient || /\b(macros?|nutrition|nutrients?|what(?:'s| is| are) in)\b/.test(q))) {
     out.intent = "food_info";
     out.food = foodAfter(q);

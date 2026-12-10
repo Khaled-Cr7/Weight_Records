@@ -236,3 +236,36 @@ export const HOLD_MESSY: Case[] = [
   c("one boiled egg and two slices of toast", i("egg", 1, "count"), i("toast", 2, "slice")),
   c("chicken salad, roughly 300 grams", i("chicken salad", 300, "g")),
 ];
+
+// ---- Second unseen set, written after the first round of fixes, to check the fixes on new sentences ----
+export const HOLD2_CLEAN: Case[] = [
+  c("3 meatballs", i("meatball", 3, "count")),
+  c("a glass of water", i("water", 1, "glass")),
+  c("1 cup of blueberries", i("blueberry", 1, "cup")),
+  c("250 g greek yogurt", i("greek yogurt", 250, "g")),
+  c("a tablespoon of olive oil", i("olive oil", 1, "tbsp")),
+  c("2 slices of toast with butter", i("toast", 2, "slice"), i("butter", null, null)),
+  c("half a cup of lentils", i("lentil", 0.5, "cup")),
+  c("a piece of chicken", i("chicken", 1, "piece")),
+  c("4 oz of cheese", i("cheese", 4, "oz")),
+  c("3 carrots", i("carrot", 3, "count")),
+  c("a bottle of water", i("water", 1, "bottle")),
+];
+
+export const HOLD2_MESSY: Case[] = [
+  c("had some pasta with meat sauce", i("pasta", null, null), i("meat sauce", null, null)),
+  c("a few grapes and a cheese stick", i("grape", null, null), i("cheese stick", 1, "count")),
+  c("noodles with soup", i("noodle", null, null), i("soup", null, null)),
+  c("ate several dates and an apple", i("date", null, null), i("apple", 1, "count")),
+  c("so i had a bagel and coffee", i("bagel", 1, "count"), i("coffee", null, null)),
+  c("well, 2 eggs and 3 sausages", i("egg", 2, "count"), i("sausage", 3, "count")),
+  c("had fries with a burger", i("fries", null, null), i("burger", 1, "count")),
+  m("dinner: grilled fish, potatoes and salad", "DINNER", i("fish", null, null), i("potato", null, null), i("salad", null, null)),
+  c("one scoop of whey and a banana", i("whey", 1, "scoop"), i("banana", 1, "count")),
+  m("snack: veggies and hummus", "SNACKS", i("veggie", null, null), i("hummus", null, null)),
+  c("2 cookies, a glass of milk and 5 strawberries", i("cookie", 2, "count"), i("milk", 1, "glass"), i("strawberry", 5, "count")),
+  m("just a salad for lunch", "LUNCH", i("salad", 1, "count")),
+  c("ate 100g of rice and 150g of chicken", i("rice", 100, "g"), i("chicken", 150, "g")),
+  c("a huge bowl of pasta", i("pasta", 1, "bowl")),
+  c("cereal with some milk and a banana", i("cereal", null, null), i("milk", null, null), i("banana", 1, "count")),
+];
