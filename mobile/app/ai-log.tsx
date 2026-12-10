@@ -73,9 +73,12 @@ export default function AiLog() {
   const [changing, setChanging] = useState<string | null>(null);
   const [resolving, setResolving] = useState<string | null>(null);
 
-  const read = async () => {
-    const input = text.trim();
-    if (input.length < 2) return setError('Type what you ate first');
+  // The "add more" box on the results screen: its foods are added below the ones already read
+  const [more, setMore] = useState('');
+
+  const read = async (append = false) => {
+    const input = (append ? more : text).trim();
+    if (input.length < 2) return setError(append ? 'Type the foods to add first' : 'Type what you ate first');
     Keyboard.dismiss();
     setReading(true);
     setError('');
@@ -85,20 +88,22 @@ export default function AiLog() {
         setError("I couldn't find any foods in that. Try something like “2 eggs and a cup of rice”.");
         return;
       }
-      if (result.meal) setMeal(result.meal);
-      setParser(result.parser ?? 'rules');
-      setRows(
-        result.items.map((item, i) => ({
-          id: `${Date.now()}-${i}`,
-          item,
-          food: item.food,
-          amount: item.amount,
-          log: item.log,
-          input: amountText(item.food, item.amount),
-          touched: false,
-          reason: item.reason,
-        }))
-      );
+      // Only the first sentence picks the meal, so adding more never moves the foods already read
+      if (result.meal && !append) setMeal(result.meal);
+      if (result.parser === 'model' || !append) setParser(result.parser ?? 'rules');
+      const stamp = Date.now();
+      const fresh: Row[] = result.items.map((item, i) => ({
+        id: `${stamp}-${i}`,
+        item,
+        food: item.food,
+        amount: item.amount,
+        log: item.log,
+        input: amountText(item.food, item.amount),
+        touched: false,
+        reason: item.reason,
+      }));
+      setRows((prev) => (append && prev ? [...prev, ...fresh] : fresh));
+      if (append) setMore('');
       if (result.truncated) Alert.alert('Long list', 'Only the first 15 foods were read. Add the rest in a second go.');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not read that. Check your connection and try again.');
@@ -208,7 +213,7 @@ export default function AiLog() {
               <Text className="text-[#7186A1] text-xs ml-1.5 flex-1">Tip: tap the microphone on your keyboard to speak.</Text>
             </View>
             {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
-            <CustomButton title="Read it" onPress={read} isLoading={reading} />
+            <CustomButton title="Read it" onPress={() => read()} isLoading={reading} />
             <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mt-8 mb-2">TRY</Text>
             {EXAMPLES.map((example) => (
               <TouchableOpacity key={example} onPress={() => setText(example)} activeOpacity={0.8} className="bg-[#142238] border border-[#263B55] rounded-2xl px-4 py-3 mb-2">
@@ -306,6 +311,30 @@ export default function AiLog() {
                 );
               })}
               {skipped > 0 ? <Text className="text-[#E8B86B] text-center text-sm">{skipped} without a food will be skipped.</Text> : null}
+
+              {/* Add more foods to this list without losing the ones above */}
+              <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mt-3 mb-2">ADD MORE</Text>
+              <View className="flex-row items-end bg-[#142238] border border-[#263B55] rounded-2xl pl-4 pr-2 py-2">
+                <TextInput
+                  value={more}
+                  onChangeText={setMore}
+                  placeholder="e.g. and a glass of orange juice"
+                  placeholderTextColor="#7186A1"
+                  selectionColor="#719AD1"
+                  multiline
+                  maxLength={500}
+                  className="flex-1 text-[#F1F5FB] text-base py-1.5"
+                  style={{ maxHeight: 100 }}
+                />
+                <TouchableOpacity
+                  onPress={() => read(true)}
+                  disabled={reading || more.trim().length < 2}
+                  activeOpacity={0.85}
+                  className={`w-10 h-10 rounded-full items-center justify-center ml-2 bg-[#719AD1] ${reading || more.trim().length < 2 ? 'opacity-40' : ''}`}
+                >
+                  {reading ? <ActivityIndicator color="#0B1422" size="small" /> : <Ionicons name="arrow-up" size={20} color="#0B1422" />}
+                </TouchableOpacity>
+              </View>
             </ScrollView>
 
             <View className="bg-[#142238] border-t border-[#263B55] px-5 pt-3 pb-4">
