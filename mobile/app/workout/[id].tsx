@@ -727,6 +727,7 @@ export default function WorkoutScreen() {
   }
 
   const elapsed = (now - Date.parse(workout.startedAt)) / 1000;
+  const doneSets = completedCount;
   const restSheetExercise = timerSheet?.kind === 'rest' ? workout.exercises.find((item) => item.id === timerSheet.exerciseId) : undefined;
 
   return (
@@ -792,6 +793,21 @@ export default function WorkoutScreen() {
               <Text className="text-[#F2A0A0] font-semibold ml-2">Discard</Text>
             </TouchableOpacity>
           </View>
+
+          {/* How far through the workout */}
+          {allSets.length > 0 ? (
+            <View className="flex-row items-center mt-3">
+              <View className="flex-1 h-1.5 rounded-full bg-[#0F1B2E] overflow-hidden">
+                <View
+                  style={{ width: `${(doneSets / allSets.length) * 100}%` }}
+                  className={`h-full rounded-full ${doneSets === allSets.length ? 'bg-[#5BD6A0]' : 'bg-[#719AD1]'}`}
+                />
+              </View>
+              <Text className="text-[#91A5C0] text-xs font-semibold ml-3">
+                {doneSets}/{allSets.length} sets
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <ScrollView
@@ -850,7 +866,20 @@ export default function WorkoutScreen() {
                       <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={2}>
                         {exercise.exercise.name}
                       </Text>
-                      <Text className="text-[#7186A1] text-xs mt-0.5">Tap to see how it's done</Text>
+                      {(() => {
+                        const done = exercise.sets.filter((set) => set.isCompleted).length;
+                        const all = exercise.sets.length;
+                        return all > 0 && done === all ? (
+                          <View className="flex-row items-center mt-0.5">
+                            <Ionicons name="checkmark-circle" size={13} color="#5BD6A0" />
+                            <Text className="text-[#5BD6A0] text-xs font-semibold ml-1">All {all} sets done</Text>
+                          </View>
+                        ) : (
+                          <Text className="text-[#7186A1] text-xs mt-0.5">
+                            {done}/{all} sets · tap to see how it's done
+                          </Text>
+                        );
+                      })()}
                     </View>
                   </TouchableOpacity>
 
