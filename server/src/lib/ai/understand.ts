@@ -80,7 +80,7 @@ export function prefsOf(q: string): Prefs {
 const PERSONAL = /\b(did i|have i|do i|i ate|i had|i've|i have (?:eaten|had|consumed)|my|so far|i eat|i've eaten|am i|how am i|i consumed)\b/;
 const SUGGEST = /\b(suggest|suggestion|recommend|recommendations?|ideas?|what (?:should|can|could|shall) i (?:still |also |even )?(?:eat|have|snack|cook|make|order)|what to (?:eat|have|cook|make)|something (?:to eat|healthy|light|high|low)|i(?:'m| am) hungry|hungry|meal plan|what(?:'s| is) a good (?:snack|meal|breakfast|lunch|dinner)|good (?:snack|meal|breakfast|lunch|dinner) (?:ideas?|options?))\b/;
 const FITS = /\b(?:can|could|may|should) i (?:still )?(?:eat|have|afford|fit|add|get)\b|\bwould (?:that|it|this|.+?) (?:fit|put me over|push me over|blow)\b|\bdoes (?:that|this|it) fit\b|\bfit (?:in|into) my (?:macros|goal|calories|day)\b|\broom for (?!(?:breakfast|brunch|lunch|dinner|supper|snacks?|today|tonight|more|something|anything)\b)\w/;
-const REMAINING = /\b(left|remaining|remain|to go|still (?:need|have|eat|allowed|can)|more (?:can|should|do|could) i|short of|(?:to|until) (?:hit|reach|meet|finish) (?:my )?(?:goal|target)|how (?:much|many) (?:more|else)|budget|how much room|room (?:do i have )?(?:left )?for)\b/;
+const REMAINING = /\b(left|remaining|remain|to go|how far (?:am i |off )?(?:from|off|to)|still (?:need|have|eat|allowed|can)|more (?:can|should|do|could) i|short of|(?:to|until) (?:hit|reach|meet|finish) (?:my )?(?:goal|target)|how (?:much|many) (?:more|else)|budget|how much room|room (?:do i have )?(?:left )?for)\b/;
 const HISTORY = /\bwhat (?:did|have) i (?:eat|eaten|have|had|log|logged)\b|\b(?:show|list|tell) (?:me )?(?:my )?(?:food|foods|meals?|diary|log|everything)\b|\bmy (?:meals|diary|food log|log)\b|\bwhat i (?:ate|had)\b/;
 const TOP = /\b(?:most|highest|biggest|largest|top|heaviest|worst)\b.*\b(?:calorie|calories|protein|carb|carbs|fat|sugar|sodium|salt|food|meal|item|thing)\b/;
 // A question only counts as being about the diary when it names a nutrient, an eating word or a progress phrase
@@ -107,6 +107,7 @@ function foodAfter(q: string): string | null {
   m = q.match(/\bwhat(?:'s| is| are) in\s+(.+)$/);
   if (m) return strip(m[1]) || null;
   m = q.match(/\broom for\s+(.+)$/) ?? q.match(/\b(?:eat|have|afford|fit|add|get)\s+(.+)$/);
+  if (m && /^(?:to|so|for|in order|that|which|now|next|later|tonight|today|instead|more|something|anything)\b/.test(m[1])) return null; // "eat to hit my protein"
   if (m) return strip(m[1]) || null;
   return null;
 }
@@ -144,7 +145,7 @@ export function applyModelIntent(u: Understood, result: LlmIntent, question = ""
   // A small model sometimes files an off-topic question under "total" ("how many steps have I taken"):
   // a diary question must still name a nutrient, an eating word or a progress phrase
   const q = norm(question);
-  const diary = result.intent === "total" || result.intent === "history" || result.intent === "top";
+  const diary = result.intent === "total" || result.intent === "history" || result.intent === "top" || result.intent === "goal" || result.intent === "remaining";
   if (diary && question && result.nutrient === "none" && !u.nutrient && !EATING.test(q) && !PROGRESS.test(q)) return u;
   return {
     ...u,

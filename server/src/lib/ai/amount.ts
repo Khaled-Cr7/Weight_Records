@@ -54,7 +54,9 @@ const perUnit = (p: Parsed) => p.grams / p.amount;
 function pickFor(unit: Unit, parsed: Parsed[], large = false): Parsed | null {
   // Several sizes ("small or thin slice", "medium or regular slice", "large"): the medium/regular one
   const by = (re: RegExp) => {
-    const hits = parsed.filter((p) => re.test(p.desc));
+    const all = parsed.filter((p) => re.test(p.desc));
+    const full = all.filter((p) => !/\b(mini|miniature|fun size|snack size|bite size|bite-size|kids?)\b/.test(p.desc)); // "a chocolate bar" is not the mini one
+    const hits = full.length > 0 ? full : all;
     return hits.find((p) => /medium|regular|average|\bnfs\b/.test(p.desc)) ?? hits[0];
   };
   switch (unit) {
@@ -82,7 +84,9 @@ function pickFor(unit: Unit, parsed: Parsed[], large = false): Parsed | null {
 
 // "1 medium", "1 large", "1 egg", "1 slice": a measure that counts the food rather than weighing or pouring it
 function countPortion(parsed: Parsed[], large = false): Parsed | null {
-  const eligible = parsed.filter((p) => !VOLUME_WORD.test(p.desc) && !WEIGHT_WORD.test(p.desc) && !/^(serving|package|container|packet|portion)/.test(p.desc));
+  const counted = parsed.filter((p) => !VOLUME_WORD.test(p.desc) && !WEIGHT_WORD.test(p.desc) && !/^(serving|package|container|packet|portion)/.test(p.desc));
+  const fullSize = counted.filter((p) => !/\b(mini|miniature|fun size|snack size|bite size|bite-size|kids?)\b/.test(p.desc));
+  const eligible = fullSize.length > 0 ? fullSize : counted;
   const plain = (p: Parsed) => /\b(each|whole|piece|unit|item|egg|fruit|banana|apple|orange)\b/.test(p.desc);
   // "a coke" is a can, not a fast-food cup
   const can = eligible.find((p) => /^can\b/.test(p.desc));

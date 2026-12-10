@@ -116,12 +116,14 @@ chia seed|chia > chia seed | | | dried | tbsp=12
 coffee > coffee brewed | | instant decaf substitute | tap | cup=237,glass=237,count=237
 tea > tea black brewed | | iced instant | tap | cup=237,glass=237,count=237
 water > water | | mineral carbonated flavored | tap | cup=237,glass=237,bottle=500,count=237
-orange juice > juice orange | | concentrate frozen | | cup=248,glass=248
+orange juice|oj > juice orange | | concentrate frozen | | cup=248,glass=248,serving=248,count=248,bottle=450
 apple juice > juice apple | | concentrate frozen | | cup=248,glass=248
 roti canai|roti prata|prata|paratha|parotta > bread paratha | | frozen | | count=95,piece=95,serving=95,plate=190
 nasi goreng|nasi goreng ayam|chicken fried rice > rice fried chicken, rice fried | | | | plate=350,count=350,serving=350,bowl=300,cup=198
 mee goreng|mi goreng|fried noodles|lo mein > lo mein nfs, lo mein | | | | plate=300,count=300,serving=300,bowl=300,cup=200
 milo|malted milk > milk malted | | dry mix not reconstituted | | glass=240,cup=240,count=240,mug=240
+granola bar|cereal bar|muesli bar > granola bar | | coated chocolate peanut | plain hard | count=28,bar=28,piece=28,serving=28
+donut|doughnut > doughnut cake plain, doughnut | | miniature | plain | count=60,piece=60,serving=60
 smoothie|fruit smoothie > fruit smoothie nfs, fruit smoothie | | juice bottled light | nfs | count=350,glass=250,cup=245,bottle=450
 cola|coke|soda|soft drink|coca cola|pepsi > carbonated cola, cola | | rum whiskey vodka liquor cocktail brandy gin tequila liqueur calorie reduced zevia | regular | can=368,glass=248,bottle=500,count=368
 beer > beer | | non-alcoholic | regular | can=356,bottle=355,glass=355,count=355
@@ -131,7 +133,7 @@ french toast > french toast | | | | slice=65,count=65
 pancake > pancake | | mix | plain | count=77,piece=77
 waffle > waffle | | mix | plain | count=75,piece=75
 cookie > cookie chocolate chip | | dough | | count=16,piece=16
-chocolate|milk chocolate > candy milk chocolate, chocolate milk | | coated covered filled drink beverage cocoa mix powder syrup | | bar=43,count=10,piece=10,serving=43
+chocolate|milk chocolate|chocolate bar|candy bar > candy milk chocolate, chocolate milk | | coated covered filled drink beverage cocoa mix powder syrup | | bar=43,count=10,piece=10,serving=43
 ice cream > ice cream | | cone sandwich cake | vanilla | cup=132,scoop=66,bowl=200
 cake > cake | | | | slice=80,count=80
 chips|crisps|potato chips > potato chips | | | | handful=28,serving=28,count=28

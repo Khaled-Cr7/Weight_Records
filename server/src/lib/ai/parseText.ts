@@ -162,7 +162,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
 
   // "a big bowl of rice", "one tall glass": size words do not change which food it is
   const SIZE = /^(?:small|big|large|tall|huge|tiny|medium)\s+/;
-  text = text.replace(/^(\d+(?:[.,]\d+)?|an?|one|half an?|half)\s+(?:small|big|large|tall|huge|tiny|medium)\s+(?=[a-z])/, (_m, a: string) => `${a} `);
+  text = text.replace(/^(\d+(?:[.,]\d+)?|an?|one|half an?|half)\s+(?:small|big|large|tall|huge|tiny|medium)\s+(?!mac\b)(?=[a-z])/, (_m, a: string) => `${a} `);
   text = text.replace(/^(?:an?|one)\s+(?=\d+(?:[.,]\d+)?\s*(?:g|gr|grams?|kg|oz|lbs?|ml|l|litres?|liters?)\b)/, "");
   const q = takeQuantity(text);
   if (!q) {
