@@ -15,6 +15,7 @@ import { startWorkout } from '@/lib/startWorkout';
 import { ProgramCard } from '@/components/ProgramCard';
 import { plural } from '@/lib/routineFormat';
 import { ProgramService, RoutineService } from '@/services/programService';
+import { StatsService, type NextRoutine } from '@/services/statsService';
 import type { ProgramSummary, RoutineSummary } from '@/services/types/program';
 
 
@@ -26,10 +27,17 @@ export default function Training() {
   const [routines, setRoutines] = useState<RoutineSummary[]>([]);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [creatingProgram, setCreatingProgram] = useState(false);
+  const [next, setNext] = useState<NextRoutine | null>(null);
+  const [starting, setStarting] = useState(false);
 
   // Loads when the tab is opened and again each time the user comes back to it
   const load = useCallback(() => {
     let cancelled = false;
+
+    // The same "up next" routine as on Home (from the user's own history)
+    StatsService.home()
+      .then((stats) => !cancelled && setNext(stats.next))
+      .catch(() => undefined);
 
     Promise.all([ProgramService.list(), RoutineService.list()])
       .then(([programList, routineList]) => {
@@ -59,8 +67,15 @@ export default function Training() {
     router.push({ pathname: '/programs/[id]', params: { id } } as any);
   };
 
-  // Quick start opens PPL if it exists, otherwise the first ready-made program
-  const featured = readyMade.find((program) => program.name === 'PPL Split') ?? readyMade[0];
+  // With no routines of their own yet, Quick start suggests Push / Pull / Legs (or the first ready-made program)
+  const featured = readyMade.find((program) => /push.*pull.*legs|ppl/i.test(program.name)) ?? readyMade[0];
+
+  const startNext = async () => {
+    if (!next || starting) return;
+    setStarting(true);
+    await startWorkout(router, next.routineId);
+    setStarting(false);
+  };
 
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
@@ -94,28 +109,43 @@ export default function Training() {
             />
           </View>
 
-          <Text className="text-[#F1F5FB] text-2xl font-bold mt-5">
-            Ready for a workout?
-          </Text>
-
-          <Text className="text-[#91A5C0] text-sm mt-2 leading-5">
-            Choose a training program and explore your next workout.
-          </Text>
-
-          {featured && (
-            <TouchableOpacity
-              onPress={() => openProgram(featured.id)}
-              className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-6"
-            >
-              <Ionicons
-                name="play"
-                size={17}
-                color="#0B1422"
-              />
-              <Text className="text-[#0B1422] font-bold">
-                Explore {featured.name}
+          {next ? (
+            <>
+              <Text className="text-[#F1F5FB] text-2xl font-bold mt-5" numberOfLines={2}>
+                {next.name}
               </Text>
-            </TouchableOpacity>
+              <Text className="text-[#91A5C0] text-sm mt-2 leading-5">
+                {next.reason}
+                {next.minutes > 0 ? ` · ~${next.minutes} min` : ''}
+                {` · ${plural(next.exerciseCount, 'exercise')}`}
+              </Text>
+              <TouchableOpacity
+                onPress={startNext}
+                disabled={starting}
+                activeOpacity={0.85}
+                className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-6"
+              >
+                {starting ? <ActivityIndicator color="#0B1422" /> : <Ionicons name="play" size={17} color="#0B1422" />}
+                <Text className="text-[#0B1422] font-bold">Start workout</Text>
+              </TouchableOpacity>
+            </>
+          ) : (
+            <>
+              <Text className="text-[#F1F5FB] text-2xl font-bold mt-5">Ready for a workout?</Text>
+              <Text className="text-[#91A5C0] text-sm mt-2 leading-5">
+                Choose a training program and explore your next workout.
+              </Text>
+              {featured && (
+                <TouchableOpacity
+                  onPress={() => openProgram(featured.id)}
+                  activeOpacity={0.85}
+                  className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-6"
+                >
+                  <Ionicons name="play" size={17} color="#0B1422" />
+                  <Text className="text-[#0B1422] font-bold">Explore {featured.name}</Text>
+                </TouchableOpacity>
+              )}
+            </>
           )}
         </View>
 
