@@ -7,10 +7,11 @@ import { Avatar } from '@/components/Avatar';
 import { ShareService } from '@/services/shareService';
 import type { SharedExercise, SharedSet, SharePreview } from '@/services/types/share';
 import { ApiError } from '@/lib/api';
+import { formatWeight } from '@/lib/units';
 
 function setText(set: SharedSet): string {
   const reps = set.repMode === 'RANGE' ? `${set.targetRepsMin}-${set.targetRepsMax}` : `${set.targetReps}`;
-  return set.targetWeightKg ? `${set.targetWeightKg} kg x ${reps}` : `${reps} reps`;
+  return set.targetWeightKg ? `${formatWeight(set.targetWeightKg)} x ${reps}` : `${reps} reps`;
 }
 
 function exerciseLine(exercise: SharedExercise): string {

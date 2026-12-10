@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { ApiError, setAuthToken, setUnauthorizedHandler } from '@/lib/api';
 import { clearToken, loadToken, saveToken } from '@/lib/tokenStorage';
 import { AuthService } from '@/services/authService';
-import type { AuthResponse, AuthUser } from '@/services/types/auth';
+import type { AuthResponse, AuthUser, UserSettings } from '@/services/types/auth';
 
 type Status = 'loading' | 'signedOut' | 'signedIn';
 
@@ -15,6 +15,8 @@ type AuthState = {
   signOut: () => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   patchUser: (patch: Partial<AuthUser>) => void; // after editing the profile
+  setSettings: (settings: UserSettings) => void;
+  replaceToken: (token: string) => Promise<void>; // after changing the password (old tokens stop working)
 };
 
 export const useAuth = create<AuthState>((set) => {
@@ -63,6 +65,13 @@ export const useAuth = create<AuthState>((set) => {
     },
 
     patchUser: (patch) => set((state) => (state.user ? { user: { ...state.user, ...patch } } : {})),
+
+    setSettings: (settings) => set((state) => (state.user ? { user: { ...state.user, settings } } : {})),
+
+    replaceToken: async (token) => {
+      await saveToken(token);
+      setAuthToken(token);
+    },
 
     signOut: async () => {
       await clearToken();

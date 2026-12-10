@@ -1,4 +1,5 @@
 import { images } from '@/constants/images';
+import { formatWeight } from '@/lib/units';
 import type { Routine, RoutineSet } from '@/services/types/program';
 
 // Picture for a program card, chosen by the imageKey the server sends
@@ -56,7 +57,7 @@ export function countDrops(routine: Routine): number {
 
 // "50 kg", or "-" when the set has no weight
 export function weightText(set: RoutineSet): string {
-  return set.targetWeightKg === null ? '-' : `${set.targetWeightKg} kg`;
+  return set.targetWeightKg === null ? '-' : formatWeight(set.targetWeightKg);
 }
 
 // The muscles a routine trains most often (by number of exercises), for the chips

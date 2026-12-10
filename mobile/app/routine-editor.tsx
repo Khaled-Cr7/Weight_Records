@@ -14,6 +14,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SET_STYLE } from '@/lib/setStyle';
+import { toKg, unitLabel, useWeightUnit, weightInputText } from '@/lib/units';
+import { useAuth } from '@/store/auth';
 import { RoutineService } from '@/services/programService';
 import type { ExerciseListItem } from '@/services/types/exercise';
 import type { RepMode, Routine, RoutineExerciseInput, RoutineInput, SetType } from '@/services/types/program';
@@ -65,7 +67,7 @@ function fromPicked(item: ExerciseListItem): DraftExercise {
     name: item.name,
     image: item.image,
     detail: [item.primaryMuscles[0], item.equipment ?? 'no equipment'].filter(Boolean).join(' • '),
-    rest: '90',
+    rest: String(useAuth.getState().user?.settings?.defaultRestSeconds ?? 90),
     bulkWeight: '',
     bulkReps: '',
     bulkMin: '',
@@ -90,7 +92,7 @@ function fromRoutine(routine: Routine): DraftExercise[] {
       key: nextKey(),
       setType: set.setType,
       repMode: set.repMode,
-      weight: set.targetWeightKg === null ? '' : String(set.targetWeightKg),
+      weight: weightInputText(set.targetWeightKg),
       reps: set.targetReps === null ? '' : String(set.targetReps),
       min: set.targetRepsMin === null ? '' : String(set.targetRepsMin),
       max: set.targetRepsMax === null ? '' : String(set.targetRepsMax),
@@ -120,7 +122,7 @@ function buildBody(name: string, exercises: DraftExercise[]): { error: string } 
 
       const weightText = set.weight.trim().replace(',', '.');
       if (weightText !== '' && !/^\d+(\.\d{1,2})?$/.test(weightText)) return { error: `Check the weight in ${where}` };
-      const targetWeightKg = weightText === '' ? null : Number(weightText);
+      const targetWeightKg = weightText === '' ? null : toKg(Number(weightText));
 
       if (set.repMode === 'RANGE') {
         if (!/^\d+$/.test(set.min.trim()) || !/^\d+$/.test(set.max.trim())) {
@@ -184,6 +186,7 @@ export default function RoutineEditor() {
   const router = useRouter();
   const { id, programId } = useLocalSearchParams<{ id?: string; programId?: string }>();
   const isEdit = Boolean(id);
+  useWeightUnit(); // redraw when the unit changes
 
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>(isEdit ? 'loading' : 'ready');
   const [name, setName] = useState('');
@@ -466,7 +469,7 @@ export default function RoutineEditor() {
               {/* Column titles */}
               <View className="flex-row items-center mt-5 mb-2 gap-2">
                 <Text style={{ width: BADGE_W }} className="text-center text-[#7186A1] text-[10px] font-bold">SET</Text>
-                <Text style={{ flex: WEIGHT_FLEX }} className="text-center text-[#7186A1] text-[10px] font-bold">KG</Text>
+                <Text style={{ flex: WEIGHT_FLEX }} className="text-center text-[#7186A1] text-[10px] font-bold">{unitLabel().toUpperCase()}</Text>
                 <Text style={{ flex: REPS_FLEX }} className="text-center text-[#7186A1] text-[10px] font-bold">
                   {allRange ? 'REPS (MIN - MAX)' : 'REPS'}
                 </Text>
@@ -486,7 +489,7 @@ export default function RoutineEditor() {
                   <NumberInput
                     value={exercise.bulkWeight}
                     onChangeText={(text) => changeExercise(exercise.key, (current) => ({ ...current, bulkWeight: text }))}
-                    placeholder="kg"
+                    placeholder={unitLabel()}
                     decimal
                     maxLength={6}
                   />

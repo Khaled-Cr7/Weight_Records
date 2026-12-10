@@ -1,6 +1,7 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "./prisma.js";
 import { blockedIdsFor, publicUserSelect } from "./social.js";
+import { fmtWeight } from "./units.js";
 
 export const DAY_MS = 24 * 3600 * 1000;
 
@@ -73,8 +74,9 @@ const num = (v: { toString(): string } | null | undefined): number => (v === nul
 const round2 = (n: number) => Math.round(n * 100) / 100;
 const grouped = (n: number) => Math.round(n).toLocaleString("en-US");
 
+// In the viewer's unit (kg or lb), see lib/units.ts
 export function fmtKg(value: number): string {
-  return `${round2(value).toLocaleString("en-US")} kg`;
+  return fmtWeight(value);
 }
 
 function fmtDuration(totalSeconds: number): string {

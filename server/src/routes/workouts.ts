@@ -421,11 +421,14 @@ router.post("/:id/exercises", async (req, res) => {
       return;
     }
 
+    // New exercises start with the rest time the user chose in Settings
+    const settings = await prisma.userSettings.findUnique({ where: { userId }, select: { defaultRestSeconds: true } });
     await prisma.sessionExercise.create({
       data: {
         sessionId: id,
         exerciseId: exercise.id,
         sortOrder: (last._max.sortOrder ?? -1) + 1,
+        restSeconds: settings?.defaultRestSeconds ?? 90,
         sets: { create: [{ setOrder: 1 }] },
       },
     });

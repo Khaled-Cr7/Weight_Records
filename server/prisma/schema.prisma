@@ -97,6 +97,7 @@ model UserBlock {
 enum EmailCodePurpose {
   VERIFY_EMAIL
   RESET_PASSWORD
+  CHANGE_EMAIL
 }
 
 // One short-lived 6-digit code per user and purpose (only a hash of the code is stored)
@@ -120,6 +121,8 @@ model UserSettings {
   weightUnit           WeightUnit @default(KG) @map("weight_unit")
   defaultRestSeconds   Int        @default(90) @map("default_rest_seconds")
   notificationsEnabled Boolean    @default(true) @map("notifications_enabled")
+  // How many workouts a week the user aims for (shown on Home)
+  weeklyWorkoutGoal    Int        @default(3) @map("weekly_workout_goal")
   updatedAt            DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

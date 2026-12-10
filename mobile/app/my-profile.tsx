@@ -63,6 +63,7 @@ export default function MyProfile() {
         <Row icon="create-outline" label="Edit profile" onPress={() => router.push('/profile-edit')} />
         <Row icon="people-outline" label="Friends" onPress={() => router.push('/friend-list' as any)} />
         <Row icon="ban-outline" label="Blocked users" onPress={() => router.push('/blocked')} />
+        <Row icon="settings-outline" label="Settings" onPress={() => router.push('/settings' as any)} />
 
         <TouchableOpacity onPress={signOut} className="flex-row items-center justify-center gap-2 mt-6 py-4">
           <Ionicons name="log-out-outline" size={18} color="#91A5C0" />

@@ -16,17 +16,17 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StepperInput } from '@/components/StepperInput';
 import { parseReps, parseWeight, round2, weightShown } from '@/lib/workoutInputs';
 import { SET_STYLE } from '@/lib/setStyle';
+import { sameWeight, toKg, unitLabel, useWeightUnit, weightInputText, weightStep } from '@/lib/units';
 import { WorkoutService } from '@/services/workoutService';
 import type { SetType } from '@/services/types/program';
 import type { Workout, WorkoutExercise, WorkoutSet } from '@/services/types/workout';
 
-const WEIGHT_STEP = 2.5;
 const SET_TYPE_ORDER: SetType[] = ['NORMAL', 'WARMUP', 'DROP'];
 
 type Inputs = Record<string, { weight: string; reps: string }>;
 
 const inputsFor = (set: WorkoutSet) => ({
-  weight: set.weightKg === null ? '' : String(set.weightKg),
+  weight: weightInputText(set.weightKg),
   reps: set.reps === null ? '' : String(set.reps),
 });
 
@@ -35,6 +35,7 @@ export default function EditWorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  useWeightUnit(); // redraw when the unit changes
 
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [inputs, setInputs] = useState<Inputs>({});
@@ -212,9 +213,10 @@ export default function EditWorkoutScreen() {
     const reps = parseReps(typed.reps);
     if (weight === 'bad' || reps === 'bad') return setRowMessage(set.id, 'Check the numbers');
     if (reps === null) return setRowMessage(set.id, 'A finished set needs its reps');
-    if (weight === set.weightKg && reps === set.reps) return setRowMessage(set.id, null);
+    const weightKg = weight === null ? null : toKg(weight);
+    if (sameWeight(weightKg, set.weightKg) && reps === set.reps) return setRowMessage(set.id, null);
     try {
-      await saveSet(set, { weightKg: weight, reps });
+      await saveSet(set, { weightKg, reps });
       setRowMessage(set.id, null);
     } catch (e) {
       setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the set");
@@ -225,9 +227,9 @@ export default function EditWorkoutScreen() {
     const typed = inputs[set.id] ?? inputsFor(set);
     if (field === 'weight') {
       const parsed = parseWeight(typed.weight);
-      const next = Math.max(0, round2((typeof parsed === 'number' ? parsed : 0) + direction * WEIGHT_STEP));
+      const next = Math.max(0, round2((typeof parsed === 'number' ? parsed : 0) + direction * weightStep()));
       setInputs((previous) => ({ ...previous, [set.id]: { ...typed, weight: String(next) } }));
-      saveSet(set, { weightKg: next }).catch((e) => setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the weight"));
+      saveSet(set, { weightKg: toKg(next) }).catch((e) => setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the weight"));
     } else {
       const parsed = parseReps(typed.reps);
       const next = Math.min(999, Math.max(1, (typeof parsed === 'number' ? parsed : 0) + direction));
@@ -431,7 +433,7 @@ export default function EditWorkoutScreen() {
                       </View>
 
                       <View className="flex-row items-center gap-2 mt-2">
-                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">KG</Text>}
+                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">{unitLabel().toUpperCase()}</Text>}
                         <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">REPS</Text>
                       </View>
                       <View className="flex-row items-center gap-2 mt-1">

@@ -10,14 +10,15 @@ export interface AuthUser {
   bio: string | null;
   emailVerified: boolean;
   createdAt: string;
-  settings: {
-    weightUnit: 'KG' | 'LB';
-    defaultRestSeconds: number;
-    notificationsEnabled: boolean;
-  } | null;
+  settings: UserSettings | null;
 }
 
 export interface AuthResponse {
   token: string;
   user: AuthUser;
+}
+export interface UserSettings {
+  weightUnit: 'KG' | 'LB';
+  defaultRestSeconds: number;
+  weeklyWorkoutGoal: number;
 }

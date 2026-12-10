@@ -19,21 +19,21 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { DurationSheet } from '@/components/DurationSheet';
 import { StepperInput } from '@/components/StepperInput';
 import { formatClock } from '@/lib/workoutFormat';
+import { formatWeight, sameWeight, toDisplay, toKg, unitLabel, useWeightUnit, weightInputText, weightStep } from '@/lib/units';
 import { SET_STYLE } from '@/lib/setStyle';
 import { WorkoutService } from '@/services/workoutService';
 import { useExercisePicker } from '@/store/exercisePicker';
 import type { SetType } from '@/services/types/program';
 import type { Workout, WorkoutExercise, WorkoutSet } from '@/services/types/workout';
 
-const WEIGHT_STEP = 2.5;
 const TICK_W = 52;
 const SET_TYPE_ORDER: SetType[] = ['NORMAL', 'WARMUP', 'DROP'];
 
-// What is typed in the weight and reps boxes of each set
+// What is typed in the weight and reps boxes of each set (weight in the user's unit, kg or lb)
 type Inputs = Record<string, { weight: string; reps: string }>;
 
 const inputsFor = (set: WorkoutSet) => ({
-  weight: set.weightKg === null ? '' : String(set.weightKg),
+  weight: weightInputText(set.weightKg),
   reps: set.reps === null ? '' : String(set.reps),
 });
 
@@ -72,17 +72,19 @@ function weightShown(exercise: WorkoutExercise, override: boolean | undefined): 
   );
 }
 
-// What the empty boxes show (and what a tick uses): last time's numbers, or the routine's plan when there is no history
+// What the empty boxes show (and what a tick uses): last time's numbers, or the routine's plan when there is no history.
+// The weight is in the user's unit.
 function hintOf(set: WorkoutSet): { weight: number | null; reps: number | null } {
-  if (set.previous) return { weight: set.previous.weightKg, reps: set.previous.reps };
-  return { weight: set.placeholder.weightKg, reps: set.repMode === 'REPS' ? set.placeholder.reps : null };
+  const shown = (kg: number | null) => (kg === null ? null : toDisplay(kg));
+  if (set.previous) return { weight: shown(set.previous.weightKg), reps: set.previous.reps };
+  return { weight: shown(set.placeholder.weightKg), reps: set.repMode === 'REPS' ? set.placeholder.reps : null };
 }
 
 function previousText(set: WorkoutSet, showWeight: boolean): string {
   if (!set.previous) return 'No history yet';
   const { weightKg, reps } = set.previous;
   if (!showWeight || weightKg === null || weightKg === 0) return `${reps ?? '-'} reps`;
-  return `${weightKg} kg x ${reps ?? '-'}`;
+  return `${formatWeight(weightKg)} x ${reps ?? '-'}`;
 }
 
 // The big tick button, with a little bounce when a set is completed
@@ -145,6 +147,7 @@ export default function WorkoutScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  useWeightUnit(); // redraw when the unit changes
 
   const [workout, setWorkout] = useState<Workout | null>(null);
   const [inputs, setInputs] = useState<Inputs>({});
@@ -398,13 +401,14 @@ export default function WorkoutScreen() {
       setRowMessage(set.id, 'Check the numbers');
       return;
     }
-    if (weight === set.weightKg && reps === set.reps) {
+    const weightKg = weight === null ? null : toKg(weight);
+    if (sameWeight(weightKg, set.weightKg) && reps === set.reps) {
       setRowMessage(set.id, null);
       return;
     }
 
     try {
-      await saveSet(set, { weightKg: weight, reps });
+      await saveSet(set, { weightKg, reps });
       setRowMessage(set.id, null);
     } catch (e) {
       setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the set");
@@ -418,9 +422,9 @@ export default function WorkoutScreen() {
     if (field === 'weight') {
       const parsed = parseWeight(typed.weight);
       const base = typeof parsed === 'number' ? parsed : (hintOf(set).weight ?? 0);
-      const next = Math.max(0, round2(base + direction * WEIGHT_STEP));
+      const next = Math.max(0, round2(base + direction * weightStep()));
       setInputs((previous) => ({ ...previous, [set.id]: { ...typed, weight: String(next) } }));
-      saveSet(set, { weightKg: next }).catch((e) => setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the weight"));
+      saveSet(set, { weightKg: toKg(next) }).catch((e) => setRowMessage(set.id, e instanceof Error ? e.message : "Couldn't save the weight"));
     } else {
       const parsed = parseReps(typed.reps);
       const base = typeof parsed === 'number' ? parsed : (hintOf(set).reps ?? set.targetRepsMin ?? 0);
@@ -473,7 +477,7 @@ export default function WorkoutScreen() {
     }
 
     try {
-      await saveSet(set, { weightKg: weight, reps, isCompleted: true });
+      await saveSet(set, { weightKg: weight === null ? null : toKg(weight), reps, isCompleted: true });
       setInputs((previous) => ({ ...previous, [set.id]: { weight: weight === null ? '' : String(weight), reps: String(reps) } }));
       setRowMessage(set.id, null);
       Vibration.vibrate(25);
@@ -543,7 +547,7 @@ export default function WorkoutScreen() {
     if (showWeight) {
       const weight = parseWeight(applyForm.weight);
       if (weight === 'bad') return setError('Check the weight');
-      if (weight !== null) patch.weightKg = weight;
+      if (weight !== null) patch.weightKg = toKg(weight);
     }
     if (applyForm.mode === 'reps' || applyForm.mode === 'fixed') {
       const reps = parseReps(applyForm.reps);
@@ -908,7 +912,7 @@ export default function WorkoutScreen() {
                         <TextInput
                           value={applyForm.weight}
                           onChangeText={(text) => setApplyForm((previous) => ({ ...previous, weight: text }))}
-                          placeholder="Weight (kg)"
+                          placeholder={`Weight (${unitLabel()})`}
                           placeholderTextColor="#506680"
                           keyboardType="decimal-pad"
                           maxLength={6}
@@ -1040,7 +1044,7 @@ export default function WorkoutScreen() {
 
                       {/* Titles for the boxes */}
                       <View className="flex-row items-center gap-2 mt-2">
-                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">KG</Text>}
+                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">{unitLabel().toUpperCase()}</Text>}
                         <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">
                           {rangeText ? `REPS  (${rangeText})` : 'REPS'}
                         </Text>

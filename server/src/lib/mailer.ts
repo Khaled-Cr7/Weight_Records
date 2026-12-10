@@ -45,6 +45,11 @@ export async function sendVerificationEmail(to: string, code: string): Promise<v
   await sendMail(to, "Your Repsy verification code", text, html);
 }
 
+export async function sendChangeEmailCode(to: string, code: string): Promise<void> {
+  const { text, html } = template("Confirm your new Repsy email", "Enter this code in the app to move your account to this email address.", code, 15);
+  await sendMail(to, "Your Repsy email change code", text, html);
+}
+
 export async function sendPasswordResetEmail(to: string, code: string): Promise<void> {
   const { text, html } = template("Reset your Repsy password", "Enter this code in the app to choose a new password.", code, 15);
   await sendMail(to, "Your Repsy password reset code", text, html);

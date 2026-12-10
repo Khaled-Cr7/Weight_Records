@@ -1,3 +1,5 @@
+import { formatWeight } from '@/lib/units';
+
 // "1:05:30" or "12:05" for a running clock
 export function formatClock(totalSeconds: number): string {
   const seconds = Math.max(0, Math.floor(totalSeconds));
@@ -17,9 +19,9 @@ export function formatDuration(totalSeconds: number | null): string {
   return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
 }
 
-// 1200 -> "1,200 kg", 62.5 -> "62.5 kg"
+// 1200 -> "1,200 kg", 62.5 -> "62.5 kg" (or lb, from Settings)
 export function formatKg(value: number): string {
-  return `${Number.isInteger(value) ? value : Math.round(value * 100) / 100} kg`.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return formatWeight(value);
 }
 
 export function formatDate(iso: string): string {
@@ -29,5 +31,5 @@ export function formatDate(iso: string): string {
 // "62.5 x 10" for a finished set
 export function setText(weightKg: number | null, reps: number | null): string {
   if (weightKg === null || weightKg === 0) return `${reps ?? '-'} reps`;
-  return `${weightKg} kg x ${reps ?? '-'}`;
+  return `${formatWeight(weightKg)} x ${reps ?? '-'}`;
 }

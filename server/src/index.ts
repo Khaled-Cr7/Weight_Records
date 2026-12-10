@@ -16,6 +16,8 @@ import messagesRouter from "./routes/messages.js";
 import foodsRouter from "./routes/foods.js";
 import nutritionRouter from "./routes/nutrition.js";
 import aiRouter from "./routes/ai.js";
+import settingsRouter from "./routes/settings.js";
+import statsRouter from "./routes/stats.js";
 import { checkAuthConfig } from "./lib/token.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { requireVerified } from "./middleware/requireVerified.js";
@@ -44,6 +46,8 @@ app.use("/api/messages", requireAuth, requireVerified, messagesRouter);
 app.use("/api/foods", requireAuth, requireVerified, foodsRouter);
 app.use("/api/nutrition", requireAuth, requireVerified, nutritionRouter);
 app.use("/api/ai", requireAuth, requireVerified, aiRouter);
+app.use("/api/settings", requireAuth, requireVerified, settingsRouter);
+app.use("/api/stats", requireAuth, requireVerified, statsRouter);
 
 app.use("/api/exercises", exercisesRouter);
 

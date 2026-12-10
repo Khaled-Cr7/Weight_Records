@@ -5,6 +5,7 @@ import { SET_STYLE } from '@/lib/setStyle';
 import { formatDate } from '@/lib/workoutFormat';
 import { WorkoutService } from '@/services/workoutService';
 import type { ExerciseStats, RecordSet } from '@/services/types/workout';
+import { formatWeight, toDisplay } from '@/lib/units';
 
 function Record({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
@@ -22,7 +23,7 @@ function Record({ label, value, detail }: { label: string; value: string; detail
   );
 }
 
-const kg = (value: number) => `${Number.isInteger(value) ? value : Math.round(value * 100) / 100} kg`;
+const kg = (value: number) => formatWeight(value);
 const setLine = (set: RecordSet) => (set.weightKg ? `${kg(set.weightKg)} x ${set.reps}` : `${set.reps} reps`);
 
 // "Your history" block for the exercise page: personal records and recent sessions
@@ -98,7 +99,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
                   return (
                     <View key={index} style={{ backgroundColor: style.bg, borderColor: style.border, borderWidth: 1 }} className="rounded-lg px-2 py-1">
                       <Text style={{ color: style.text }} className="text-xs font-semibold">
-                        {set.weightKg ? `${set.weightKg} x ${set.reps ?? '-'}` : `${set.reps ?? '-'} reps`}
+                        {set.weightKg ? `${toDisplay(set.weightKg)} x ${set.reps ?? '-'}` : `${set.reps ?? '-'} reps`}
                       </Text>
                     </View>
                   );

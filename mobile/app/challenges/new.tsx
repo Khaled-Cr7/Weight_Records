@@ -14,6 +14,7 @@ import type { FriendRow } from '@/services/types/social';
 import type { ChallengeKind, ChallengeMetric, LiftMeasure, NewChallenge } from '@/services/types/challenge';
 import { KIND_ORDER, KINDS, MEASURES, METRICS, MUSCLES } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
+import { toKg, unitLabel, useWeightUnit, weightStep } from '@/lib/units';
 
 const RACE_DAYS = [3, 7, 14, 30, 60, 90];
 const DEADLINE_DAYS = [7, 14, 30, 60, 90, 180];
@@ -75,7 +76,9 @@ export default function NewChallenge() {
   const [exercise, setExercise] = useState<{ id: string; name: string; bodyOnly: boolean } | null>(null);
   const [days, setDays] = useState(7);
   const [target, setTarget] = useState('');
-  const [weight, setWeight] = useState('100');
+  const unit = useWeightUnit();
+  const startWeight = unit === 'LB' ? '225' : '100';
+  const [weight, setWeight] = useState(startWeight);
   const [reps, setReps] = useState('1');
   const [measure, setMeasure] = useState<LiftMeasure>('HEAVIEST');
   const [perWeek, setPerWeek] = useState(5);
@@ -97,7 +100,7 @@ export default function NewChallenge() {
         const bodyOnly = chosen[0].equipment === 'body only';
         setExercise({ id: chosen[0].id, name: chosen[0].name, bodyOnly });
         // Bodyweight exercises start as "reps only"; barbell lifts start at a normal weight
-        setWeight((w) => (bodyOnly ? '0' : w === '0' ? '100' : w));
+        setWeight((w) => (bodyOnly ? '0' : w === '0' ? startWeight : w));
         setMeasure((m) => (bodyOnly ? 'MOST_REPS' : m === 'MOST_REPS' ? 'HEAVIEST' : m));
       }
     }, [])
@@ -122,7 +125,9 @@ export default function NewChallenge() {
   const accent = look?.accent ?? '#719AD1';
   const usesMetric = kind === 'RACE' || kind === 'TARGET_RACE' || kind === 'TEAM_GOAL';
   const usesLift = kind === 'FIRST_TO_LIFT' || kind === 'BEST_LIFT';
-  const metricInfo = METRICS.find((m) => m.key === metric);
+  const metricFound = METRICS.find((m) => m.key === metric);
+  // Weight lifted is counted in the user's unit
+  const metricInfo = metricFound && metric === 'VOLUME' ? { ...metricFound, unit: unitLabel(unit) } : metricFound;
   const canFocus = usesMetric && metric !== 'DURATION';
 
   const suggestion = (() => {
@@ -132,7 +137,7 @@ export default function NewChallenge() {
       case 'STREAK':
         return `${perWeek} days a week`;
       case 'FIRST_TO_LIFT':
-        return exercise?.bodyOnly && !(parseFloat(weight.replace(',', '.')) > 0) ? `${exercise.name} ${reps} reps` : `${exercise?.name ?? 'Lift'} ${weight} kg`;
+        return exercise?.bodyOnly && !(parseFloat(weight.replace(',', '.')) > 0) ? `${exercise.name} ${reps} reps` : `${exercise?.name ?? 'Lift'} ${weight} ${unitLabel(unit)}`;
       case 'BEST_LIFT':
         return `Best ${exercise?.name ?? 'lift'}`;
       case 'TARGET_RACE':
@@ -167,7 +172,7 @@ export default function NewChallenge() {
     if (kind === 'TARGET_RACE' || kind === 'TEAM_GOAL') {
       const value = parseFloat(target.replace(',', '.'));
       if (!value || value <= 0) return Alert.alert('Set the target', `Enter how many ${metricInfo?.unit} to reach.`);
-      body.targetValue = metric === 'DURATION' ? value * 60 : value; // minutes -> seconds
+      body.targetValue = metric === 'DURATION' ? value * 60 : metric === 'VOLUME' ? toKg(value, unit) : value; // minutes -> seconds, lb -> kg
       body.days = days;
     }
     if (usesLift) {
@@ -180,7 +185,7 @@ export default function NewChallenge() {
       const r = parseInt(reps, 10);
       const added = Number.isFinite(w) ? w : 0;
       if (exercise?.bodyOnly ? added < 0 : added <= 0) return Alert.alert('Set the weight', 'Enter the weight to lift.');
-      body.targetValue = added;
+      body.targetValue = toKg(added, unit);
       body.targetReps = r > 0 ? r : 1;
     }
     if (kind === 'BEST_LIFT') body.liftMeasure = measure;
@@ -335,8 +340,8 @@ export default function NewChallenge() {
               />
               <View className="flex-row">
                 <View className="flex-1 mr-2">
-                  <Text className="text-[#91A5C0] text-xs mb-1">{exercise?.bodyOnly ? 'ADDED KG' : 'KG'}</Text>
-                  <StepperInput value={weight} onChangeText={setWeight} onMinus={() => setWeight(bump(weight, -2.5, 0))} onPlus={() => setWeight(bump(weight, 2.5, 0))} decimal />
+                  <Text className="text-[#91A5C0] text-xs mb-1">{exercise?.bodyOnly ? `ADDED ${unitLabel(unit).toUpperCase()}` : unitLabel(unit).toUpperCase()}</Text>
+                  <StepperInput value={weight} onChangeText={setWeight} onMinus={() => setWeight(bump(weight, -weightStep(unit), 0))} onPlus={() => setWeight(bump(weight, weightStep(unit), 0))} decimal />
                 </View>
                 <View className="flex-1">
                   <Text className="text-[#91A5C0] text-xs mb-1">REPS</Text>

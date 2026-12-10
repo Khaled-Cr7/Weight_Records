@@ -8,10 +8,11 @@ import { ChallengeService } from '@/services/challengeService';
 import type { PendingClaim } from '@/services/types/challenge';
 import { shortDate } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
+import { formatWeight } from '@/lib/units';
 
 function liftText(claim: PendingClaim): string {
   const { weightKg, reps } = claim.set;
-  return weightKg > 0 ? `${weightKg} kg x ${reps}` : `${reps} reps`;
+  return weightKg > 0 ? `${formatWeight(weightKg)} x ${reps}` : `${reps} reps`;
 }
 
 // "Did you really lift this?" Asked after a workout, a lift only counts once the person confirms it.

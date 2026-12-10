@@ -12,7 +12,7 @@ import { requireAuth } from "../middleware/requireAuth.js";
 const router = Router();
 
 // What the app is allowed to see about a user (never the password hash)
-const userSelect = {
+export const userSelect = {
   id: true,
   username: true,
   email: true,
@@ -23,17 +23,22 @@ const userSelect = {
   passwordChangedAt: true,
   createdAt: true,
   settings: {
-    select: { weightUnit: true, defaultRestSeconds: true, notificationsEnabled: true },
+    select: { weightUnit: true, defaultRestSeconds: true, weeklyWorkoutGoal: true },
   },
 } satisfies Prisma.UserSelect;
 
 // Shapes a user row for the app: a yes/no instead of the dates
-function publicUser<T extends { emailVerifiedAt: Date | null; passwordChangedAt: Date | null }>(user: T) {
+export function publicUser<T extends { emailVerifiedAt: Date | null; passwordChangedAt: Date | null }>(user: T) {
   const { emailVerifiedAt, passwordChangedAt: _passwordChangedAt, ...rest } = user;
   return { ...rest, emailVerified: emailVerifiedAt !== null };
 }
 
 const email = z.string().trim().toLowerCase().max(255).pipe(z.email());
+
+export const passwordField = z
+  .string()
+  .min(8, "Password must be at least 8 characters")
+  .max(128, "Password must be at most 128 characters");
 
 const registerSchema = z.object({
   email,
