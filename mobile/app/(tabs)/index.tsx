@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { Avatar } from '@/components/Avatar';
 import { ActiveWorkoutBanner } from '@/components/ActiveWorkoutBanner';
-import { ProgramCard } from '@/components/ProgramCard';
+import { ProgramWideCard } from '@/components/ui/Design';
 import { Ring } from '@/components/charts/Ring';
 import { startWorkout } from '@/lib/startWorkout';
 import { formatDuration, formatKg } from '@/lib/workoutFormat';
@@ -317,11 +317,9 @@ export default function Home() {
           action="See all"
           onAction={() => router.push((mine.length > 0 ? '/(tabs)/training' : '/programs') as any)}
         />
-        <View className="flex-row flex-wrap justify-between">
-          {(mine.length > 0 ? mine : readyMade).slice(0, 4).map((program) => (
-            <ProgramCard key={program.id} program={program} onPress={() => openProgram(program.id)} />
-          ))}
-        </View>
+        {(mine.length > 0 ? mine : readyMade).slice(0, 3).map((program) => (
+          <ProgramWideCard key={program.id} program={program} height={140} onPress={() => openProgram(program.id)} />
+        ))}
       </ScrollView>
     </SafeAreaView>
   );

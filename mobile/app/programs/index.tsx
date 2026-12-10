@@ -1,34 +1,17 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Image, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { plural, programImage } from '@/lib/routineFormat';
+import { ProgramWideCard } from '@/components/ui/Design';
 import { ProgramService } from '@/services/programService';
 import type { ProgramSummary } from '@/services/types/program';
 
 const VISIBLE_CARDS = 4; // this many cards fill the screen; more programs scroll
 const GAP = 12;
 const MIN_CARD_HEIGHT = 150;
-
-// Glow colour behind each picture (all from the app's blues)
-function accentFor(imageKey: string | null): string {
-  switch (imageKey) {
-    case 'bench':
-      return '#719AD1';
-    case 'dumbell':
-      return '#8CB5EC';
-    case 'plates':
-      return '#5E86BD';
-    case 'incline':
-      return '#A3C4F0';
-    default:
-      return '#719AD1';
-  }
-}
 
 export default function ExplorePrograms() {
   const router = useRouter();
@@ -72,80 +55,9 @@ export default function ExplorePrograms() {
     router.push({ pathname: '/programs/[id]', params: { id } } as any);
   };
 
-  const renderCard = ({ item }: { item: ProgramSummary }) => {
-    const accent = accentFor(item.imageKey);
-    const pictureSize = cardHeight * 1.1;
-
-    return (
-      <TouchableOpacity
-        onPress={() => openProgram(item.id)}
-        activeOpacity={0.85}
-        style={{ height: cardHeight, marginBottom: GAP }}
-        className="rounded-3xl overflow-hidden border border-[#263B55]"
-      >
-        {/* Background: dark on the left, tinted on the right */}
-        <LinearGradient
-          colors={['#142238', '#142238', `${accent}47`]}
-          locations={[0, 0.45, 1]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 0.5 }}
-          style={StyleSheet.absoluteFill}
-        />
-
-        {/* Soft glow behind the picture */}
-        <View
-          style={{
-            position: 'absolute',
-            right: -pictureSize * 0.12,
-            top: (cardHeight - pictureSize) / 2,
-            width: pictureSize,
-            height: pictureSize,
-            borderRadius: pictureSize / 2,
-            backgroundColor: `${accent}26`,
-          }}
-        />
-
-        {/* The picture, tilted and running off the edge */}
-        <Image
-          source={programImage(item.imageKey)}
-          resizeMode="contain"
-          style={{
-            position: 'absolute',
-            right: -pictureSize * 0.08,
-            top: (cardHeight - pictureSize) / 2,
-            width: pictureSize,
-            height: pictureSize,
-            transform: [{ rotate: '-12deg' }],
-          }}
-        />
-
-        {/* Text */}
-        <View className="flex-1 p-5 justify-between" style={{ width: '62%' }}>
-          <View className="self-start rounded-full px-3 py-1" style={{ backgroundColor: `${accent}33` }}>
-            <Text className="text-[#DCE6F4] text-xs font-semibold">
-              {`${plural(item.routineCount, 'routine')}\u00A0`}
-            </Text>
-          </View>
-
-          <View>
-            <Text className="text-[#F1F5FB] text-2xl font-bold" numberOfLines={1}>
-              {item.name}
-            </Text>
-            {item.description ? (
-              <Text className="text-[#91A5C0] text-xs mt-1 leading-4" numberOfLines={2}>
-                {item.description}
-              </Text>
-            ) : null}
-          </View>
-
-          <View className="flex-row items-center">
-            <Text className="text-[#8CB5EC] text-xs font-bold tracking-widest">VIEW PROGRAM</Text>
-            <Ionicons name="arrow-forward" size={14} color="#8CB5EC" style={{ marginLeft: 6 }} />
-          </View>
-        </View>
-      </TouchableOpacity>
-    );
-  };
+  const renderCard = ({ item }: { item: ProgramSummary }) => (
+    <ProgramWideCard program={item} height={cardHeight} onPress={() => openProgram(item.id)} />
+  );
 
   return (
     <SafeAreaView className="flex-1 bg-[#0B1422]">
