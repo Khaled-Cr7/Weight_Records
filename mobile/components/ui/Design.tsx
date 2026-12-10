@@ -25,16 +25,19 @@ export const GRADIENTS = {
 export const ACCENTS = ['#719AD1', '#8CB5EC', '#5E86BD', '#A3C4F0'];
 export const accentAt = (index: number) => ACCENTS[index % ACCENTS.length];
 
-// A big icon, faint, running off a corner of a card
-export function GhostIcon({ icon, size = 120, right = -16, top, bottom = -20, opacity = 0.14 }: { icon: IconName; size?: number; right?: number; top?: number; bottom?: number; opacity?: number }) {
+// A small see-through icon badge in the top-right corner of a gradient card
+export function GhostIcon({ icon, size = 30 }: { icon: IconName; size?: number }) {
   return (
-    <View pointerEvents="none" style={{ position: 'absolute', right, ...(top !== undefined ? { top } : { bottom }), opacity }}>
-      <Ionicons name={icon} size={size} color="#FFFFFF" />
+    <View
+      pointerEvents="none"
+      style={{ position: 'absolute', top: 12, right: 12, width: size, height: size, borderRadius: size / 2, backgroundColor: '#FFFFFF26', alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Ionicons name={icon} size={Math.round(size * 0.53)} color="#FFFFFF" />
     </View>
   );
 }
 
-// A gradient card with a ghost icon. Children go on top.
+// A gradient card with a small icon badge in the corner. Children go on top.
 export function HeroCard({
   colors = GRADIENTS.hero,
   icon,
@@ -55,7 +58,7 @@ export function HeroCard({
       end={{ x: 1, y: 1 }}
       style={[{ borderRadius: 26, padding: 20, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFFFF14' }, style]}
     >
-      {icon ? <GhostIcon icon={icon} size={iconSize} /> : null}
+      {icon ? <GhostIcon icon={icon} /> : null}
       {children}
     </LinearGradient>
   );
@@ -71,7 +74,7 @@ export function Chip({ icon, text }: { icon?: IconName; text: string }) {
   );
 }
 
-// A square gradient tile with a title, a hint and a ghost icon (like the Social tiles)
+// A square gradient tile with a title, a hint and a corner icon (like the Social tiles)
 export function GradientTile({
   title,
   hint,
@@ -92,7 +95,7 @@ export function GradientTile({
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.88} className="flex-1">
       <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 16, height, overflow: 'hidden', justifyContent: 'flex-end' }}>
-        <GhostIcon icon={icon} size={92} right={-12} top={-10} opacity={0.22} />
+        <GhostIcon icon={icon} />
         {badge ? (
           <View className="absolute top-3 left-3 bg-white min-w-[24px] h-6 px-2 rounded-full items-center justify-center">
             <Text style={{ color: colors[0] }} className="text-xs font-extrabold">

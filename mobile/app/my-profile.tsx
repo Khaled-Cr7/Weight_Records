@@ -4,7 +4,7 @@ import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { GRADIENTS, GhostIcon, IconBubble, SectionTitle } from '@/components/ui/Design';
+import { GRADIENTS, IconBubble, SectionTitle } from '@/components/ui/Design';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useAuth } from '@/store/auth';
 import { Avatar } from '@/components/Avatar';
@@ -47,8 +47,7 @@ export default function MyProfile() {
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
         {/* Banner with the avatar sitting on its bottom edge */}
         <LinearGradient colors={GRADIENTS.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 130, borderRadius: 28, overflow: 'hidden', padding: 14 }}>
-          <GhostIcon icon="barbell" size={150} right={-20} bottom={-40} opacity={0.12} />
-          <View className="flex-row justify-between">
+                    <View className="flex-row justify-between">
             <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-black/25 items-center justify-center">
               <Ionicons name="chevron-back" size={22} color="#FFFFFF" />
             </TouchableOpacity>

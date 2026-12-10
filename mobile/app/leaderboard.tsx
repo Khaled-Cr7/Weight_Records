@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { GhostIcon } from '@/components/ui/Design';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -127,9 +128,7 @@ export default function FriendsLeaderboard() {
       >
         <View className="px-5">
           <LinearGradient colors={cat.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 20, overflow: 'hidden' }}>
-            <View style={{ position: 'absolute', right: -12, bottom: -22, opacity: 0.2 }}>
-              <Ionicons name={cat.icon} size={140} color="#FFFFFF" />
-            </View>
+            <GhostIcon icon={cat.icon} />
             <Text className="text-white/80 text-xs font-bold tracking-widest">{cat.title.toUpperCase()}</Text>
             <Text className="text-white text-2xl font-extrabold mt-1 pr-16" numberOfLines={2}>
               {me && hasData ? `You are ${ordinal(me.rank)} of ${board?.total}` : cat.hint}

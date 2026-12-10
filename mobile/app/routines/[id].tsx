@@ -249,9 +249,6 @@ export default function RoutineScreen() {
                 end={{ x: 1, y: 0.5 }}
                 style={StyleSheet.absoluteFill}
               />
-              <Text style={{ position: 'absolute', right: 14, top: -4, fontSize: 56, lineHeight: 64, fontWeight: '800', color: `${accent}22` }}>
-                {String(index + 1).padStart(2, '0')}
-              </Text>
 
               <View className="flex-row items-center p-3">
                 {item.exercise.image ? (

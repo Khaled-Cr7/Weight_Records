@@ -1,6 +1,7 @@
 import React from 'react';
 import { Image, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { GhostIcon } from '@/components/ui/Design';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import type { ChatMessage } from '@/services/types/message';
@@ -17,11 +18,9 @@ export function ShareCard({ message, onPress, onLongPress }: { message: ChatMess
         end={{ x: 1, y: 1 }}
         style={{ borderRadius: 20, padding: 14, overflow: 'hidden' }}
       >
-        <View style={{ position: 'absolute', right: -8, bottom: -14, opacity: 0.18 }}>
-          <Ionicons name={isProgram ? 'albums' : 'barbell'} size={90} color="#FFFFFF" />
-        </View>
+        <GhostIcon icon={isProgram ? 'albums' : 'barbell'} size={26} />
         <Text className="text-white/80 text-[10px] font-extrabold tracking-widest">{isProgram ? 'PROGRAM' : 'ROUTINE'}</Text>
-        <Text className="text-white text-lg font-extrabold mt-1" numberOfLines={2}>
+        <Text className="text-white text-lg font-extrabold mt-1 pr-6" numberOfLines={2}>
           {share?.title}
         </Text>
         <Text className="text-white/85 text-xs mt-1">

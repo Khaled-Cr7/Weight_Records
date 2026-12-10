@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { GhostIcon } from '@/components/ui/Design';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { KINDS, timeLeft } from '@/lib/challengeFormat';
@@ -36,12 +37,10 @@ export function Hero({
   const look = KINDS[kind];
   return (
     <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 20, overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', right: -18, bottom: -22, opacity: 0.16 }}>
-        <Ionicons name={look.icon} size={150} color="#FFFFFF" />
-      </View>
+      <GhostIcon icon={look.icon} />
 
-      <Text className="text-white/80 text-xs font-bold tracking-widest">{look.title.toUpperCase()}</Text>
-      <Text className="text-white text-3xl font-extrabold mt-1" numberOfLines={2}>
+      <Text className="text-white/80 text-xs font-bold tracking-widest pr-10">{look.title.toUpperCase()}</Text>
+      <Text className="text-white text-3xl font-extrabold mt-1 pr-8" numberOfLines={2}>
         {name}
       </Text>
       <Text className="text-white/90 text-sm mt-2">{rule}</Text>

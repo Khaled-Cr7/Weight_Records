@@ -212,19 +212,9 @@ export default function Training() {
                       end={{ x: 1, y: 0.5 }}
                       style={StyleSheet.absoluteFill}
                     />
-                    <Text style={{ position: 'absolute', right: 56, top: -6, fontSize: 64, lineHeight: 72, fontWeight: '800', color: `${accent}26` }}>
-                      {String(index + 1).padStart(2, '0')}
-                    </Text>
-                    <View className="flex-row items-center p-4">
-                      <LinearGradient
-                        colors={[`${accent}55`, `${accent}22`]}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={{ width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' }}
-                      >
-                        <Ionicons name="barbell" size={24} color="#F1F5FB" />
-                      </LinearGradient>
-                      <View className="flex-1 ml-4">
+                    <View style={{ position: 'absolute', left: 0, top: 14, bottom: 14, width: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4, backgroundColor: accent }} />
+                    <View className="flex-row items-center py-4 pl-5 pr-4">
+                      <View className="flex-1">
                         <Text className="text-[#F1F5FB] font-bold text-lg" numberOfLines={1}>
                           {routine.name}
                         </Text>

@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
+import { GhostIcon } from '@/components/ui/Design';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -34,9 +35,7 @@ function Tile({
   return (
     <TouchableOpacity onPress={onPress} activeOpacity={0.88} className="flex-1">
       <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 16, height: 132, overflow: 'hidden', justifyContent: 'flex-end' }}>
-        <View style={{ position: 'absolute', right: -12, top: -10, opacity: 0.22 }}>
-          <Ionicons name={icon} size={96} color="#FFFFFF" />
-        </View>
+        <GhostIcon icon={icon} />
         {badge ? (
           <View className="absolute top-3 left-3 bg-white min-w-[24px] h-6 px-2 rounded-full items-center justify-center">
             <Text style={{ color: colors[0] }} className="text-xs font-extrabold">

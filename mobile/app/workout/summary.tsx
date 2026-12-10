@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PendingClaims } from '@/components/challenge/PendingClaims';
-import { Chip, GRADIENTS, HeroCard, IconBubble, SectionTitle, accentAt } from '@/components/ui/Design';
+import { Chip, GRADIENTS, HeroCard, IconBubble, SectionTitle } from '@/components/ui/Design';
 import { formatDate, formatDuration, formatKg, setText } from '@/lib/workoutFormat';
 import { SET_STYLE } from '@/lib/setStyle';
 import { WorkoutService } from '@/services/workoutService';
@@ -175,13 +175,9 @@ export default function WorkoutSummaryScreen() {
               const tw = top.weightKg ?? 0;
               return w > tw || (w === tw && (set.reps ?? 0) > (top.reps ?? 0)) ? set : top;
             }, null);
-          const accent = accentAt(exerciseIndex);
           return (
             <View key={exercise.id} className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-3 overflow-hidden">
-              <Text style={{ position: 'absolute', right: 14, top: -4, fontSize: 56, lineHeight: 64, fontWeight: '800', color: `${accent}1F` }}>
-                {String(exerciseIndex + 1).padStart(2, '0')}
-              </Text>
-              <View className="flex-row items-center pr-12">
+              <View className="flex-row items-center">
                 {exercise.exercise.image ? (
                   <Image source={{ uri: exercise.exercise.image }} className="w-12 h-12 rounded-xl bg-[#263B55]" resizeMode="cover" />
                 ) : (

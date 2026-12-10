@@ -219,9 +219,6 @@ export default function NewChallenge() {
               return (
                 <TouchableOpacity key={k} onPress={() => setKind(k)} activeOpacity={0.85} style={{ width: '48.5%', marginBottom: 12 }}>
                   <LinearGradient colors={item.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 16, minHeight: 168, overflow: 'hidden' }}>
-                    <View style={{ position: 'absolute', right: -12, bottom: -14, opacity: 0.18 }}>
-                      <Ionicons name={item.icon} size={96} color="#FFFFFF" />
-                    </View>
                     <View className="w-11 h-11 rounded-2xl bg-black/25 items-center justify-center">
                       <Ionicons name={item.icon} size={24} color="#FFFFFF" />
                     </View>
