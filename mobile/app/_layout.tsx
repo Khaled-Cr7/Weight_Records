@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
 import "./globals.css";
 import { useEffect, useState }  from "react";
 import * as SplashScreen from 'expo-splash-screen';
@@ -8,6 +8,25 @@ import { LoadingProvider } from '@/context/LoadingContext';
 import { useAuth } from '@/store/auth';
 
 SplashScreen.preventAutoHideAsync();
+
+// After signing out (from any screen, or when the server rejects the token), close every open
+// screen and go to Sign In. Without this a screen stacked over the tabs (Settings, Profile...)
+// stays on top with no user and shows a blank page.
+function SignedOutGuard() {
+  const status = useAuth((state) => state.status);
+  const segments = useSegments();
+  const router = useRouter();
+  const inAuth = segments[0] === '(auth)';
+
+  useEffect(() => {
+    if (status !== 'signedOut' || inAuth) return;
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/(auth)/Sign_In');
+  }, [status, inAuth, router]);
+
+  return null;
+}
+
 export default function RootLayout() {
 
   const [isReady, setIsReady] = useState(false);
@@ -38,6 +57,7 @@ export default function RootLayout() {
 
   return (
     <LoadingProvider>
+    <SignedOutGuard />
     <Stack screenOptions={{ headerShown: false }}>
       {/* Note the parentheses here to match your folder name (tabs) */}
     <Stack.Screen name="(tabs)" />
