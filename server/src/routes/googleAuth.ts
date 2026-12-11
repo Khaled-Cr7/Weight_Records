@@ -12,7 +12,7 @@ import { publicUser, userSelect } from "./auth.js";
 //   1. the app opens  GET /api/auth/google/start?app=<app link>  in the phone's browser
 //   2. the server sends the browser to Google; the user picks an account
 //   3. Google sends the browser back to  GET /api/auth/google/callback  (this server)
-//   4. the server finds or creates the user and sends the browser back to the app with a one-time code
+//   4. the server finds or creates the user and shows a page that opens the app with a one-time code
 //   5. the app swaps the code for a normal sign-in token:  POST /api/auth/google/exchange
 // Google only accepts http redirect addresses on "localhost", so on an Android phone or emulator
 // run  adb reverse tcp:3000 tcp:3000  so the phone's localhost:3000 reaches this computer.
@@ -50,6 +50,28 @@ function backToApp(app: string, params: Record<string, string>): string {
   const url = new URL(app);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   return url.toString();
+}
+
+const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+// Chrome often refuses to jump from a page straight into an app without a tap, so the last step is a
+// small page: it tries to open the app, and has a button that always works because the user taps it.
+function returnPage(res: import("express").Response, link: string, ok: boolean) {
+  const title = ok ? "Signed in with Google" : "Google sign-in did not finish";
+  const line = ok ? "You can go back to Repsy now." : "Go back to Repsy and try again.";
+  res
+    .status(200)
+    .set("Cache-Control", "no-store")
+    .set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
+    .type("html")
+    .send(`<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title}</title><style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0B1422;color:#F1F5FB;font-family:system-ui,sans-serif}
+.card{background:#142238;border:1px solid #263B55;border-radius:20px;padding:28px 24px;margin:20px;max-width:360px;text-align:center}
+h1{font-size:20px;margin:0 0 8px}p{color:#91A5C0;margin:0 0 22px;font-size:15px}
+a{display:block;background:#8CB5EC;color:#0B1422;text-decoration:none;font-weight:700;padding:15px;border-radius:14px;font-size:16px}
+</style></head><body><div class="card"><h1>${title}</h1><p>${line}</p><a id="go" href="${esc(link)}">Return to Repsy</a></div>
+<script>setTimeout(function(){location.href=document.getElementById("go").href},150)</script></body></html>`);
 }
 
 const limiter = rateLimit({
@@ -180,7 +202,7 @@ async function userFor(g: GoogleProfile): Promise<{ userId: string; isNew: boole
   throw new Error("Could not create the account");
 }
 
-// GET /api/auth/google/callback?code=...&state=...  (Google sends the browser here)
+// GET /api/auth/google/callback?code=...&state=...  (Google sends the browser here; answers with the return page)
 router.get("/callback", limiter, async (req, res) => {
   sweep();
   const state = typeof req.query.state === "string" ? req.query.state : "";
@@ -192,12 +214,12 @@ router.get("/callback", limiter, async (req, res) => {
   pending.delete(state); // each state works once
 
   if (typeof req.query.error === "string") {
-    res.redirect(backToApp(wait.app, { error: req.query.error === "access_denied" ? "cancelled" : "Google sign-in did not finish." }));
+    returnPage(res, backToApp(wait.app, { error: req.query.error === "access_denied" ? "cancelled" : "Google sign-in did not finish." }), false);
     return;
   }
   const code = typeof req.query.code === "string" ? req.query.code : "";
   if (!code) {
-    res.redirect(backToApp(wait.app, { error: "Google sign-in did not finish." }));
+    returnPage(res, backToApp(wait.app, { error: "Google sign-in did not finish." }), false);
     return;
   }
 
@@ -206,11 +228,11 @@ router.get("/callback", limiter, async (req, res) => {
     const { userId, isNew } = await userFor(profile);
     const once = random();
     finished.set(once, { userId, isNew, expires: Date.now() + TWO_MINUTES });
-    res.redirect(backToApp(wait.app, { code: once }));
+    returnPage(res, backToApp(wait.app, { code: once }), true);
   } catch (error) {
     const unverified = error instanceof Error && error.message === "unverified";
     if (!unverified) console.error("Google sign-in failed:", error);
-    res.redirect(backToApp(wait.app, { error: unverified ? "Your Google email is not verified." : "Google sign-in failed. Please try again." }));
+    returnPage(res, backToApp(wait.app, { error: unverified ? "Your Google email is not verified." : "Google sign-in failed. Please try again." }), false);
   }
 });
 
