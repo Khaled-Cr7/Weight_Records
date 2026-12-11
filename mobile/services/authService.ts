@@ -43,8 +43,9 @@ export const AuthService = {
   },
 
   // null while the Google page is still open
-  googlePoll: async (poll: string): Promise<AuthResponse | null> => {
-    const answer = await apiPost<AuthResponse | { waiting: true }>('/api/auth/google/poll', { poll });
+  // wait: the server holds the request a few seconds until Google is done
+  googlePoll: async (poll: string, wait = true): Promise<AuthResponse | null> => {
+    const answer = await apiPost<AuthResponse | { waiting: true }>('/api/auth/google/poll', { poll, wait });
     return 'token' in answer ? answer : null;
   },
 

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import Constants from 'expo-constants';
+import { isRunningInExpoGo } from 'expo';
 import { router } from 'expo-router';
 import { Text } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +13,23 @@ import type { AuthResponse } from '@/services/types/auth';
 import { useAuth } from '@/store/auth';
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// The link that opens this app again. Inside Expo Go it must be Expo Go's own exp:// address
+// (Expo Go does not answer to the app's "repsy://" scheme); a real build uses repsy://.
+function returnLink(): string {
+  const host = Constants.expoConfig?.hostUri;
+  if (isRunningInExpoGo() && host) return `exp://${host}/--/google-auth`;
+  return Linking.createURL('google-auth');
+}
+
+// Closes the browser where the platform allows it (iOS; Android has no way to do this)
+function closeBrowser() {
+  try {
+    void Promise.resolve(WebBrowser.dismissBrowser()).catch(() => {});
+  } catch {
+    // not available
+  }
+}
 
 // "Continue with Google": the server gives us Google's sign-in address and a private key. We open
 // Google in the browser and, while it is open, ask the server (with the key) whether the sign-in is done.
@@ -27,22 +46,29 @@ export function GoogleButton({ label = 'Continue with Google' }: { label?: strin
     let problem = '';
 
     try {
-      const back = Linking.createURL('google-auth');
+      const back = returnLink();
       const { url, poll } = await AuthService.googleBegin(back);
 
-      // Ask the server about once a second until Google is done (or 10 minutes pass)
+      // Keep one request open on the server until Google is done. (Android pauses timers while the
+      // browser is in front, so this loop must not depend on them; the server does the waiting.)
+      const ask = async (wait: boolean) => {
+        try {
+          session = (await AuthService.googlePoll(poll, wait)) ?? session;
+        } catch (err) {
+          problem = err instanceof Error ? err.message : 'Google sign-in failed.';
+        }
+      };
       const watch = (async () => {
         const until = Date.now() + 10 * 60 * 1000;
-        let afterClose = 0;
-        while (!session && !problem && Date.now() < until) {
-          await sleep(1000);
-          if (!browserOpen && ++afterClose > 4) return; // closed and nothing came: give up
-          try {
-            session = (await AuthService.googlePoll(poll)) ?? session;
-          } catch (err) {
-            problem = err instanceof Error ? err.message : 'Google sign-in failed.';
-          }
-          if (session || problem) WebBrowser.dismissBrowser().catch(() => {});
+        while (browserOpen && !session && !problem && Date.now() < until) await ask(true);
+        if (session || problem) {
+          closeBrowser();
+          return;
+        }
+        // The browser was closed: Google may have just finished, so check a few more times
+        for (let i = 0; i < 3 && !session && !problem; i++) {
+          await ask(false);
+          if (!session && !problem) await sleep(700);
         }
       })();
 

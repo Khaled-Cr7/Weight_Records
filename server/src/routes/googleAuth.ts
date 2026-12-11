@@ -276,11 +276,18 @@ router.post("/exchange", limiter, async (req, res) => {
 });
 
 // POST /api/auth/google/poll { poll } -> 202 still waiting | 200 { token, user, isNew } | 400 { error }
-// (no rate limit: the app asks about once a second while the Google page is open, with a key only it has)
+// (no rate limit: the app keeps one request open while the Google page is open, with a key only it has)
 router.post("/poll", async (req, res) => {
   sweep();
   const key = typeof req.body?.poll === "string" ? req.body.poll : "";
-  const result = polls.get(key);
+  // Hold the request up to 8 s until Google is done: Android pauses the app's timers while the
+  // browser is in front, but an answer to a request already sent still reaches the app.
+  const holdUntil = Date.now() + (req.body?.wait === false ? 0 : 8000);
+  let result = polls.get(key);
+  while (result && !result.code && !result.error && Date.now() < holdUntil && !res.closed) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    result = polls.get(key);
+  }
   if (!result) {
     res.status(400).json({ error: "This Google sign-in has expired. Please try again." });
     return;
