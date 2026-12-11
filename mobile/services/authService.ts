@@ -38,6 +38,16 @@ export const AuthService = {
     return apiGet<{ enabled: boolean }>('/api/auth/google/status');
   },
 
+  googleBegin: (app: string): Promise<{ url: string; poll: string }> => {
+    return apiPost<{ url: string; poll: string }>('/api/auth/google/begin', { app });
+  },
+
+  // null while the Google page is still open
+  googlePoll: async (poll: string): Promise<AuthResponse | null> => {
+    const answer = await apiPost<AuthResponse | { waiting: true }>('/api/auth/google/poll', { poll });
+    return 'token' in answer ? answer : null;
+  },
+
   googleExchange: (code: string): Promise<AuthResponse> => {
     return apiPost<AuthResponse>('/api/auth/google/exchange', { code });
   },

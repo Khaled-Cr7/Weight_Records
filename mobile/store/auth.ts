@@ -13,6 +13,7 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, username: string, password: string) => Promise<void>;
   signInWithGoogle: (code: string) => Promise<void>; // the one-time code from the Google page
+  startGoogleSession: (session: AuthResponse) => Promise<void>; // a finished Google sign-in
   signOut: () => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   patchUser: (patch: Partial<AuthUser>) => void; // after editing the profile
@@ -63,6 +64,8 @@ export const useAuth = create<AuthState>((set) => {
     signInWithGoogle: async (code) => {
       await startSession(await AuthService.googleExchange(code));
     },
+
+    startGoogleSession: startSession,
 
     verifyEmail: async (code) => {
       const { user } = await AuthService.verifyEmail(code);

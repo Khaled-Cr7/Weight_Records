@@ -9,11 +9,14 @@ import { publicUser, userSelect } from "./auth.js";
 
 // "Continue with Google" (free: Google's OAuth sign-in has no cost).
 // Expo Go cannot use Google's native sign-in, so the server runs the web flow:
-//   1. the app opens  GET /api/auth/google/start?app=<app link>  in the phone's browser
+//   1. the app asks  POST /api/auth/google/begin {app}  for the Google address and a private "poll" key,
+//      then opens the address in the phone's browser
 //   2. the server sends the browser to Google; the user picks an account
 //   3. Google sends the browser back to  GET /api/auth/google/callback  (this server)
 //   4. the server finds or creates the user and shows a page that opens the app with a one-time code
 //   5. the app swaps the code for a normal sign-in token:  POST /api/auth/google/exchange
+//      Chrome does not always let that page jump back into Expo Go, so while the browser is open the app
+//      also asks  POST /api/auth/google/poll {poll}  and gets the same sign-in as soon as it is ready.
 // Google only accepts http redirect addresses on "localhost", so on an Android phone or emulator
 // run  adb reverse tcp:3000 tcp:3000  so the phone's localhost:3000 reaches this computer.
 
@@ -30,12 +33,15 @@ const TWO_MINUTES = 2 * 60 * 1000;
 
 // Waiting sign-ins (state -> where to return) and finished ones (one-time code -> user). Kept in memory:
 // both live for minutes only, and a server restart just means trying again.
-const pending = new Map<string, { app: string; verifier: string; expires: number }>();
+const pending = new Map<string, { app: string; verifier: string; poll: string | null; expires: number }>();
 const finished = new Map<string, { userId: string; isNew: boolean; expires: number }>();
+// poll key -> the result once Google is done (a one-time code, or an error to show)
+const polls = new Map<string, { code: string | null; error: string | null; expires: number }>();
 function sweep() {
   const now = Date.now();
   for (const [k, v] of pending) if (v.expires < now) pending.delete(k);
   for (const [k, v] of finished) if (v.expires < now) finished.delete(k);
+  for (const [k, v] of polls) if (v.expires < now) polls.delete(k);
 }
 
 const random = (bytes = 32) => randomBytes(bytes).toString("base64url");
@@ -58,7 +64,7 @@ const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 // small page: it tries to open the app, and has a button that always works because the user taps it.
 function returnPage(res: import("express").Response, link: string, ok: boolean) {
   const title = ok ? "Signed in with Google" : "Google sign-in did not finish";
-  const line = ok ? "You can go back to Repsy now." : "Go back to Repsy and try again.";
+  const line = ok ? "Repsy should open by itself in a moment. If it does not, tap the button." : "Go back to Repsy and try again.";
   res
     .status(200)
     .set("Cache-Control", "no-store")
@@ -98,10 +104,30 @@ router.get("/start", limiter, (req, res) => {
     res.redirect(backToApp(app, { error: "Google sign-in is not set up on the server yet." }));
     return;
   }
+  res.redirect(googleUrl(app, null));
+});
+
+// POST /api/auth/google/begin { app } -> { url, poll }   (the app opens url, and polls with poll)
+router.post("/begin", limiter, (req, res) => {
+  const app = safeAppLink(req.body?.app);
+  if (!app) {
+    res.status(400).json({ error: "Invalid return link" });
+    return;
+  }
+  if (!googleConfigured()) {
+    res.status(503).json({ error: "Google sign-in is not set up on the server yet." });
+    return;
+  }
+  const poll = random();
+  polls.set(poll, { code: null, error: null, expires: Date.now() + TEN_MINUTES });
+  res.json({ url: googleUrl(app, poll), poll });
+});
+
+function googleUrl(app: string, poll: string | null): string {
   sweep();
   const state = random();
   const verifier = random(48);
-  pending.set(state, { app, verifier, expires: Date.now() + TEN_MINUTES });
+  pending.set(state, { app, verifier, poll, expires: Date.now() + TEN_MINUTES });
 
   const google = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   google.search = new URLSearchParams({
@@ -114,8 +140,8 @@ router.get("/start", limiter, (req, res) => {
     code_challenge_method: "S256",
     prompt: "select_account",
   }).toString();
-  res.redirect(google.toString());
-});
+  return google.toString();
+}
 
 type GoogleProfile = { sub: string; email: string; emailVerified: boolean; name: string | null };
 
@@ -212,13 +238,18 @@ router.get("/callback", limiter, async (req, res) => {
     return;
   }
   pending.delete(state); // each state works once
+  const tell = (result: { code?: string; error?: string }) => {
+    if (wait.poll && polls.has(wait.poll)) polls.set(wait.poll, { code: result.code ?? null, error: result.error ?? null, expires: Date.now() + TWO_MINUTES });
+  };
 
   if (typeof req.query.error === "string") {
+    tell({ error: req.query.error === "access_denied" ? "cancelled" : "Google sign-in did not finish." });
     returnPage(res, backToApp(wait.app, { error: req.query.error === "access_denied" ? "cancelled" : "Google sign-in did not finish." }), false);
     return;
   }
   const code = typeof req.query.code === "string" ? req.query.code : "";
   if (!code) {
+    tell({ error: "Google sign-in did not finish." });
     returnPage(res, backToApp(wait.app, { error: "Google sign-in did not finish." }), false);
     return;
   }
@@ -228,10 +259,12 @@ router.get("/callback", limiter, async (req, res) => {
     const { userId, isNew } = await userFor(profile);
     const once = random();
     finished.set(once, { userId, isNew, expires: Date.now() + TWO_MINUTES });
+    tell({ code: once });
     returnPage(res, backToApp(wait.app, { code: once }), true);
   } catch (error) {
     const unverified = error instanceof Error && error.message === "unverified";
     if (!unverified) console.error("Google sign-in failed:", error);
+    tell({ error: unverified ? "Your Google email is not verified." : "Google sign-in failed. Please try again." });
     returnPage(res, backToApp(wait.app, { error: unverified ? "Your Google email is not verified." : "Google sign-in failed. Please try again." }), false);
   }
 });
@@ -239,7 +272,32 @@ router.get("/callback", limiter, async (req, res) => {
 // POST /api/auth/google/exchange { code } -> { token, user, isNew }
 router.post("/exchange", limiter, async (req, res) => {
   sweep();
-  const code = typeof req.body?.code === "string" ? req.body.code : "";
+  await exchange(typeof req.body?.code === "string" ? req.body.code : "", res);
+});
+
+// POST /api/auth/google/poll { poll } -> 202 still waiting | 200 { token, user, isNew } | 400 { error }
+// (no rate limit: the app asks about once a second while the Google page is open, with a key only it has)
+router.post("/poll", async (req, res) => {
+  sweep();
+  const key = typeof req.body?.poll === "string" ? req.body.poll : "";
+  const result = polls.get(key);
+  if (!result) {
+    res.status(400).json({ error: "This Google sign-in has expired. Please try again." });
+    return;
+  }
+  if (!result.code && !result.error) {
+    res.status(202).json({ waiting: true });
+    return;
+  }
+  polls.delete(key); // one use only
+  if (result.error) {
+    res.status(400).json({ error: result.error });
+    return;
+  }
+  await exchange(result.code!, res);
+});
+
+async function exchange(code: string, res: import("express").Response) {
   const done = finished.get(code);
   if (!done) {
     res.status(400).json({ error: "This Google sign-in has expired. Please try again." });
@@ -250,9 +308,9 @@ router.post("/exchange", limiter, async (req, res) => {
     const user = await prisma.user.findUniqueOrThrow({ where: { id: done.userId }, select: userSelect });
     res.json({ token: signToken(user.id), user: publicUser(user), isNew: done.isNew });
   } catch (error) {
-    console.error("POST /api/auth/google/exchange failed:", error);
+    console.error("Google sign-in exchange failed:", error);
     res.status(500).json({ error: "Could not sign in" });
   }
-});
+}
 
 export default router;
