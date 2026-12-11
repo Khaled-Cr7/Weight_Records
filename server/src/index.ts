@@ -4,6 +4,7 @@ import "dotenv/config";
 import { prisma } from "./lib/prisma.js";
 import exercisesRouter from "./routes/exercises.js";
 import authRouter from "./routes/auth.js";
+import googleAuthRouter from "./routes/googleAuth.js";
 import programsRouter from "./routes/programs.js";
 import routinesRouter from "./routes/routines.js";
 import workoutsRouter from "./routes/workouts.js";
@@ -32,6 +33,7 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(cors());
 app.use(express.json());
 
+app.use("/api/auth/google", googleAuthRouter);
 app.use("/api/auth", authRouter);
 // Training data is only available once the email address is verified
 app.use("/api/programs", requireAuth, requireVerified, programsRouter);

@@ -12,6 +12,7 @@ type AuthState = {
   restore: () => Promise<void>; // runs once when the app starts
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, username: string, password: string) => Promise<void>;
+  signInWithGoogle: (code: string) => Promise<void>; // the one-time code from the Google page
   signOut: () => Promise<void>;
   verifyEmail: (code: string) => Promise<void>;
   patchUser: (patch: Partial<AuthUser>) => void; // after editing the profile
@@ -57,6 +58,10 @@ export const useAuth = create<AuthState>((set) => {
 
     signUp: async (email, username, password) => {
       await startSession(await AuthService.register(email, username, password));
+    },
+
+    signInWithGoogle: async (code) => {
+      await startSession(await AuthService.googleExchange(code));
     },
 
     verifyEmail: async (code) => {

@@ -12,6 +12,8 @@ model User {
   username     String  @unique @db.VarChar(30)
   email        String  @unique @db.VarChar(255)
   passwordHash String  @map("password_hash")
+  // The Google account linked by "Continue with Google" (empty for email-only accounts)
+  googleId     String? @unique @map("google_id") @db.VarChar(255)
   displayName  String? @map("display_name") @db.VarChar(100)
   avatarKey    String? @map("avatar_key") @db.VarChar(100)
   bio          String?

@@ -40,6 +40,11 @@ function getBaseUrl(): string {
 let authToken: string | null = null;
 let onUnauthorized: (() => void) | null = null;
 
+// The server address (Google sign-in opens a page on it in the browser)
+export function apiBaseUrl(): string {
+  return getBaseUrl();
+}
+
 export function setAuthToken(token: string | null) {
   authToken = token;
 }

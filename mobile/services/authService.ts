@@ -33,6 +33,15 @@ export const AuthService = {
     return apiPost<{ ok: true }>('/api/auth/reset-password', { resetToken, password });
   },
 
+  // Google sign-in: is it set up on the server, and swap the one-time code for a session
+  googleStatus: (): Promise<{ enabled: boolean }> => {
+    return apiGet<{ enabled: boolean }>('/api/auth/google/status');
+  },
+
+  googleExchange: (code: string): Promise<AuthResponse> => {
+    return apiPost<AuthResponse>('/api/auth/google/exchange', { code });
+  },
+
   // The signed-in user (needs the token, which lib/api.ts attaches)
   me: (): Promise<{ user: AuthUser }> => {
     return apiGet<{ user: AuthUser }>('/api/auth/me');
