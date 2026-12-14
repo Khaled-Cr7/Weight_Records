@@ -186,6 +186,9 @@ export async function suggestMeals(input: { userId: string; today: Date; meal: M
   };
   if (meal === "SNACKS") {
     pool.filter((p) => inMeal(p) && has(p, "single")).forEach((p) => add(p));
+    // "a snack with chicken": a small portion of the food asked for, even when it is usually a main
+    const wanted = (p: Pooled) => prefs.include.some((w) => `${p.label} ${p.food.name}`.toLowerCase().includes(w));
+    pool.filter((p) => !inMeal(p) && has(p, "main") && wanted(p)).forEach((p) => add(p));
   } else if (meal === "BREAKFAST") {
     const mains = pool.filter((p) => inMeal(p) && has(p, "main"));
     const sides = pool.filter((p) => inMeal(p) && has(p, "side") && !has(p, "main"));
