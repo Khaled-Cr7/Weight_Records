@@ -7,11 +7,6 @@ import { Link, router } from 'expo-router';
 import { GoogleButton } from '@/components/GoogleButton';
 import { useAuth } from '@/store/auth';
 
-// Development shortcut. Create the account with `npm run seed:dev-user` in /server.
-// Remove this button (and the seed script) before the final version.
-const DEV_EMAIL = 'user1@repsy.dev';
-const DEV_PASSWORD = 'user1pass123';
-
 const Sign_IN = () => {
   const signIn = useAuth((state) => state.signIn);
 
@@ -97,24 +92,6 @@ const Sign_IN = () => {
       </View>
 
       <GoogleButton />
-
-      {__DEV__ && (
-        <>
-          <TouchableOpacity
-            className="h-14 rounded-2xl items-center justify-center border border-[#344C66] bg-[#142238] mt-4"
-            onPress={() => submit(DEV_EMAIL, DEV_PASSWORD)}
-            disabled={isLoading}
-            activeOpacity={0.8}
-          >
-            <Text
-              className="font-semibold text-base"
-              style={{ color: '#F1F5FB' }}
-            >
-              Join as user1
-            </Text>
-          </TouchableOpacity>
-        </>
-      )}
 
       <View className="flex-row items-center justify-center mt-10 gap-1">
         <Text className="text-[#91A5C0] text-sm">
