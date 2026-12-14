@@ -120,8 +120,10 @@ export default function AiAsk() {
     const a = m.answer;
     const foods = a?.foods?.filter((f) => f.matched && f.log) ?? [];
     const meal = a?.meal ?? defaultMeal;
+    // A bubble that shrinks to its text measures wrapped rows wrongly on Android, so the next row's name overlaps them
+    const wide = !!a?.rows?.some((r) => r.value);
     return (
-      <View key={m.id} className="self-start max-w-[94%] bg-[#142238] border border-[#263B55] rounded-2xl rounded-tl-md px-4 py-3 mb-3">
+      <View key={m.id} className={`self-start ${wide ? 'w-[94%]' : 'max-w-[94%]'} bg-[#142238] border border-[#263B55] rounded-2xl rounded-tl-md px-4 py-3 mb-3`}>
         <Text className={`text-base ${m.error ? 'text-[#F2A0A0]' : 'text-[#F1F5FB]'}`}>{m.text}</Text>
         {a?.rows?.map((r, i) =>
           r.value ? (
