@@ -124,14 +124,23 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
     const item = items[k];
     const rule = rules.items.find((r) => item.tokens.every((t) => r.tokens.includes(t)));
     if (!rule) continue;
-    const states = Array.from(new Set([...item.states, ...rule.states]));
     const extra = rule.tokens.length - item.tokens.length;
     const tokens = extra >= 1 && findStaple(rule.tokens, rule.phrase) ? rule.tokens : item.tokens;
+    // Cooking words only from the same food ("grilled chicken salad" split in two: "grilled" belongs to the chicken)
+    const states = extra === 0 || tokens !== item.tokens ? Array.from(new Set([...item.states, ...rule.states])) : item.states;
     if (states.length === item.states.length && tokens === item.tokens) continue;
     const said = tokens === item.tokens ? item.said : rule.phrase;
     // Words the model filed as a brand that are really part of the food ("whole wheat") are not a brand
     const brand = tokens !== item.tokens && item.brand && item.brand.toLowerCase().split(/[^a-z0-9]+/).every((w) => !w || tokens.includes(w)) ? "" : item.brand;
     items[k] = { ...item, brand, tokens, states, phrase: tokens === item.tokens ? item.phrase : rule.phrase, said: said && states.length > item.states.length && !states.every((st) => said.includes(st)) ? `${states.join(" ")} ${said}` : said };
+  }
+  // A long sentence can make the model skip a food the rules found ("...toast with peanut butter and a coffee, then..."):
+  // add the rules' everyday foods (hand-checked staples only, so chatter is never added) that no model item covers
+  for (const r of rules.items) {
+    if (!findStaple(r.tokens, r.phrase)) continue;
+    const stem = (t: string) => t.replace(/(ies|es|s)$/, "");
+    const covered = items.some((m) => r.tokens.some((t) => m.tokens.some((u) => stem(u) === stem(t))));
+    if (!covered) items.push(r);
   }
   // A meal is only believed when the sentence names one
   const mealWords = lower.replace(/\b(?:no|without|skipped|skip|not)\s+\w+/g, " ");

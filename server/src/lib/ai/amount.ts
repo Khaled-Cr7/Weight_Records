@@ -114,7 +114,7 @@ export function resolveAmount(quantity: number | null, unit: Unit | null, portio
     if (staple?.grams.serving) return { ...base, ...assumed, grams: staple.grams.serving, quantity: 1, unit: "serving", basis: "staple", estimated: true, note: "No amount given, so we assumed one usual serving." };
     const count = countPortion(parsed, large);
     // "some nuggets", "broccoli": one small piece (a nugget, a floret) is not what anyone eats, a usual handful of them is
-    if (count && count.grams / count.amount < 25 && /\b(piece|nugget|floweret|floret|spear|fry|fries|chip|berry|berries|grape|chip|crisp|cracker|almond|nut|olive|shrimp|meatball|wing|bite|tot|gyoza|dumpling|strawberr\w*|blueberr\w*|cherr\w*)s?\b/.test(count.desc)) {
+    if (count && count.grams / count.amount < 25 && (count.grams / count.amount < 5 || /\b(piece|nugget|floweret|floret|spear|fry|fries|chip|berry|berries|grape|chip|crisp|cracker|almond|nut|olive|shrimp|meatball|wing|bite|tot|gyoza|dumpling|strawberr\w*|blueberr\w*|cherr\w*)s?\b/.test(count.desc))) {
       const several = parsed.filter((p) => p.amount >= 4 && p.amount <= 12 && !VOLUME_WORD.test(p.desc) && !WEIGHT_WORD.test(p.desc)).sort((x, y) => Math.abs(x.amount - 6) - Math.abs(y.amount - 6))[0];
       const cup = several ? null : pickFor("cup", parsed);
       const order = several ? null : parsed.find((p) => p.amount === 1 && p.grams >= 40 && /\b(order|serving|medium|regular|small)\b/.test(p.desc) && !WEIGHT_WORD.test(p.desc));
@@ -130,6 +130,16 @@ export function resolveAmount(quantity: number | null, unit: Unit | null, portio
   const mass = MASS[unit];
   if (mass !== undefined) return { ...base, grams: R(quantity * mass), quantity, unit, basis: "grams", estimated: false };
 
+  // "a large fries", "a popcorn": one of a food counted in tiny pieces means one order of it, not one fry
+  if (quantity === 1 && unit === "count") {
+    const count = countPortion(parsed, large);
+    if (count && count.grams / count.amount < 10 && (count.grams / count.amount < 2 || /\b(fry|fries|chips?|crisps?|kernels?|popcorn|crackers?|pretzels?|strips?)\b/.test(count.desc))) {
+      const order = parsed.find((p) => p.amount === 1 && p.grams >= 40 && /\b(order|serving|medium|regular|small|bag|box)\b/.test(p.desc) && !WEIGHT_WORD.test(p.desc));
+      const cup = order ? null : pickFor("cup", parsed);
+      const usual = order ?? (cup && cup.amount === 1 ? cup : null);
+      if (usual) return { ...base, grams: R(usual.grams), quantity: 1, unit: "serving", portionLabel: usual.label, servings: 1, basis: "portion", estimated: true, note: `We took one ${usual.label.replace(/^1\s+/, "")}. Adjust the grams if needed.` };
+    }
+  }
   const hit = pickFor(unit, parsed, large);
   if (hit) {
     const exact = hit.amount === 1;

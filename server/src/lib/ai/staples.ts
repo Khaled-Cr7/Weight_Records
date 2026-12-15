@@ -82,6 +82,7 @@ grape > grape | raw | juice leaves jelly raisin wine | | cup=151,handful=50,coun
 strawberry > strawberry | raw | juice jam dried babyfood frozen | | cup=152,count=12,handful=75
 blueberry > blueberry | raw | juice jam dried babyfood frozen pie muffin wild alaska | | cup=148,handful=70
 raspberry > raspberry | raw | juice jam dried babyfood frozen | | cup=123,handful=60
+berry|mixed berry|berry mix > blueberry | raw | juice jam dried babyfood frozen pie muffin wild alaska | | cup=148,handful=70,serving=75
 watermelon > watermelon | raw | juice | | cup=152,slice=286,count=286
 melon|cantaloupe > cantaloupe | raw | juice | | cup=177,slice=69,count=69
 mango > mango | raw | juice dried babyfood nectar | | count=207,cup=165

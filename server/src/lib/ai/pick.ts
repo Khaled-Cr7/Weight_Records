@@ -66,7 +66,7 @@ async function rowsById(ids: string[]): Promise<Row[]> {
 
 // How well a row fits the words, before the model looks at it (only decides which rows the model sees, and their order)
 // Dish words: a row that is a different dish than the one said ("chicken" -> "chicken caesar salad", "granola" -> "granola bar")
-const DISH = ["salad", "sandwich", "soup", "pie", "pizza", "burger", "wrap", "taco", "burrito", "casserole", "stew", "curry", "sauce", "dip", "cake", "cookie", "bar", "drink", "shake", "smoothie", "juice", "nugget", "wing", "strips", "mix", "filling", "topping", "cereal", "chips", "roll", "spread", "pudding", "candy", "candies"];
+const DISH = ["salad", "sandwich", "soup", "pie", "pizza", "burger", "wrap", "taco", "burrito", "casserole", "stew", "curry", "sauce", "dip", "cake", "cookie", "bar", "drink", "shake", "smoothie", "juice", "nugget", "wing", "strips", "mix", "filling", "topping", "cereal", "chips", "roll", "spread", "pudding", "candy", "candies", "crisp", "cobbler", "tart", "jam", "jelly", "syrup", "pastry", "muffin", "pie"];
 // A chain's own item ("LITTLE CAESARS, ...", "DENNY'S, ...") when no restaurant was named
 const chainItem = (r: Row) => {
   const seg = r.name.split(",")[0].replace(/Mc/g, "MC");
@@ -79,7 +79,7 @@ function relevance(r: Row, food: string[], brand: string[], plain: string[], cou
   const share = (ws: string[]) => (ws.length ? ws.filter((w) => hasWord(text, w)).length / ws.length : 0);
   let s = 45 * share(food);
   if (food.length > 1 && name.includes(squash(food.join("")))) s += 15; // the words in order ("doublecheeseburger")
-  if (brand.length && share(brand) === 1) s += 30;
+  if (brand.length && share(brand) === 1 && share(food) > 0) s += 30; // the brand counts only on a row that is that food
   s += 20 * share(plain);
   if (r.is_generic) s += 8;
   if (r.source === "USDA_FNDDS" || r.source === "USDA_SR_LEGACY") s += 4;
