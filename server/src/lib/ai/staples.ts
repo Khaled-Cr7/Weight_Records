@@ -31,6 +31,8 @@ egg white > egg white | raw | substitute dried powder salad omelet | fresh | cou
 egg yolk > egg yolk | raw | dried powder pastry filling salad | fresh | count=17
 omelet|omelette > omelet | | ingredient ingredients | plain | count=100
 scrambled egg > egg scrambled | | substitute | | count=61
+powdered milk|milk powder|powder milk|dry milk|dried milk > milk dry | | reconstituted nonfat calcium | whole | tbsp=8,tsp=3,cup=128,scoop=25,serving=25
+instant coffee|coffee powder|nescafe > coffee instant | not reconstituted | decaffeinated sweetened lightened | | tsp=2,tbsp=6,serving=2
 milk|whole milk > milk whole | | chocolate dried condensed evaporated human goat buttermilk shake substitute fat-free soy almond oat yogurt strawberry flavored cocoa | 3.25% | cup=244,glass=244,bottle=500,count=244
 skim milk|nonfat milk|fat free milk|skimmed milk > milk nonfat | | chocolate dried condensed evaporated human goat buttermilk shake yogurt strawberry flavored cocoa fruit | fluid | cup=245,glass=245
 low fat milk|2% milk|2 milk|2 percent milk|semi skimmed milk > milk reduced | | chocolate dried condensed evaporated human goat buttermilk shake yogurt strawberry flavored cocoa | fluid | cup=244,glass=244

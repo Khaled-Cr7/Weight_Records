@@ -67,6 +67,7 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
     if (at) from = at.end;
   });
   const items: ParsedItem[] = [];
+  const noAmount = new Set<ParsedItem>(); // items with no amount in their own words
   model.items.forEach((item, k) => {
     const at = found[k];
     if (!at) {
@@ -81,6 +82,23 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
       }
     }
     if (/(?:^|[\s,;])(?:no|without|not|skipped|skip|except|minus)\s+(?:\w+\s+)?$/.test(lower.slice(windowStart, at.start))) return; // "no toast"
+    // A brand typed in the sentence belongs only to the food named in the same part of it ("kfc burger", "burger from kfc"):
+    // in "powdered milk, 20g of hersheys caramel syrup" Hershey's is the syrup's brand, not the milk's.
+    // A brand the model knows from the dish name alone ("mcchicken" is McDonald's) is kept.
+    if (item.brand) {
+      const next = found.slice(k + 1).find(Boolean);
+      const after = lower.slice(at.end, next ? next.start : lower.length);
+      const cut = after.search(/[,;.]|\b(?:and|with|plus|then)\b/);
+      const around = (lower.slice(windowStart, at.end) + (cut >= 0 ? after.slice(0, cut) : after)).replace(/[^a-z0-9]/g, "");
+      const words = item.brand.toLowerCase().replace(/'s\b/g, "s").split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+      const typed = words.some((w) => lower.replace(/[^a-z0-9]/g, "").includes(w));
+      if (words.length && typed && !words.some((w) => around.includes(w))) item = { ...item, brand: "" };
+    }
+    // The model sometimes drops the word that makes it a different everyday food ("powdered milk" -> milk, "scrambled eggs" -> eggs): take it back from their words
+    const before = lower.slice(Math.max(windowStart, at.start - 20), at.start).split(/[^a-z]+/).filter(Boolean).at(-1);
+    if (before && findStaple([before, ...item.tokens], `${before} ${item.phrase}`) && findStaple([before, ...item.tokens], `${before} ${item.phrase}`) !== findStaple(item.tokens, item.phrase)) {
+      item = { ...item, tokens: [before, ...item.tokens], phrase: `${before} ${item.phrase}` };
+    }
     // A name that holds an amount word ("quarter pounder", "7 up") must not give its amount: read the words before it with a stand-in food
     const amountInName = /(?:^|\s)(?:quarter|half|third|one|two|three|\d+)(?:\s|$)/.test(item.tokens.join(" "));
     const near = parseText(amountInName ? `${lower.slice(windowStart, at.start)} apple` : lower.slice(windowStart, at.end)).items.at(-1);
@@ -105,6 +123,7 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
       return;
     }
     // Still nothing: the rules may have read it in their own way ("eggs x3")
+    const ownAmount = quantity !== null;
     if (quantity === null) {
       const same = rules.items.find((r) => r.tokens.join(" ") === item.tokens.join(" ") && r.quantity !== null);
       if (same) {
@@ -117,8 +136,17 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
       .slice(windowStart, at.end)
       .replace(/^[\s,;.:!-]*(?:(?:and|with|plus|then|also|&|i|i'm|im|just|had|have|ate|eaten|got|grabbed|drank|like|honestly|so|ok|okay|bro|lol|for|breakfast|lunch|dinner|snack|was|were|today|this|morning|last|night)\b[\s,:;.-]*)*/i, "")
       .trim();
-    items.push({ ...item, raw: own.length >= 2 && own.length <= 80 ? own : item.raw, quantity, unit: quantity === null ? null : unit ?? "count" });
+    const out = { ...item, raw: own.length >= 2 && own.length <= 80 ? own : item.raw, quantity, unit: quantity === null ? null : unit ?? "count" };
+    if (!ownAmount) noAmount.add(out);
+    items.push(out);
   });
+  // The same food named twice ("i drank coffee ... and 2 teaspoons of coffee") is one food: a mention with no amount of its own
+  // is dropped when the food is also named with an amount
+  const key = (it: ParsedItem) => it.tokens.join(" ");
+  for (let i = items.length - 1; i >= 0; i--) {
+    if (!noAmount.has(items[i])) continue;
+    if (items.some((o, j) => j !== i && key(o) === key(items[i]) && !noAmount.has(o))) items.splice(i, 1);
+  }
   // The model sometimes drops a kind or cooking word the rules kept ("skim milk" -> milk, "a scrambled egg" -> egg): put it back
   for (let k = 0; k < items.length; k++) {
     const item = items[k];

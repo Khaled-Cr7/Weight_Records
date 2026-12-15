@@ -148,7 +148,7 @@ function parseSegment(rawSegment: string): ParsedItem | null {
   for (const [k, v] of Object.entries(FRACTIONS)) text = text.split(k).join(v);
   text = text.replace(/[.!?]+$/g, "").replace(/\s+/g, " ").trim();
   // Filler at the start of a piece: "i think i had around", "my usual:", "snacked on some", "leftover"
-  const FILLER = /^(?:a few|few|several|a lot of|lots of|plenty of|so|well|um|uh|okay|ok|i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|grabbed|got|bought|ordered|picked up|made|cooked|enjoyed|finished|ate|had|drank|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
+  const FILLER = /^(?:a few|few|several|a lot of|lots of|plenty of|so|well|um|uh|okay|ok|i|think|guess|probably|usual|the usual|snacked on|munched on|nibbled on|grabbed|got|bought|ordered|picked up|made|cooked|enjoyed|finished|ate|had|drank|put|added|mixed in|mixed|poured|threw in|used|on|about|around|roughly|approximately|approx\.?|like|some|my|just|only|maybe|leftovers?)\b[\s:,]*/;
   for (let guard = 0; guard < 8; guard++) {
     const next = text.replace(FILLER, "");
     if (next === text) break;

@@ -239,6 +239,16 @@ export async function judge(text: string, item: ParsedItem, rows: Scored[], over
   return { ...c, calls: 2, ms: Date.now() - started, first };
 }
 
+const CONDIMENT = ["sauce", "dip", "syrup", "jam", "jelly", "spread", "topping", "dressing"];
+
+// The database name holds the typed words and nothing else, plurals aside
+function sameWords(name: string, tokens: string[]): boolean {
+  const stem = (w: string) => w.replace(/(ies|es|s)$/, "");
+  const have = new Set(wordsOf(name).map(stem));
+  const want = new Set(tokens.filter((t) => t.length > 1 && !FILLER.has(t)).map(stem));
+  return want.size > 0 && have.size === want.size && [...want].every((w) => have.has(w));
+}
+
 // The rules' answer, checked by the model. Past choices and the person's own foods are kept as they are.
 export async function resolveChecked(userId: string, text: string, item: ParsedItem, opts: { llm?: Partial<LlmConfig>; rules?: Resolution; siblings?: string[] } = {}): Promise<Judged> {
   const rules = opts.rules ?? (await resolveFood(userId, item));
@@ -260,6 +270,17 @@ export async function resolveChecked(userId: string, text: string, item: ParsedI
   }
   const rows = await gather(userId, item, rules, 8, text, siblings);
   if (rows.length === 0) return skip;
+  // The rules' food is named with exactly the words typed ("caramel syrup" -> "Caramel Syrup"): nothing for the model to decide
+  if (!item.brand && rows[0].fromRules && sameWords(rows[0].name, item.tokens)) return skip;
+  // Another candidate is named with exactly those words ("parmesan cheese" -> "Parmesan Cheese", below "Garlic bread with parmesan"): take it
+  // Whole dishes ("falafel wrap") still go to the model, which knows a restaurant wrap from a small packaged one
+  const dish = item.tokens.some((t) => DISH.includes(t) && !CONDIMENT.includes(t));
+  const exact = !item.brand && !dish && item.tokens.length >= 2 ? rows.find((r) => sameWords(r.name, item.tokens)) : undefined;
+  if (exact) {
+    const rest = rows.filter((r) => r.id !== exact.id).map((r) => ({ kind: "FOOD" as const, id: r.id }));
+    const customAlts = rules.alternatives.filter((a) => a.kind === "CUSTOM");
+    return { ...rules, fit: null, judged: false, judgeMs: 0, calls: 0, chosen: { kind: "FOOD", id: exact.id }, reason: exact.fromRules ? rules.reason : "match", alternatives: [...customAlts, ...rest].slice(0, 8), relaxed: false };
+  }
   const v = await judge(text, item, rows, opts.llm);
   const others = rows.map((r) => ({ kind: "FOOD" as const, id: r.id }));
   const customAlts = rules.alternatives.filter((a) => a.kind === "CUSTOM");
