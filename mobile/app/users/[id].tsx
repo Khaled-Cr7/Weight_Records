@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import { SocialService } from '@/services/socialService';
 import type { Relation, UserProfile } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 function Action({ label, onPress, tone = 'primary', disabled }: { label: string; onPress: () => void; tone?: 'primary' | 'ghost' | 'danger'; disabled?: boolean }) {
   const style =
     tone === 'primary' ? 'bg-[#719AD1]' : tone === 'danger' ? 'bg-[#142238] border border-[#7A3B3B]' : 'bg-[#192C46] border border-[#344C66]';
@@ -58,14 +59,14 @@ export default function UserProfileScreen() {
       if (relation && profile) setProfile({ ...profile, relation, stats: relation === 'friend' ? profile.stats : null });
       await load();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setBusy(false);
     }
   };
 
   const confirm = (title: string, message: string, confirmLabel: string, task: () => Promise<unknown>, after?: () => void) =>
-    Alert.alert(title, message, [
+    showAlert(title, message, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: confirmLabel,

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList } from 'react-native';
+import { ActivityIndicator, FlatList } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
@@ -9,6 +9,7 @@ import { SocialService } from '@/services/socialService';
 import type { BlockedRow } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 export default function Blocked() {
   const [rows, setRows] = useState<BlockedRow[] | null>(null);
 
@@ -17,7 +18,7 @@ export default function Blocked() {
       setRows(await SocialService.blocked());
     } catch (e) {
       setRows([]);
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not load blocked users');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Could not load blocked users');
     }
   }, []);
 
@@ -32,7 +33,7 @@ export default function Blocked() {
       await SocialService.unblock(id);
       setRows((list) => (list ? list.filter((r) => r.user.id !== id) : list));
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     }
   };
 

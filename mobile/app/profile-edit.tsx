@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Switch, TouchableOpacity, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Switch, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import { SocialService } from '@/services/socialService';
 import { LeaderboardService } from '@/services/leaderboardService';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 export default function ProfileEdit() {
   const router = useRouter();
   const user = useAuth((state) => state.user);
@@ -34,7 +35,7 @@ export default function ProfileEdit() {
       patchUser({ displayName: updated.displayName, bio: updated.bio, avatarKey: updated.avatarKey });
       router.back();
     } catch (e) {
-      Alert.alert('Could not save', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Could not save', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setSaving(false);
     }

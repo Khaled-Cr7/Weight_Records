@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, BackHandler, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -17,6 +17,7 @@ import { KIND_ORDER, KINDS, MEASURES, METRICS, MUSCLES } from '@/lib/challengeFo
 import { ApiError } from '@/lib/api';
 import { toKg, unitLabel, useWeightUnit, weightStep } from '@/lib/units';
 
+import { showAlert } from '@/components/ui/Dialog';
 const RACE_DAYS = [3, 7, 14, 30, 60, 90];
 const DEADLINE_DAYS = [7, 14, 30, 60, 90, 180];
 const WEEKS = [1, 2, 4, 6, 8, 12];
@@ -152,7 +153,7 @@ export default function NewChallenge() {
 
   const create = async () => {
     if (!kind) return;
-    if (picked.length === 0) return Alert.alert('Invite someone', 'Choose at least one friend.');
+    if (picked.length === 0) return showAlert('Invite someone', 'Choose at least one friend.');
 
     const body: NewChallenge = {
       kind,
@@ -164,7 +165,7 @@ export default function NewChallenge() {
     if (usesMetric) {
       body.metric = metric;
       if (canFocus && focus === 'EXERCISE') {
-        if (!exercise) return Alert.alert('Choose an exercise', 'Pick the exercise to count.');
+        if (!exercise) return showAlert('Choose an exercise', 'Pick the exercise to count.');
         body.exerciseId = exercise.id;
       }
       if (canFocus && focus === 'MUSCLE') body.muscle = muscle;
@@ -172,12 +173,12 @@ export default function NewChallenge() {
     if (kind === 'RACE') body.days = days;
     if (kind === 'TARGET_RACE' || kind === 'TEAM_GOAL') {
       const value = parseFloat(target.replace(',', '.'));
-      if (!value || value <= 0) return Alert.alert('Set the target', `Enter how many ${metricInfo?.unit} to reach.`);
+      if (!value || value <= 0) return showAlert('Set the target', `Enter how many ${metricInfo?.unit} to reach.`);
       body.targetValue = metric === 'DURATION' ? value * 60 : metric === 'VOLUME' ? toKg(value, unit) : value; // minutes -> seconds, lb -> kg
       body.days = days;
     }
     if (usesLift) {
-      if (!exercise) return Alert.alert('Choose an exercise', 'Pick the exercise for this challenge.');
+      if (!exercise) return showAlert('Choose an exercise', 'Pick the exercise for this challenge.');
       body.exerciseId = exercise.id;
       body.days = days;
     }
@@ -185,7 +186,7 @@ export default function NewChallenge() {
       const w = parseFloat(weight.replace(',', '.'));
       const r = parseInt(reps, 10);
       const added = Number.isFinite(w) ? w : 0;
-      if (exercise?.bodyOnly ? added < 0 : added <= 0) return Alert.alert('Set the weight', 'Enter the weight to lift.');
+      if (exercise?.bodyOnly ? added < 0 : added <= 0) return showAlert('Set the weight', 'Enter the weight to lift.');
       body.targetValue = toKg(added, unit);
       body.targetReps = r > 0 ? r : 1;
     }
@@ -201,7 +202,7 @@ export default function NewChallenge() {
       const { id } = await ChallengeService.create(body);
       router.replace({ pathname: '/challenges/[id]', params: { id } } as any);
     } catch (e) {
-      Alert.alert('Could not create it', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Could not create it', e instanceof ApiError ? e.message : 'Something went wrong');
       setSaving(false);
     }
   };

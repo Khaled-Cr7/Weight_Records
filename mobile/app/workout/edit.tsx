@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Image, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import { WorkoutService } from '@/services/workoutService';
 import type { SetType } from '@/services/types/program';
 import type { Workout, WorkoutExercise, WorkoutSet } from '@/services/types/workout';
 
+import { showAlert } from '@/components/ui/Dialog';
 const SET_TYPE_ORDER: SetType[] = ['NORMAL', 'WARMUP', 'DROP'];
 
 type Inputs = Record<string, { weight: string; reps: string }>;
@@ -254,7 +255,7 @@ export default function EditWorkoutScreen() {
 
   const deleteSet = (set: WorkoutSet) => {
     if (!workout) return;
-    Alert.alert('Delete this set?', undefined, [
+    showAlert('Delete this set?', undefined, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => runWorkoutRequest(() => WorkoutService.removeSet(workout.id, set.id), "Couldn't delete the set") },
     ]);
@@ -262,7 +263,7 @@ export default function EditWorkoutScreen() {
 
   const removeExercise = (exercise: WorkoutExercise) => {
     if (!workout) return;
-    Alert.alert(`Remove ${exercise.exercise.name}?`, 'Its sets will be removed from this workout.', [
+    showAlert(`Remove ${exercise.exercise.name}?`, 'Its sets will be removed from this workout.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Remove', style: 'destructive', onPress: () => runWorkoutRequest(() => WorkoutService.removeExercise(workout.id, exercise.id), "Couldn't remove the exercise") },
     ]);

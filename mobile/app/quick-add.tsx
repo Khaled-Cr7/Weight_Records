@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -7,11 +7,12 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import CustomButton from '@/components/CustomButton';
 import { Field } from '@/components/nutrition/Field';
 import { MealChips } from '@/components/nutrition/MealChips';
-import { MEALS, dayLabel, localDay, parseNumber } from '@/lib/nutritionFormat';
+import { MEALS, MEAL_INFO, dayLabel, localDay, parseNumber } from '@/lib/nutritionFormat';
 import { NutritionService } from '@/services/nutritionService';
 import type { Meal } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { showAlert, showToast } from '@/components/ui/Dialog';
 // Log something by typing its calories (food search comes in the next step)
 export default function QuickAdd() {
   const router = useRouter();
@@ -44,11 +45,12 @@ export default function QuickAdd() {
         carbs: parseNumber(carbs) ?? undefined,
         fat: parseNumber(fat) ?? undefined,
       });
+      showToast(`Added ${name.trim()} to ${MEAL_INFO[meal].label.toLowerCase()}`);
       router.dismissTo('/(tabs)/nutrition' as any); // back to the diary
     } catch (e) {
       const message = e instanceof ApiError ? e.message : 'Could not add that';
       setError(message);
-      Alert.alert('Error', message);
+      showAlert('Error', message);
     } finally {
       setSaving(false);
     }

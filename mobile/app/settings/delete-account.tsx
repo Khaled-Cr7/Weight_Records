@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,7 @@ import { ApiError } from '@/lib/api';
 import { SettingsService } from '@/services/settingsService';
 import { useAuth } from '@/store/auth';
 
+import { showAlert } from '@/components/ui/Dialog';
 const LOST = [
   'Your workouts, routines and programs',
   'Your food diary, goals and custom foods',
@@ -35,7 +36,7 @@ export default function DeleteAccountScreen() {
   const confirm = () => {
     setError('');
     if (!password) return setError('Enter your password');
-    Alert.alert('Delete your account?', 'Everything is removed for good. This cannot be undone.', [
+    showAlert('Delete your account?', 'Everything is removed for good. This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: () => void remove() },
     ]);

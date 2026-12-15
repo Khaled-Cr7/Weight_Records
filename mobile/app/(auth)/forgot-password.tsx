@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { router } from 'expo-router';
 import CustomButton from '@/components/CustomButton';
@@ -7,6 +7,7 @@ import CustomInput from '@/components/CustomInput';
 import { CodeInput } from '@/components/CodeInput';
 import { AuthService } from '@/services/authService';
 
+import { showToast } from '@/components/ui/Dialog';
 // Three steps: 1. your email  2. the code we email you  3. your new password
 export default function ForgotPassword() {
   const [step, setStep] = useState<'email' | 'code' | 'password'>('email');
@@ -88,7 +89,7 @@ export default function ForgotPassword() {
     setIsLoading(true);
     try {
       await AuthService.resetPassword(resetToken, password);
-      Alert.alert('Password changed', 'You can now sign in with your new password.');
+      showToast('Password changed. You can now sign in with your new password.');
       router.replace('/Sign_In');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');

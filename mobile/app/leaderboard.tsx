@@ -126,7 +126,7 @@ export default function FriendsLeaderboard() {
           />
         }
       >
-        <View className="px-5">
+        <View className="px-5 pt-5">
           <LinearGradient colors={cat.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 28, padding: 20, overflow: 'hidden' }}>
             <GhostIcon icon={cat.icon} />
             <Text className="text-white/80 text-xs font-bold tracking-widest">{cat.title.toUpperCase()}</Text>

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,7 @@ import { useFoodFlow } from '@/store/foodFlow';
 import type { CustomItem, FoodDetail, LogFoodInput, Meal } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { showAlert, showToast } from '@/components/ui/Dialog';
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
 type Loaded = { kind: 'FOOD'; food: FoodDetail } | { kind: 'CUSTOM'; food: CustomItem };
@@ -155,7 +156,7 @@ export default function FoodAdd() {
       else await NutritionService.removeFavorite(id);
     } catch (e) {
       setFavorite(!next);
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not update your favourites');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Could not update your favourites');
     }
   };
 
@@ -178,11 +179,12 @@ export default function FoodAdd() {
     try {
       await NutritionService.logFood(body);
       useFoodFlow.getState().push(loaded.food.name);
+      showToast(`Added ${loaded.food.name} to ${MEAL_INFO[meal].label.toLowerCase()}`);
       router.back();
     } catch (e) {
       const message = e instanceof ApiError ? e.message : 'Could not add that food';
       setError(message);
-      Alert.alert('Error', message);
+      showAlert('Error', message);
     } finally {
       setSaving(false);
     }

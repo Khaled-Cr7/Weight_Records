@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +18,7 @@ import { KINDS, MEASURES, shortDate } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
+import { showAlert } from '@/components/ui/Dialog';
 function Panel({ children }: { children: React.ReactNode }) {
   return <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-5">{children}</View>;
 }
@@ -53,14 +54,14 @@ export default function ChallengeScreen() {
       if (leaveScreen) router.back();
       else await load();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setBusy(false);
     }
   };
 
   const confirm = (title: string, message: string, label: string, task: () => Promise<unknown>) =>
-    Alert.alert(title, message, [
+    showAlert(title, message, [
       { text: 'Cancel', style: 'cancel' },
       { text: label, style: 'destructive', onPress: () => run(task, true) },
     ]);

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { GhostIcon } from '@/components/ui/Design';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import { ActionSheet } from '@/components/chat/ActionSheet';
 import { listTime } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 function Tile({
   title,
   hint,
@@ -103,14 +104,14 @@ export default function Social() {
       else await SocialService.removeRequest(userId);
       await load();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setBusyId(null);
     }
   };
 
   const deleteChat = (c: ConversationItem) =>
-    Alert.alert('Delete this chat?', 'The messages are deleted for you only. A new message from your friend starts a fresh chat.', [
+    showAlert('Delete this chat?', 'The messages are deleted for you only. A new message from your friend starts a fresh chat.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete chat',
@@ -120,7 +121,7 @@ export default function Social() {
             await MessageService.deleteChat(c.user.id);
             setChats((current) => (current ? current.filter((x) => x.user.id !== c.user.id) : current));
           } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the chat');
+            showAlert('Error', e instanceof ApiError ? e.message : 'Could not delete the chat');
           }
         },
       },

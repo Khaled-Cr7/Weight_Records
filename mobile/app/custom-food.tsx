@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -11,6 +11,7 @@ import { FoodService } from '@/services/foodService';
 import type { CustomFoodInput } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 // Create or edit a food only you can see (e.g. a home recipe or something missing from the database)
 export default function CustomFoodScreen() {
   const router = useRouter();
@@ -87,14 +88,14 @@ export default function CustomFoodScreen() {
     } catch (e) {
       const message = e instanceof ApiError ? e.message : 'Could not save the food';
       setError(message);
-      Alert.alert('Error', message);
+      showAlert('Error', message);
     } finally {
       setSaving(false);
     }
   };
 
   const remove = () => {
-    Alert.alert('Delete food', `Delete "${name}"? Entries already in your diary keep their values.`, [
+    showAlert('Delete food', `Delete "${name}"? Entries already in your diary keep their values.`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -104,7 +105,7 @@ export default function CustomFoodScreen() {
             await FoodService.customRemove(editId as string);
             router.back();
           } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the food');
+            showAlert('Error', e instanceof ApiError ? e.message : 'Could not delete the food');
           }
         },
       },

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,6 +16,7 @@ import { SET_STYLE } from '@/lib/setStyle';
 import { RoutineService } from '@/services/programService';
 import type { Routine } from '@/services/types/program';
 
+import { showAlert } from '@/components/ui/Dialog';
 function Stat({ value, label, color }: { value: number; label: string; color: string }) {
   return (
     <View className="mr-6">
@@ -81,7 +82,7 @@ export default function RoutineScreen() {
 
   const confirmDelete = () => {
     if (!routine) return;
-    Alert.alert(`Delete "${routine.name}"?`, 'Workouts you have finished are kept.', [
+    showAlert(`Delete "${routine.name}"?`, 'Workouts you have finished are kept.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

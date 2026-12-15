@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { MessageService } from '@/services/messageService';
 import type { FriendRow } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 // Pick friends to forward a chat message to, or to send an exercise to
 export default function SendTo() {
   const { mode, messageId, exerciseId, name } = useLocalSearchParams<{ mode: 'forward' | 'exercise'; messageId?: string; exerciseId?: string; name?: string }>();
@@ -25,7 +26,7 @@ export default function SendTo() {
         .then((o) => setFriends(o.friends))
         .catch((e) => {
           setFriends([]);
-          Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not load your friends');
+          showAlert('Error', e instanceof ApiError ? e.message : 'Could not load your friends');
         });
     }, [])
   );
@@ -39,7 +40,7 @@ export default function SendTo() {
       else if (exerciseId) for (const id of picked) await MessageService.sendExercise(id, exerciseId);
       router.back();
     } catch (e) {
-      Alert.alert('Not sent', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Not sent', e instanceof ApiError ? e.message : 'Something went wrong');
       setSending(false);
     }
   };

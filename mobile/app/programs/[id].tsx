@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,6 +13,7 @@ import { countSets, plural, topMuscles } from '@/lib/routineFormat';
 import { ProgramService } from '@/services/programService';
 import type { ProgramDetail } from '@/services/types/program';
 
+import { showAlert } from '@/components/ui/Dialog';
 const MAX_THUMBS = 4;
 const ACCENTS = ['#719AD1', '#8CB5EC', '#5E86BD', '#A3C4F0']; // one per routine card, repeating
 
@@ -73,7 +74,7 @@ export default function ProgramScreen() {
   const confirmDelete = () => {
     if (!program) return;
     const count = program.routines.length;
-    Alert.alert(
+    showAlert(
       `Delete "${program.name}"?`,
       count > 0
         ? `Its ${plural(count, 'routine')} will be deleted too. Workouts you have finished are kept.`

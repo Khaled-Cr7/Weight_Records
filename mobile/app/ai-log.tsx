@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Keyboard, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { IconBubble } from '@/components/ui/Design';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { NutritionService } from '@/services/nutritionService';
 import { ApiError } from '@/lib/api';
 import type { AiAmount, AiItem, AiLogBody, AiNutrients, AnyFood, Meal } from '@/services/types/nutrition';
 
+import { showAlert } from '@/components/ui/Dialog';
 const EXAMPLES = ['3 eggs and a cup of rice for breakfast', '200g chicken breast, 1 banana, a glass of milk'];
 
 const REASONS: Record<string, string> = {
@@ -106,7 +107,7 @@ export default function AiLog() {
       }));
       setRows((prev) => (append && prev ? [...prev, ...fresh] : fresh));
       if (append) setMore('');
-      if (result.truncated) Alert.alert('Long list', 'Only the first 15 foods were read. Add the rest in a second go.');
+      if (result.truncated) showAlert('Long list', 'Only the first 15 foods were read. Add the rest in a second go.');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not read that. Check your connection and try again.');
     } finally {
@@ -137,7 +138,7 @@ export default function AiLog() {
       });
       update(id, { food: r.food, amount: r.amount, log: r.log, input: amountText(r.food, r.amount), touched: false, reason: null });
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not load that food');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Could not load that food');
     } finally {
       setResolving(null);
     }

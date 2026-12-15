@@ -1,5 +1,5 @@
 import React, { useCallback, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, AppState, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, AppState, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,6 +19,7 @@ import type { PublicUser } from '@/services/types/social';
 import { clock, dayLabel, sameDay } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 const POLL_MS = 3500;
 const EDIT_MS = 15 * 60 * 1000; // the server enforces this too
 
@@ -110,7 +111,7 @@ export default function Chat() {
               merge([sent]);
             }
           } catch (e) {
-            Alert.alert('Not sent', e instanceof ApiError ? e.message : 'Could not send the exercise');
+            showAlert('Not sent', e instanceof ApiError ? e.message : 'Could not send the exercise');
           }
         })();
       }
@@ -129,7 +130,7 @@ export default function Chat() {
       setMessages((current) => [...page.messages, ...current]);
       setHasMore(page.hasMore);
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not load older messages');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Could not load older messages');
     }
   };
 
@@ -149,7 +150,7 @@ export default function Chat() {
       }
       setText('');
     } catch (e) {
-      Alert.alert(editing ? 'Not saved' : 'Not sent', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert(editing ? 'Not saved' : 'Not sent', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setSending(false);
     }
@@ -162,12 +163,12 @@ export default function Chat() {
       stick.current = true;
       await poll();
     } catch (e) {
-      Alert.alert('Could not send', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Could not send', e instanceof ApiError ? e.message : 'Something went wrong');
     }
   };
 
   const remove = (m: ChatMessage) =>
-    Alert.alert('Delete message?', m.kind === 'SHARE' ? 'It will be deleted for both of you and your friend can no longer open it. Anything already saved stays.' : 'It will be deleted for both of you.', [
+    showAlert('Delete message?', m.kind === 'SHARE' ? 'It will be deleted for both of you and your friend can no longer open it. Anything already saved stays.' : 'It will be deleted for both of you.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -177,14 +178,14 @@ export default function Chat() {
             await MessageService.remove(m.id);
             setMessages((current) => current.map((x) => (x.id === m.id ? { ...x, deleted: true, body: null, share: null, exercise: null, edited: false } : x)));
           } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the message');
+            showAlert('Error', e instanceof ApiError ? e.message : 'Could not delete the message');
           }
         },
       },
     ]);
 
   const deleteChat = () =>
-    Alert.alert('Delete this chat?', 'The messages are deleted for you only. Your friend keeps their copy, and a new message starts a fresh chat.', [
+    showAlert('Delete this chat?', 'The messages are deleted for you only. Your friend keeps their copy, and a new message starts a fresh chat.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete chat',
@@ -194,7 +195,7 @@ export default function Chat() {
             await MessageService.deleteChat(String(userId));
             router.back();
           } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the chat');
+            showAlert('Error', e instanceof ApiError ? e.message : 'Could not delete the chat');
           }
         },
       },
@@ -205,7 +206,7 @@ export default function Chat() {
       await SocialService.unblock(String(userId));
       await loadFirst();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not unblock');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Could not unblock');
     }
   };
 

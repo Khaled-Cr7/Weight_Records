@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, ScrollView, Switch, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Switch, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +14,7 @@ import { LeaderboardService } from '@/services/leaderboardService';
 import type { UserSettings } from '@/services/types/auth';
 import { useAuth } from '@/store/auth';
 
+import { showAlert } from '@/components/ui/Dialog';
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const DEFAULTS: UserSettings = { weightUnit: 'KG', defaultRestSeconds: 90, weeklyWorkoutGoal: 3 };
@@ -107,7 +108,7 @@ export default function SettingsScreen() {
       setSettings(await SettingsService.update(patch));
     } catch (e) {
       setSettings(before);
-      Alert.alert('Not saved', e instanceof ApiError ? e.message : 'Check your connection and try again.');
+      showAlert('Not saved', e instanceof ApiError ? e.message : 'Check your connection and try again.');
     }
   };
 
@@ -117,12 +118,12 @@ export default function SettingsScreen() {
       setVisible(await LeaderboardService.setPrivacy(next));
     } catch {
       setVisible(!next);
-      Alert.alert('Not saved', 'Check your connection and try again.');
+      showAlert('Not saved', 'Check your connection and try again.');
     }
   };
 
   const confirmSignOut = () =>
-    Alert.alert('Sign out?', 'You can sign back in at any time.', [
+    showAlert('Sign out?', 'You can sign back in at any time.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
     ]);

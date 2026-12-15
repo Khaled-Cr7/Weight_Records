@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import { NutritionService } from '@/services/nutritionService';
 import type { DayData, DiaryEntry, Meal } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 export default function Nutrition() {
   const router = useRouter();
   const [date, setDate] = useState(localDay());
@@ -54,7 +55,7 @@ export default function Nutrition() {
   const open = (entry: DiaryEntry) => router.push({ pathname: '/diary-entry', params: { id: entry.id, date } } as any);
 
   const remove = (entry: DiaryEntry) => {
-    Alert.alert('Delete entry', `Remove "${entry.name}" from your diary?`, [
+    showAlert('Delete entry', `Remove "${entry.name}" from your diary?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -64,7 +65,7 @@ export default function Nutrition() {
             await NutritionService.remove(entry.id);
             await load();
           } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the entry');
+            showAlert('Error', e instanceof ApiError ? e.message : 'Could not delete the entry');
           }
         },
       },
@@ -76,14 +77,14 @@ export default function Nutrition() {
       await NutritionService.copy({ fromDate: shiftDay(date, -1), toDate: date, fromMeal });
       await load();
     } catch (e) {
-      Alert.alert('Nothing copied', e instanceof ApiError ? e.message : 'Could not copy yesterday');
+      showAlert('Nothing copied', e instanceof ApiError ? e.message : 'Could not copy yesterday');
     }
   };
 
   const copyYesterday = (fromMeal?: Meal) => {
     const hasEntries = !!shown && (fromMeal ? shown.meals.find((m) => m.meal === fromMeal)?.entries.length : shown.meals.some((m) => m.entries.length > 0));
     if (hasEntries) {
-      Alert.alert('Copy yesterday', 'This already has entries. Copy anyway?', [
+      showAlert('Copy yesterday', 'This already has entries. Copy anyway?', [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Copy', onPress: () => void doCopy(fromMeal) },
       ]);

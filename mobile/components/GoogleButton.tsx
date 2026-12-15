@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Alert, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, TouchableOpacity } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import Constants from 'expo-constants';
@@ -12,6 +12,7 @@ import { AuthService } from '@/services/authService';
 import type { AuthResponse } from '@/services/types/auth';
 import { useAuth } from '@/store/auth';
 
+import { showAlert } from '@/components/ui/Dialog';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The link that opens this app again. Inside Expo Go it must be Expo Go's own exp:// address
@@ -94,7 +95,7 @@ export function GoogleButton({ label = 'Continue with Google' }: { label?: strin
         await startGoogleSession(session);
         router.replace('/');
       } else if (problem && problem !== 'cancelled') {
-        Alert.alert('Google sign-in', problem);
+        showAlert('Google sign-in', problem);
       }
     } catch (err) {
       browserOpen = false;
@@ -104,7 +105,7 @@ export function GoogleButton({ label = 'Continue with Google' }: { label?: strin
           : err instanceof Error
             ? err.message
             : 'Something went wrong. Please try again.';
-      Alert.alert('Google sign-in', message);
+      showAlert('Google sign-in', message);
     } finally {
       setBusy(false);
     }

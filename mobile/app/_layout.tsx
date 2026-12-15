@@ -8,6 +8,12 @@ import LoadingScreen from "./loading"
 import React from "react";
 import { LoadingProvider } from '@/context/LoadingContext';
 import { useAuth } from '@/store/auth';
+import { ThemeProvider, DarkTheme } from '@react-navigation/native';
+import { DialogHost } from '@/components/ui/Dialog';
+
+// The colour behind every screen. Without it a white page shows for a moment while going back.
+const SCREEN_BG = '#0B1422';
+const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: SCREEN_BG, card: SCREEN_BG } };
 
 SplashScreen.preventAutoHideAsync();
 
@@ -61,9 +67,10 @@ export default function RootLayout() {
   if (!isReady) return <LoadingScreen />;
 
   return (
+    <ThemeProvider value={navTheme}>
     <LoadingProvider>
     <SignedOutGuard />
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BG } }}>
       {/* Note the parentheses here to match your folder name (tabs) */}
     <Stack.Screen name="(tabs)" />
     <Stack.Screen name="(auth)" />
@@ -78,6 +85,8 @@ export default function RootLayout() {
         }}
       /> */}
     </Stack>
+    <DialogHost />
     </LoadingProvider>
+    </ThemeProvider>
   );
 }

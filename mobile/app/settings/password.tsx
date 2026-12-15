@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, ScrollView } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 import { SettingsService } from '@/services/settingsService';
 import { useAuth } from '@/store/auth';
 
+import { showToast } from '@/components/ui/Dialog';
 export default function ChangePasswordScreen() {
   const router = useRouter();
   const replaceToken = useAuth((state) => state.replaceToken);
@@ -28,7 +29,7 @@ export default function ChangePasswordScreen() {
     try {
       const { token } = await SettingsService.changePassword(current, next);
       await replaceToken(token);
-      Alert.alert('Password changed', 'Other devices signed in to your account have been signed out.');
+      showToast('Password changed. Other devices have been signed out.');
       router.back();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Check your connection and try again.');

@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
@@ -10,6 +10,7 @@ import type { SharedExercise, SharedSet, SharePreview } from '@/services/types/s
 import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
+import { showAlert } from '@/components/ui/Dialog';
 function setText(set: SharedSet): string {
   const reps = set.repMode === 'RANGE' ? `${set.targetRepsMin}-${set.targetRepsMax}` : `${set.targetReps}`;
   return set.targetWeightKg ? `${formatWeight(set.targetWeightKg)} x ${reps}` : `${reps} reps`;
@@ -59,7 +60,7 @@ export default function SharedPreview() {
       setCreated(result);
       setShare({ ...share, saved: true });
     } catch (e) {
-      Alert.alert('Could not add it', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Could not add it', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setBusy(false);
     }

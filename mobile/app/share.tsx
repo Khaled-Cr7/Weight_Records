@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, FlatList, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import type { FriendRow } from '@/services/types/social';
 import type { ShareKind } from '@/services/types/share';
 import { ApiError } from '@/lib/api';
 
+import { showAlert, showToast } from '@/components/ui/Dialog';
 // Pick friends to send one of your programs or routines to
 export default function Share() {
   const { kind, id, name } = useLocalSearchParams<{ kind: ShareKind; id: string; name: string }>();
@@ -26,7 +27,7 @@ export default function Share() {
         .then((o) => setFriends(o.friends))
         .catch((e) => {
           setFriends([]);
-          Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not load your friends');
+          showAlert('Error', e instanceof ApiError ? e.message : 'Could not load your friends');
         });
     }, [])
   );
@@ -38,11 +39,10 @@ export default function Share() {
     setSending(true);
     try {
       await ShareService.send(kind, id, picked);
-      Alert.alert('Sent', `"${name}" was sent to ${picked.length} ${picked.length === 1 ? 'friend' : 'friends'}.`, [
-        { text: 'OK', onPress: () => router.back() },
-      ]);
+      showToast(`"${name}" was sent to ${picked.length} ${picked.length === 1 ? 'friend' : 'friends'}.`);
+      router.back();
     } catch (e) {
-      Alert.alert('Could not share', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Could not share', e instanceof ApiError ? e.message : 'Something went wrong');
       setSending(false);
     }
   };

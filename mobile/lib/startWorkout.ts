@@ -1,8 +1,9 @@
-import { Alert } from 'react-native';
+
 import type { useRouter } from 'expo-router';
 import { ApiError } from '@/lib/api';
 import { WorkoutService } from '@/services/workoutService';
 
+import { showAlert } from '@/components/ui/Dialog';
 type AppRouter = ReturnType<typeof useRouter>;
 
 // Starts a workout (empty, or from one of the user's routines) and opens it.
@@ -16,7 +17,7 @@ export async function startWorkout(router: AppRouter, routineId?: string): Promi
       try {
         const active = await WorkoutService.active();
         if (active) {
-          Alert.alert('Workout in progress', `You are already training: "${active.name}". Finish or discard it before starting another.`, [
+          showAlert('Workout in progress', `You are already training: "${active.name}". Finish or discard it before starting another.`, [
             { text: 'Not now', style: 'cancel' },
             {
               text: 'Resume',
@@ -29,6 +30,6 @@ export async function startWorkout(router: AppRouter, routineId?: string): Promi
         // fall through to the generic message
       }
     }
-    Alert.alert("Couldn't start the workout", error instanceof Error ? error.message : 'Something went wrong');
+    showAlert("Couldn't start the workout", error instanceof Error ? error.message : 'Something went wrong');
   }
 }

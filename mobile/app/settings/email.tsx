@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, ScrollView, TouchableOpacity } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, TouchableOpacity } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
@@ -11,6 +11,7 @@ import { ApiError } from '@/lib/api';
 import { SettingsService } from '@/services/settingsService';
 import { useAuth } from '@/store/auth';
 
+import { showToast } from '@/components/ui/Dialog';
 // Two steps: the new address and your password, then the code sent to the new address
 export default function ChangeEmailScreen() {
   const router = useRouter();
@@ -56,7 +57,7 @@ export default function ChangeEmailScreen() {
     try {
       const { user: updated } = await SettingsService.changeEmail(email.trim().toLowerCase(), value);
       patchUser({ email: updated.email, emailVerified: true });
-      Alert.alert('Email changed', `Your account now uses ${updated.email}.`);
+      showToast(`Email changed. Your account now uses ${updated.email}.`);
       router.back();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Check your connection and try again.');

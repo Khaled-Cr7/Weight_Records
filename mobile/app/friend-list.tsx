@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,7 @@ import { SocialService } from '@/services/socialService';
 import type { FriendsOverview } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 // Everyone you are friends with, plus the requests you sent
 export default function Friends() {
   const router = useRouter();
@@ -40,7 +41,7 @@ export default function Friends() {
       await SocialService.removeRequest(userId);
       await load();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setBusyId(null);
     }

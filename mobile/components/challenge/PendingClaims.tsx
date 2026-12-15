@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { shortDate } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
+import { showAlert, showToast } from '@/components/ui/Dialog';
 function liftText(claim: PendingClaim): string {
   const { weightKg, reps } = claim.set;
   return weightKg > 0 ? `${formatWeight(weightKg)} x ${reps}` : `${reps} reps`;
@@ -42,11 +43,11 @@ export function PendingClaims({ challengeId, onChanged }: { challengeId?: string
     try {
       const result = await ChallengeService.confirmLift(item.challengeId, item.set.setId);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      Alert.alert(result.won ? 'You win!' : 'Lift confirmed', result.won ? `You were first to lift it in "${item.challengeName}".` : `Your ${liftText(item)} is on the leaderboard.`);
+      showToast(result.won ? `You win! You were first to lift it in "${item.challengeName}".` : `Lift confirmed. Your ${liftText(item)} is on the leaderboard.`);
       await load();
       onChanged?.();
     } catch (e) {
-      Alert.alert('Could not confirm', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Could not confirm', e instanceof ApiError ? e.message : 'Something went wrong');
       await load();
     } finally {
       setBusy(null);
@@ -60,7 +61,7 @@ export function PendingClaims({ challengeId, onChanged }: { challengeId?: string
       await load();
       onChanged?.();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
       setBusy(null);
     }

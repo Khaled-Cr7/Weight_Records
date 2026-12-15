@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -7,6 +7,7 @@ import { formatClock } from '@/lib/workoutFormat';
 import { WorkoutService } from '@/services/workoutService';
 import type { Workout } from '@/services/types/workout';
 
+import { showAlert } from '@/components/ui/Dialog';
 // Shows "Workout in progress" with a Resume button (nothing when there is no active workout)
 export function ActiveWorkoutBanner() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export function ActiveWorkoutBanner() {
   if (!workout) return null;
 
   const discard = () => {
-    Alert.alert('Discard this workout?', 'Everything you logged in it will be deleted.', [
+    showAlert('Discard this workout?', 'Everything you logged in it will be deleted.', [
       { text: 'Keep it', style: 'cancel' },
       {
         text: 'Discard',
@@ -46,7 +47,7 @@ export function ActiveWorkoutBanner() {
             await WorkoutService.remove(workout.id);
             setWorkout(null);
           } catch (e) {
-            Alert.alert("Couldn't discard the workout", e instanceof Error ? e.message : 'Something went wrong');
+            showAlert("Couldn't discard the workout", e instanceof Error ? e.message : 'Something went wrong');
           }
         },
       },

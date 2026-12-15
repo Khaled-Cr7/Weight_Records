@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -14,6 +14,7 @@ import type { ChallengeList } from '@/services/types/challenge';
 import { KIND_ORDER, KINDS } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 function SectionTitle({ text, count }: { text: string; count?: number }) {
   return (
     <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-3">
@@ -50,7 +51,7 @@ export default function Challenges() {
       else await ChallengeService.decline(id);
       await load();
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     }
   };
 

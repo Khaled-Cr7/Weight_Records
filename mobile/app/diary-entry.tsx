@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -14,6 +14,7 @@ import { NutritionService } from '@/services/nutritionService';
 import type { DiaryEntry, EntryUpdate, Meal } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
 export default function DiaryEntryScreen() {
@@ -108,14 +109,14 @@ export default function DiaryEntryScreen() {
     } catch (e) {
       const message = e instanceof ApiError ? e.message : 'Could not save the entry';
       setError(message);
-      Alert.alert('Error', message);
+      showAlert('Error', message);
     } finally {
       setSaving(false);
     }
   };
 
   const remove = () => {
-    Alert.alert('Delete entry', `Remove "${entry.name}" from your diary?`, [
+    showAlert('Delete entry', `Remove "${entry.name}" from your diary?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -125,7 +126,7 @@ export default function DiaryEntryScreen() {
             await NutritionService.remove(entry.id);
             router.back();
           } catch (e) {
-            Alert.alert('Error', e instanceof ApiError ? e.message : 'Could not delete the entry');
+            showAlert('Error', e instanceof ApiError ? e.message : 'Could not delete the entry');
           }
         },
       },

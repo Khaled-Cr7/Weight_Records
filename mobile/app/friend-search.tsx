@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, FlatList, View } from 'react-native';
+import { ActivityIndicator, FlatList, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ScreenHeader } from '@/components/ScreenHeader';
@@ -8,6 +8,7 @@ import { SocialService } from '@/services/socialService';
 import type { Relation, SearchResult } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 const LABEL: Record<Relation, string> = {
   self: '',
   friend: 'Friends',
@@ -62,7 +63,7 @@ export default function FriendSearch() {
         setRelation(user.id, 'friend');
       }
     } catch (e) {
-      Alert.alert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
+      showAlert('Error', e instanceof ApiError ? e.message : 'Something went wrong');
     }
   };
 

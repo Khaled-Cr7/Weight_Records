@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -11,6 +11,7 @@ import { carbsFromRemaining, fmtKcal, suggestMacros } from '@/lib/nutritionForma
 import { NutritionService } from '@/services/nutritionService';
 import { ApiError } from '@/lib/api';
 
+import { showAlert } from '@/components/ui/Dialog';
 const digits = (text: string) => text.replace(/[^0-9]/g, '');
 
 export default function NutritionGoals() {
@@ -71,7 +72,7 @@ export default function NutritionGoals() {
     } catch (e) {
       const message = e instanceof ApiError ? e.message : 'Could not save your goals';
       setError(message);
-      Alert.alert('Error', message);
+      showAlert('Error', message);
     } finally {
       setSaving(false);
     }

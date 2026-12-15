@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Image, ScrollView, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import { SET_STYLE } from '@/lib/setStyle';
 import { WorkoutService } from '@/services/workoutService';
 import type { Workout } from '@/services/types/workout';
 
+import { showAlert } from '@/components/ui/Dialog';
 function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <View className="mr-8">
@@ -52,7 +53,7 @@ export default function WorkoutSummaryScreen() {
 
   const confirmDelete = () => {
     if (!workout) return;
-    Alert.alert('Delete this workout?', 'It will be removed from your history. This cannot be undone.', [
+    showAlert('Delete this workout?', 'It will be removed from your history. This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',

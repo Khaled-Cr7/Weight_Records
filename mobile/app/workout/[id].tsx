@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Image, KeyboardAvoidingView, Modal, ScrollView, TouchableOpacity, Vibration, View } from 'react-native';
+import { ActivityIndicator, Animated, Image, KeyboardAvoidingView, Modal, ScrollView, TouchableOpacity, Vibration, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +15,7 @@ import { useExercisePicker } from '@/store/exercisePicker';
 import type { SetType } from '@/services/types/program';
 import type { Workout, WorkoutExercise, WorkoutSet } from '@/services/types/workout';
 
+import { showAlert } from '@/components/ui/Dialog';
 const TICK_W = 52;
 const SET_TYPE_ORDER: SetType[] = ['NORMAL', 'WARMUP', 'DROP'];
 
@@ -629,7 +630,7 @@ export default function WorkoutScreen() {
       runWorkoutRequest(() => WorkoutService.removeSet(workout.id, set.id), "Couldn't remove the set");
     };
     if (!set.isCompleted) return remove();
-    Alert.alert('Delete this completed set?', undefined, [
+    showAlert('Delete this completed set?', undefined, [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: remove },
     ]);
@@ -637,7 +638,7 @@ export default function WorkoutScreen() {
 
   const confirmRemoveExercise = (exercise: WorkoutExercise) => {
     if (!workout) return;
-    Alert.alert(`Remove ${exercise.exercise.name}?`, 'Its sets in this workout will be removed.', [
+    showAlert(`Remove ${exercise.exercise.name}?`, 'Its sets in this workout will be removed.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Remove',
@@ -661,7 +662,7 @@ export default function WorkoutScreen() {
   const openFinish = async () => {
     await flushNotes();
     if (completedCount === 0) {
-      Alert.alert('Nothing to save yet', 'Complete at least one set first, or discard the workout.');
+      showAlert('Nothing to save yet', 'Complete at least one set first, or discard the workout.');
       return;
     }
     setUpdateRoutine(true);
@@ -685,7 +686,7 @@ export default function WorkoutScreen() {
 
   const confirmDiscard = () => {
     if (!workout) return;
-    Alert.alert('Discard this workout?', 'Everything you logged in it will be deleted.', [
+    showAlert('Discard this workout?', 'Everything you logged in it will be deleted.', [
       { text: 'Keep training', style: 'cancel' },
       {
         text: 'Discard',
