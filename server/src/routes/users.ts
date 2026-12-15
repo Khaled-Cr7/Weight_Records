@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
-import { AVATAR_KEYS, blockedIdsFor, isBlockedEitherWay, publicUserSelect, relationBetween, UUID_RE, weekStreak } from "../lib/social.js";
+import { AVATAR_KEYS, BANNER_KEYS, blockedIdsFor, isBlockedEitherWay, publicUserSelect, relationBetween, UUID_RE, weekStreak } from "../lib/social.js";
 
 const router = Router();
 
@@ -49,9 +49,10 @@ const profileSchema = z.object({
   displayName: z.string().trim().max(40, "Name can be at most 40 characters").nullable().optional(),
   bio: z.string().trim().max(160, "Bio can be at most 160 characters").nullable().optional(),
   avatarKey: z.enum(AVATAR_KEYS as [string, ...string[]]).nullable().optional(),
+  bannerKey: z.enum(BANNER_KEYS as [string, ...string[]]).nullable().optional(),
 });
 
-// PATCH /api/users/me  { displayName?, bio?, avatarKey? }
+// PATCH /api/users/me  { displayName?, bio?, avatarKey?, bannerKey? }
 router.patch("/me", async (req, res) => {
   const parsed = profileSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -67,8 +68,9 @@ router.patch("/me", async (req, res) => {
         ...(data.displayName !== undefined ? { displayName: data.displayName || null } : {}),
         ...(data.bio !== undefined ? { bio: data.bio || null } : {}),
         ...(data.avatarKey !== undefined ? { avatarKey: data.avatarKey } : {}),
+        ...(data.bannerKey !== undefined ? { bannerKey: data.bannerKey } : {}),
       },
-      select: { id: true, username: true, displayName: true, avatarKey: true, bio: true },
+      select: { id: true, username: true, displayName: true, avatarKey: true, bannerKey: true, bio: true },
     });
     // Choosing another avatar removes the uploaded photo from the server
     if (data.avatarKey !== undefined) await prisma.avatarPhoto.deleteMany({ where: { userId: req.userId } });
@@ -115,7 +117,7 @@ router.post("/me/avatar", async (req, res) => {
     const user = await prisma.user.update({
       where: { id: me },
       data: { avatarKey: `photo:${Date.now().toString(36)}` },
-      select: { id: true, username: true, displayName: true, avatarKey: true, bio: true },
+      select: { id: true, username: true, displayName: true, avatarKey: true, bannerKey: true, bio: true },
     });
     res.json({ user });
   } catch (error) {
@@ -159,7 +161,7 @@ router.get("/:id", async (req, res) => {
 
     const user = await prisma.user.findFirst({
       where: { id, emailVerifiedAt: { not: null } },
-      select: { ...publicUserSelect, bio: true, createdAt: true },
+      select: { ...publicUserSelect, bannerKey: true, bio: true, createdAt: true },
     });
     if (!user) {
       res.status(404).json({ error: "User not found" });

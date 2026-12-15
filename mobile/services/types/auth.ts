@@ -7,6 +7,7 @@ export interface AuthUser {
   email: string;
   displayName: string | null;
   avatarKey: string | null;
+  bannerKey?: string | null; // colour of the profile banner (b1..b8)
   bio: string | null;
   emailVerified: boolean;
   createdAt: string;

@@ -7,6 +7,8 @@ export const AVATAR_KEYS = [
   ...["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"],
   ...Array.from({ length: 12 }, (_, i) => `p${i + 1}`),
 ];
+// b1-b8: the colours of the profile banner (b1, the app's blue, when none is chosen)
+export const BANNER_KEYS = ["b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8"];
 
 // What other people may see of a user
 export const publicUserSelect = {

@@ -16,6 +16,8 @@ model User {
   googleId     String? @unique @map("google_id") @db.VarChar(255)
   displayName  String? @map("display_name") @db.VarChar(100)
   avatarKey    String? @map("avatar_key") @db.VarChar(100)
+  // The colour of the banner at the top of the profile (b1..b8), shown to everyone who opens it
+  bannerKey    String? @map("banner_key") @db.VarChar(20)
   bio          String?
 
   // false hides the user from their friends' leaderboards

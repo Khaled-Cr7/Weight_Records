@@ -38,7 +38,7 @@ export interface ProfileStats {
 }
 
 export interface UserProfile {
-  user: PublicUser & { bio: string | null; createdAt: string };
+  user: PublicUser & { bio: string | null; createdAt: string; bannerKey?: string | null };
   relation: Relation;
   stats: ProfileStats | null; // only for yourself and friends
   sharedChallenges?: SharedChallenge[]; // challenges you and this friend have both joined
@@ -61,4 +61,5 @@ export interface ProfileEdit {
   displayName?: string;
   bio?: string;
   avatarKey?: string;
+  bannerKey?: string;
 }

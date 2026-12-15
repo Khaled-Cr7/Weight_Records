@@ -27,8 +27,8 @@ export const SocialService = {
     return user;
   },
 
-  updateMe: async (body: ProfileEdit): Promise<PublicUser & { bio: string | null }> => {
-    const { user } = await apiPatch<{ user: PublicUser & { bio: string | null } }>('/api/users/me', body);
+  updateMe: async (body: ProfileEdit): Promise<PublicUser & { bio: string | null; bannerKey?: string | null }> => {
+    const { user } = await apiPatch<{ user: PublicUser & { bio: string | null; bannerKey?: string | null } }>('/api/users/me', body);
     return user;
   },
 

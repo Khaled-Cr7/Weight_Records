@@ -18,6 +18,7 @@ export const userSelect = {
   email: true,
   displayName: true,
   avatarKey: true,
+  bannerKey: true,
   bio: true,
   emailVerifiedAt: true,
   passwordChangedAt: true,

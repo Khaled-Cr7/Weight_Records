@@ -14,6 +14,8 @@ import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
 import { C } from '@/lib/theme';
+import { LinearGradient } from 'expo-linear-gradient';
+import { BANNERS, BANNER_KEYS, bannerColors } from '@/lib/banner';
 export default function ProfileEdit() {
   const router = useRouter();
   const user = useAuth((state) => state.user);
@@ -21,6 +23,8 @@ export default function ProfileEdit() {
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [bio, setBio] = useState(user?.bio ?? '');
   const [avatarKey, setAvatarKey] = useState(user?.avatarKey ?? 'a1');
+  // Colour of the banner at the top of the profile, seen by everyone who opens it
+  const [bannerKey, setBannerKey] = useState(user?.bannerKey ?? 'b1');
   const [saving, setSaving] = useState(false);
   // A picture chosen from the gallery, uploaded when the profile is saved
   const [photo, setPhoto] = useState<{ uri: string; base64: string; mime: 'image/jpeg' | 'image/png' } | null>(null);
@@ -45,6 +49,7 @@ export default function ProfileEdit() {
       displayName.trim() !== (user.displayName ?? '') ||
       bio.trim() !== (user.bio ?? '') ||
       avatarKey !== (user.avatarKey ?? 'a1') ||
+      bannerKey !== (user.bannerKey ?? 'b1') ||
       onBoards !== savedOnBoards);
   usePreventRemove(changed && !saved, ({ data }) => {
     showAlert('Discard changes?', 'Your changes to your profile have not been saved.', [
@@ -86,9 +91,10 @@ export default function ProfileEdit() {
         displayName: displayName.trim(),
         bio: bio.trim(),
         ...(photo || isPhotoKey(key) ? {} : { avatarKey: key }),
+        bannerKey,
       });
       await LeaderboardService.setPrivacy(onBoards);
-      patchUser({ displayName: updated.displayName, bio: updated.bio, avatarKey: updated.avatarKey });
+      patchUser({ displayName: updated.displayName, bio: updated.bio, avatarKey: updated.avatarKey, bannerKey: updated.bannerKey });
       setSaved(true);
     } catch (e) {
       showAlert('Could not save', e instanceof ApiError ? e.message : 'Something went wrong');
@@ -104,8 +110,12 @@ export default function ProfileEdit() {
       <ScreenHeader title="Edit profile" />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          <View className="items-center">
-            <Avatar user={{ ...user, displayName: displayName || null }} avatarKey={avatarKey} photo={photo?.uri} size={96} />
+          {/* Preview: the banner and picture as they appear on the profile */}
+          <LinearGradient colors={bannerColors(bannerKey)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 96, borderRadius: 24 }} />
+          <View className="items-center" style={{ marginTop: -52 }}>
+            <View className="rounded-full p-1 bg-th-bg">
+              <Avatar user={{ ...user, displayName: displayName || null }} avatarKey={avatarKey} photo={photo?.uri} size={96} />
+            </View>
             <TouchableOpacity onPress={pickPhoto} activeOpacity={0.85} className="flex-row items-center mt-4 px-4 h-10 rounded-full bg-th-card2 border border-th-line3" style={{ gap: 6 }}>
               <Ionicons name="image-outline" size={18} color={C.accent} />
               <Text className="text-th-text2 font-semibold">Choose from gallery</Text>
@@ -139,6 +149,27 @@ export default function ProfileEdit() {
               />
             ))}
           </View>
+
+          <Text className="text-th-muted text-xs font-bold tracking-widest mt-6 mb-2">PROFILE BANNER</Text>
+          <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
+            {BANNER_KEYS.map((key) => {
+              const on = bannerKey === key;
+              return (
+                <TouchableOpacity key={key} onPress={() => setBannerKey(key)} activeOpacity={0.85} style={{ width: '25%', padding: 4 }}>
+                  <LinearGradient
+                    colors={bannerColors(key)}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={{ height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: on ? 3 : 0, borderColor: C.text }}
+                  >
+                    {on ? <Ionicons name="checkmark" size={20} color="#FFFFFF" /> : null}
+                  </LinearGradient>
+                  <Text className={`text-xs text-center mt-1 ${on ? 'text-th-text font-bold' : 'text-th-muted'}`}>{BANNERS[key].label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          <Text className="text-th-dim text-xs mt-1">Shown at the top of your profile, for everyone who opens it.</Text>
 
           <Text className="text-th-text2 text-sm font-semibold mt-8 mb-2">Username</Text>
           <View className="h-14 px-4 rounded-2xl bg-th-well border border-th-line flex-row items-center">
