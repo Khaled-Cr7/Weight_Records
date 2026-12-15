@@ -1,4 +1,4 @@
-import { Stack, useRouter, useSegments } from "expo-router";
+import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
 import "./globals.css";
 import { useEffect, useState }  from "react";
 import * as SplashScreen from 'expo-splash-screen';
@@ -8,7 +8,6 @@ import LoadingScreen from "./loading"
 import React from "react";
 import { LoadingProvider } from '@/context/LoadingContext';
 import { useAuth } from '@/store/auth';
-import { ThemeProvider, DarkTheme } from '@react-navigation/native';
 import { DialogHost } from '@/components/ui/Dialog';
 
 // The colour behind every screen. Without it a white page shows for a moment while going back.
@@ -70,7 +69,7 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
     <LoadingProvider>
     <SignedOutGuard />
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: SCREEN_BG } }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: SCREEN_BG } }}>
       {/* Note the parentheses here to match your folder name (tabs) */}
     <Stack.Screen name="(tabs)" />
     <Stack.Screen name="(auth)" />

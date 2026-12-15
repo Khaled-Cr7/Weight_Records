@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Switch, TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useNavigation, usePreventRemove, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { AVATAR_KEYS, Avatar, PICTURE_AVATARS, PICTURE_KEYS, avatarColor, isPhotoKey } from '@/components/Avatar';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -24,10 +24,38 @@ export default function ProfileEdit() {
   // A picture chosen from the gallery, uploaded when the profile is saved
   const [photo, setPhoto] = useState<{ uri: string; base64: string; mime: 'image/jpeg' | 'image/png' } | null>(null);
   const [onBoards, setOnBoards] = useState(true);
+  const [savedOnBoards, setSavedOnBoards] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const navigation = useNavigation();
 
   useEffect(() => {
-    LeaderboardService.getPrivacy().then(setOnBoards).catch(() => {});
+    LeaderboardService.getPrivacy()
+      .then((value) => {
+        setOnBoards(value);
+        setSavedOnBoards(value);
+      })
+      .catch(() => {});
   }, []);
+
+  // Leaving with unsaved changes (back button, swipe or the phone's back key) asks first
+  const changed =
+    !!user &&
+    (photo !== null ||
+      displayName.trim() !== (user.displayName ?? '') ||
+      bio.trim() !== (user.bio ?? '') ||
+      avatarKey !== (user.avatarKey ?? 'a1') ||
+      onBoards !== savedOnBoards);
+  usePreventRemove(changed && !saved, ({ data }) => {
+    showAlert('Discard changes?', 'Your changes to your profile have not been saved.', [
+      { text: 'Keep editing', style: 'cancel' },
+      { text: 'Discard', style: 'destructive', onPress: () => navigation.dispatch(data.action) },
+    ]);
+  });
+
+  // Go back once the save has gone through (after the leave check has been switched off)
+  useEffect(() => {
+    if (saved) router.back();
+  }, [saved, router]);
 
   if (!user) return null;
 
@@ -60,7 +88,7 @@ export default function ProfileEdit() {
       });
       await LeaderboardService.setPrivacy(onBoards);
       patchUser({ displayName: updated.displayName, bio: updated.bio, avatarKey: updated.avatarKey });
-      router.back();
+      setSaved(true);
     } catch (e) {
       showAlert('Could not save', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {

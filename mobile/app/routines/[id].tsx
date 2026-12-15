@@ -202,7 +202,7 @@ export default function RoutineScreen() {
               ) : (
                 <>
                   <Ionicons name="add-circle-outline" size={20} color="#0B1422" />
-                  <Text className="text-[#0B1422] font-bold">Add to my routines</Text>
+                  <Text className="text-[#0B1422] font-bold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Add to my routines</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -230,7 +230,7 @@ export default function RoutineScreen() {
           style={{ gap: 8 }}
         >
           <Ionicons name="copy-outline" size={18} color="#8CB5EC" />
-          <Text className="text-[#DCE6F4] font-semibold">{routine.isReadyMade ? 'Add to one of my programs' : 'Copy to My routines or a program'}</Text>
+          <Text className="text-[#DCE6F4] font-semibold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{routine.isReadyMade ? 'Add to one of my programs' : 'Copy to My routines or a program'}</Text>
         </TouchableOpacity>
 
         {/* Exercises */}

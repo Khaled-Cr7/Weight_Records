@@ -123,11 +123,18 @@ export default function SharedPreview() {
               onPress={save}
               disabled={busy}
               activeOpacity={0.8}
-              className={`min-h-14 py-3 px-4 rounded-2xl flex-row items-center justify-center ${saved ? 'bg-[#192C46] border border-[#3A5A80]' : 'bg-[#719AD1]'} ${busy ? 'opacity-50' : ''}`}
-              style={{ gap: 8 }}
+              className={`min-h-14 py-3 px-4 rounded-2xl items-center justify-center ${saved ? 'bg-[#192C46] border border-[#3A5A80]' : 'bg-[#719AD1]'} ${busy ? 'opacity-50' : ''}`}
             >
-              <Ionicons name="add-circle-outline" size={20} color={saved ? '#8CB5EC' : '#0B1422'} />
-              <Text className={`font-bold text-base flex-shrink ${saved ? 'text-[#DCE6F4]' : 'text-[#0B1422]'}`} numberOfLines={2}>
+              {/* One line of text with the icon inside it, made smaller if it does not fit. Some Samsung
+                  phones draw text wider than it was measured, which cut "Add to my library" short. */}
+              <Text
+                className={`w-full text-center font-bold text-base ${saved ? 'text-[#DCE6F4]' : 'text-[#0B1422]'}`}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
+              >
+                <Ionicons name="add-circle-outline" size={18} color={saved ? '#8CB5EC' : '#0B1422'} />
+                {'  '}
                 {busy ? 'Adding...' : saved ? 'Add another copy' : 'Add to my library'}
               </Text>
             </TouchableOpacity>

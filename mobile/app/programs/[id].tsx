@@ -245,7 +245,7 @@ export default function ProgramScreen() {
             ) : (
               <>
                 <Ionicons name="add-circle-outline" size={20} color="#0B1422" />
-                <Text className="text-[#0B1422] font-bold">Add to my programs</Text>
+                <Text className="text-[#0B1422] font-bold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Add to my programs</Text>
               </>
             )}
           </TouchableOpacity>
