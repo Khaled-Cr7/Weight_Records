@@ -18,6 +18,8 @@ import { listTime } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { useAuth } from '@/store/auth';
+import { friendsSeenAt, newlyAccepted } from '@/lib/friendUpdates';
 function Tile({
   title,
   hint,
@@ -63,6 +65,8 @@ export default function Social() {
   const [chatMenu, setChatMenu] = useState<ConversationItem | null>(null);
   const [challengeBadge, setChallengeBadge] = useState(0);
   const [activeChallenges, setActiveChallenges] = useState(0);
+  const [friendUpdates, setFriendUpdates] = useState(0);
+  const myId = useAuth((s) => s.user?.id);
 
   const loadChats = useCallback(async () => {
     try {
@@ -74,7 +78,10 @@ export default function Social() {
 
   const load = useCallback(async () => {
     try {
-      setData(await SocialService.overview());
+      const overview = await SocialService.overview();
+      setData(overview);
+      // Requests the user sent that were accepted since they last opened the friends list
+      if (myId) setFriendUpdates(newlyAccepted(overview, await friendsSeenAt(myId)).length);
       void loadChats();
       Promise.all([ChallengeService.list(), ChallengeService.pending()])
         .then(([list, pending]) => {
@@ -86,7 +93,7 @@ export default function Social() {
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load your friends');
     }
-  }, [loadChats]);
+  }, [loadChats, myId]);
 
   // Refresh when the tab opens, and keep the chat list fresh while it is showing
   useFocusEffect(
@@ -152,6 +159,11 @@ export default function Social() {
           </View>
           <TouchableOpacity onPress={() => router.push('/friend-list' as any)} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center mr-2">
             <Ionicons name="people" size={20} color="#8CB5EC" />
+            {friendUpdates > 0 ? (
+              <View className="absolute -top-1 -right-1 bg-[#E25C5C] min-w-[20px] h-5 px-1 rounded-full items-center justify-center border-2 border-[#0B1422]">
+                <Text className="text-white text-[10px] font-extrabold">{friendUpdates}</Text>
+              </View>
+            ) : null}
           </TouchableOpacity>
           <TouchableOpacity onPress={() => router.push('/friend-search')} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#719AD1] items-center justify-center">
             <Ionicons name="person-add" size={20} color="#0B1422" />

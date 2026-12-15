@@ -11,6 +11,9 @@ import type { FriendsOverview } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { useAuth } from '@/store/auth';
+import { friendsSeenAt, markFriendsSeen, newlyAccepted } from '@/lib/friendUpdates';
+import type { FriendRow } from '@/services/types/social';
 // Everyone you are friends with, plus the requests you sent
 export default function Friends() {
   const router = useRouter();
@@ -19,15 +22,24 @@ export default function Friends() {
   const [query, setQuery] = useState('');
   const [refreshing, setRefreshing] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [accepted, setAccepted] = useState<FriendRow[]>([]);
+  const myId = useAuth((s) => s.user?.id);
 
   const load = useCallback(async () => {
     try {
-      setData(await SocialService.overview());
+      const overview = await SocialService.overview();
+      setData(overview);
+      // Point out requests that were accepted since the list was last opened, then mark them as seen
+      if (myId) {
+        const fresh = newlyAccepted(overview, await friendsSeenAt(myId));
+        if (fresh.length > 0) setAccepted((prev) => [...prev, ...fresh.filter((f) => !prev.some((p) => p.user.id === f.user.id))]);
+        await markFriendsSeen(myId);
+      }
       setError('');
     } catch (e) {
       setError(e instanceof ApiError ? e.message : 'Could not load your friends');
     }
-  }, []);
+  }, [myId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -85,6 +97,15 @@ export default function Friends() {
           </View>
         ) : null}
 
+        {accepted.length > 0 ? (
+          <View className="bg-[#123A2E] border border-[#2E7D5B] rounded-2xl p-4 mb-4 flex-row items-center">
+            <Ionicons name="person-add" size={20} color="#5BD6A0" />
+            <Text className="text-[#DCF5EA] flex-1 ml-3">
+              {accepted.map((f) => f.user.displayName || f.user.username).join(', ')} accepted your friend request.
+            </Text>
+          </View>
+        ) : null}
+
         {data ? <Text className="text-[#91A5C0] text-xs font-semibold mb-3">{data.friends.length} {data.friends.length === 1 ? 'FRIEND' : 'FRIENDS'}</Text> : null}
 
         {data && data.friends.length === 0 ? (
@@ -101,6 +122,7 @@ export default function Friends() {
           <UserRow
             key={row.user.id}
             user={row.user}
+            subtitle={accepted.some((a) => a.user.id === row.user.id) ? 'New friend · accepted your request' : undefined}
             right={
               <TouchableOpacity
                 onPress={() => router.push({ pathname: '/messages/[userId]', params: { userId: row.user.id } } as any)}

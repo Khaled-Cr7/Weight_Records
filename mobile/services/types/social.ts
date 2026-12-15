@@ -12,6 +12,7 @@ export interface PublicUser {
 export interface FriendRow {
   user: PublicUser;
   since: string;
+  requestedByMe?: boolean; // true when this user sent the request that was accepted
 }
 
 export interface RequestRow {

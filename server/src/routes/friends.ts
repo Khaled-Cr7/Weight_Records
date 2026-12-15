@@ -19,6 +19,7 @@ const requestLimiter = rateLimit({
 const NOT_FOUND = "User not found";
 
 // GET /api/friends  -> { friends, incoming, outgoing }
+// requestedByMe on a friend lets the app tell the user that a request they sent was accepted
 router.get("/", async (req, res) => {
   try {
     const me = req.userId as string;
@@ -44,7 +45,7 @@ router.get("/", async (req, res) => {
     for (const row of rows) {
       const other = row.userA.id === me ? row.userB : row.userA;
       if (blocked.has(other.id)) continue;
-      if (row.status === "ACCEPTED") friends.push({ user: other, since: row.respondedAt ?? row.createdAt });
+      if (row.status === "ACCEPTED") friends.push({ user: other, since: row.respondedAt ?? row.createdAt, requestedByMe: row.requestedById === me });
       else if (row.requestedById === me) outgoing.push({ user: other, requestedAt: row.createdAt });
       else incoming.push({ user: other, requestedAt: row.createdAt });
     }

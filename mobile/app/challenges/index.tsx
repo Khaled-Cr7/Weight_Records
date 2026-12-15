@@ -6,7 +6,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { SmallButton } from '@/components/UserRow';
 import { ChallengeCard } from '@/components/challenge/ChallengeCard';
 import { PendingClaims } from '@/components/challenge/PendingClaims';
 import { ChallengeService } from '@/services/challengeService';
@@ -63,8 +62,9 @@ export default function Challenges() {
       <ScreenHeader
         title="Challenges"
         right={
-          <TouchableOpacity onPress={newChallenge} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#719AD1] items-center justify-center">
-            <Ionicons name="add" size={24} color="#0B1422" />
+          <TouchableOpacity onPress={newChallenge} activeOpacity={0.8} className="h-10 px-4 rounded-full bg-[#719AD1] flex-row items-center" style={{ gap: 4 }}>
+            <Ionicons name="add" size={20} color="#0B1422" />
+            <Text className="text-[#0B1422] font-bold">New</Text>
           </TouchableOpacity>
         }
       />
@@ -87,21 +87,42 @@ export default function Challenges() {
         {!data && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
         {error ? <Text className="text-[#F2A0A0] text-center mt-6">{error}</Text> : null}
 
+        {/* Invitations stand apart from the user's own challenges: their own colour, who sent them and clear buttons */}
         {data && data.invites.length > 0 ? (
-          <View className="mb-6">
-            <SectionTitle text="INVITES" count={data.invites.length} />
-            {data.invites.map((item) => (
-              <ChallengeCard
+          <View className="mb-6 rounded-3xl p-4" style={{ backgroundColor: '#2A2112', borderWidth: 1, borderColor: '#D08A22' }}>
+            <View className="flex-row items-center mb-3">
+              <Ionicons name="mail-unread" size={20} color="#F2B85C" />
+              <Text className="text-[#F8D9A6] font-extrabold text-base ml-2 flex-1">
+                {data.invites.length === 1 ? "You're invited to a challenge" : `You're invited to ${data.invites.length} challenges`}
+              </Text>
+            </View>
+            {data.invites.map((item, i) => (
+              <TouchableOpacity
                 key={item.id}
-                item={item}
                 onPress={() => open(item.id)}
-                right={
-                  <View className="flex-row ml-2">
-                    <SmallButton label="No" tone="ghost" onPress={() => answer(item.id, false)} />
-                    <SmallButton label="Join" onPress={() => answer(item.id, true)} />
-                  </View>
-                }
-              />
+                activeOpacity={0.85}
+                className={`bg-[#142238] rounded-2xl p-4 ${i > 0 ? 'mt-3' : ''}`}
+                style={{ borderWidth: 1, borderColor: '#5A4520' }}
+              >
+                <Text className="text-[#F2B85C] text-xs font-bold">
+                  From {item.creator.displayName || item.creator.username}
+                </Text>
+                <Text className="text-[#F1F5FB] font-extrabold text-lg mt-1" numberOfLines={1}>
+                  {item.name}
+                </Text>
+                <Text className="text-[#91A5C0] text-xs mt-1" numberOfLines={2}>
+                  {item.rule} · {item.memberCount} {item.memberCount === 1 ? 'person' : 'people'}
+                </Text>
+                <View className="flex-row mt-4" style={{ gap: 10 }}>
+                  <TouchableOpacity onPress={() => answer(item.id, false)} activeOpacity={0.85} className="flex-1 h-11 rounded-xl items-center justify-center bg-[#192C46] border border-[#263B55]">
+                    <Text className="text-[#DCE6F4] font-bold">Decline</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={() => answer(item.id, true)} activeOpacity={0.85} className="flex-1 h-11 rounded-xl items-center justify-center bg-[#F2B85C] flex-row" style={{ gap: 6 }}>
+                    <Ionicons name="checkmark" size={18} color="#2A2112" />
+                    <Text className="text-[#2A2112] font-extrabold">Join</Text>
+                  </TouchableOpacity>
+                </View>
+              </TouchableOpacity>
             ))}
           </View>
         ) : null}
