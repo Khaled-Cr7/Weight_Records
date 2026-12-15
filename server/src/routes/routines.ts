@@ -47,10 +47,13 @@ async function denyProgramTarget(res: Response, programId: string, userId: strin
 }
 
 // GET /api/routines  -> the user's own routines that are not inside a program
+// With ?all=1 the routines inside the user's programs are included too, each with its program,
+// so a routine can be picked from anywhere and reused in another program.
 router.get("/", async (req, res) => {
   try {
+    const all = req.query.all === "1";
     const rows = await prisma.routine.findMany({
-      where: { ownerId: req.userId as string, programId: null, deletedAt: null },
+      where: { ownerId: req.userId as string, deletedAt: null, ...(all ? { OR: [{ programId: null }, { program: { deletedAt: null } }] } : { programId: null }) },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
       select: {
         id: true,
@@ -59,6 +62,7 @@ router.get("/", async (req, res) => {
         imageKey: true,
         updatedAt: true,
         _count: { select: { exercises: true } },
+        ...(all ? { program: { select: { id: true, name: true } } } : {}),
       },
     });
 

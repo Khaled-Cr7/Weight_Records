@@ -49,6 +49,12 @@ export const RoutineService = {
     return routines;
   },
 
+  // Every routine of the user, including those inside their programs (with the program's name)
+  listAll: async (): Promise<(RoutineSummary & { program?: { id: string; name: string } | null })[]> => {
+    const { routines } = await apiGet<{ routines: (RoutineSummary & { program?: { id: string; name: string } | null })[] }>('/api/routines', { all: '1' });
+    return routines;
+  },
+
   getById: (id: string): Promise<Routine> => {
     return apiGet<Routine>(`/api/routines/${encodeURIComponent(id)}`);
   },

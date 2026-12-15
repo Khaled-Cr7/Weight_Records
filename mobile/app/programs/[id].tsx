@@ -14,6 +14,7 @@ import { ProgramService } from '@/services/programService';
 import type { ProgramDetail } from '@/services/types/program';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { AddExistingRoutineSheet } from '@/components/RoutineCopySheets';
 const MAX_THUMBS = 4;
 const ACCENTS = ['#719AD1', '#8CB5EC', '#5E86BD', '#A3C4F0']; // one per routine card, repeating
 
@@ -28,6 +29,7 @@ export default function ProgramScreen() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState('');
+  const [addingExisting, setAddingExisting] = useState(false);
 
   // Loads when the screen opens and again when we come back to it (after editing a routine, say)
   const load = useCallback(() => {
@@ -417,20 +419,38 @@ export default function ProgramScreen() {
           );
         })}
 
-        {/* New routine inside this program */}
+        {/* Add a routine: build a new one, or reuse one the user already has (from My routines or another program) */}
         {isOwner && (
-          <TouchableOpacity
-            onPress={() =>
-              router.push({ pathname: '/routine-editor', params: { programId: program.id } } as any)
-            }
-            activeOpacity={0.85}
-            className="h-12 rounded-xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2 mt-1"
-          >
-            <Ionicons name="add-circle-outline" size={20} color="#8CB5EC" />
-            <Text className="text-[#8CB5EC] font-bold">Add routine</Text>
-          </TouchableOpacity>
+          <View className="flex-row mt-1" style={{ gap: 10 }}>
+            <TouchableOpacity
+              onPress={() => router.push({ pathname: '/routine-editor', params: { programId: program.id } } as any)}
+              activeOpacity={0.85}
+              className="flex-1 h-12 rounded-xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2"
+            >
+              <Ionicons name="add-circle-outline" size={20} color="#8CB5EC" />
+              <Text className="text-[#8CB5EC] font-bold">New routine</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => setAddingExisting(true)}
+              activeOpacity={0.85}
+              className="flex-1 h-12 rounded-xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2"
+            >
+              <Ionicons name="copy-outline" size={18} color="#8CB5EC" />
+              <Text className="text-[#8CB5EC] font-bold">Add existing</Text>
+            </TouchableOpacity>
+          </View>
         )}
       </ScrollView>
+
+      {isOwner ? (
+        <AddExistingRoutineSheet
+          visible={addingExisting}
+          programId={program.id}
+          programName={program.name}
+          onClose={() => setAddingExisting(false)}
+          onAdded={() => load()}
+        />
+      ) : null}
 
       <NameModal
         visible={editing}

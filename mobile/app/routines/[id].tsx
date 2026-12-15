@@ -18,6 +18,7 @@ import type { Routine } from '@/services/types/program';
 
 import { showAlert } from '@/components/ui/Dialog';
 import { ZoomableImage } from '@/components/ImageViewer';
+import { CopyRoutineSheet } from '@/components/RoutineCopySheets';
 function Stat({ value, label, color }: { value: number; label: string; color: string }) {
   return (
     <View className="mr-6">
@@ -38,6 +39,7 @@ export default function RoutineScreen() {
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState('');
+  const [copying, setCopying] = useState(false);
 
   // Loads when the screen opens and again when we come back to it (after editing)
   const load = useCallback(() => {
@@ -219,6 +221,18 @@ export default function RoutineScreen() {
 
         {actionError && <Text className="text-[#F2A0A0] text-xs text-center mt-3">{actionError}</Text>}
 
+        {/* Reuse this routine elsewhere: My routines or any of the user's programs */}
+        <TouchableOpacity
+          onPress={() => setCopying(true)}
+          disabled={busy}
+          activeOpacity={0.85}
+          className="flex-row items-center justify-center mt-3 h-11 rounded-xl bg-[#142238] border border-[#263B55]"
+          style={{ gap: 8 }}
+        >
+          <Ionicons name="copy-outline" size={18} color="#8CB5EC" />
+          <Text className="text-[#DCE6F4] font-semibold">{routine.isReadyMade ? 'Add to one of my programs' : 'Copy to My routines or a program'}</Text>
+        </TouchableOpacity>
+
         {/* Exercises */}
         <SectionTitle title="Exercises" hint="Tap one to see how to do it and your history." />
 
@@ -296,6 +310,7 @@ export default function RoutineScreen() {
           );
         })}
       </ScrollView>
+      <CopyRoutineSheet visible={copying} routineId={routine.id} routineName={routine.name} onClose={() => setCopying(false)} />
     </SafeAreaView>
   );
 }
