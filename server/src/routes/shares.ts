@@ -238,6 +238,7 @@ router.get("/:id", async (req, res) => {
 });
 
 // POST /api/shares/:id/save  -> adds a copy to the recipient's own library -> { kind, id }
+// It can be saved again later (for example after the first copy was deleted); each save makes a new copy.
 router.post("/:id/save", async (req, res) => {
   try {
     const me = req.userId as string;
@@ -246,11 +247,6 @@ router.post("/:id/save", async (req, res) => {
       res.status(404).json({ error: "Shared item not found" });
       return;
     }
-    if (share.savedAt) {
-      res.status(409).json({ error: "You already added this to your library" });
-      return;
-    }
-
     const snapshot = share.snapshot as unknown as Snapshot;
 
     // Skip exercises that no longer exist in the library
@@ -329,7 +325,7 @@ router.post("/:id/save", async (req, res) => {
       createdId = routine.id;
     }
 
-    // Only one request can win the "not saved yet" check
+    // savedAt keeps the time of the first save (shown as "saved" in the chat)
     await prisma.share.updateMany({ where: { id: share.id, savedAt: null }, data: { savedAt: new Date() } });
 
     res.status(201).json({ kind: share.kind, id: createdId });

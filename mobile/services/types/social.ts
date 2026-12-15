@@ -41,6 +41,15 @@ export interface UserProfile {
   user: PublicUser & { bio: string | null; createdAt: string };
   relation: Relation;
   stats: ProfileStats | null; // only for yourself and friends
+  sharedChallenges?: SharedChallenge[]; // challenges you and this friend have both joined
+}
+
+export interface SharedChallenge {
+  id: string;
+  name: string;
+  kind: import('./challenge').ChallengeKind;
+  endAt: string;
+  ended: boolean;
 }
 
 export interface BlockedRow {

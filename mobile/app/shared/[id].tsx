@@ -1,4 +1,5 @@
 import React, { useCallback, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, ScrollView, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -10,7 +11,7 @@ import type { SharedExercise, SharedSet, SharePreview } from '@/services/types/s
 import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
-import { showAlert } from '@/components/ui/Dialog';
+import { showAlert, showToast } from '@/components/ui/Dialog';
 function setText(set: SharedSet): string {
   const reps = set.repMode === 'RANGE' ? `${set.targetRepsMin}-${set.targetRepsMax}` : `${set.targetReps}`;
   return set.targetWeightKg ? `${formatWeight(set.targetWeightKg)} x ${reps}` : `${reps} reps`;
@@ -59,6 +60,7 @@ export default function SharedPreview() {
       const result = await ShareService.save(share.id);
       setCreated(result);
       setShare({ ...share, saved: true });
+      showToast('Added to your library');
     } catch (e) {
       showAlert('Could not add it', e instanceof ApiError ? e.message : 'Something went wrong');
     } finally {
@@ -104,25 +106,32 @@ export default function SharedPreview() {
         ))}
 
         {!share.isMine ? (
-          saved ? (
-            <View className="mt-6">
-              <Text className="text-[#5BD6A0] font-semibold text-center">Added to your library</Text>
-              {created ? (
-                <TouchableOpacity onPress={open} activeOpacity={0.8} className="h-14 rounded-2xl bg-[#719AD1] items-center justify-center mt-3">
-                  <Text className="text-[#0B1422] font-bold text-base">Open</Text>
-                </TouchableOpacity>
-              ) : null}
-            </View>
-          ) : (
+          <View className="mt-6">
+            {saved ? (
+              <View className="flex-row items-center justify-center mb-3" style={{ gap: 6 }}>
+                <Ionicons name="checkmark-circle" size={18} color="#5BD6A0" />
+                <Text className="text-[#5BD6A0] font-semibold">{created ? 'Added to your library' : 'You have added this before'}</Text>
+              </View>
+            ) : null}
+            {created ? (
+              <TouchableOpacity onPress={open} activeOpacity={0.8} className="min-h-14 py-3 rounded-2xl bg-[#719AD1] items-center justify-center mb-3">
+                <Text className="text-[#0B1422] font-bold text-base">Open</Text>
+              </TouchableOpacity>
+            ) : null}
+            {/* Can be added again, for example after the first copy was deleted */}
             <TouchableOpacity
               onPress={save}
               disabled={busy}
               activeOpacity={0.8}
-              className={`h-14 rounded-2xl bg-[#719AD1] items-center justify-center mt-6 ${busy ? 'opacity-50' : ''}`}
+              className={`min-h-14 py-3 px-4 rounded-2xl flex-row items-center justify-center ${saved ? 'bg-[#192C46] border border-[#3A5A80]' : 'bg-[#719AD1]'} ${busy ? 'opacity-50' : ''}`}
+              style={{ gap: 8 }}
             >
-              <Text className="text-[#0B1422] font-bold text-base">{busy ? 'Adding...' : 'Add to my library'}</Text>
+              <Ionicons name="add-circle-outline" size={20} color={saved ? '#8CB5EC' : '#0B1422'} />
+              <Text className={`font-bold text-base flex-shrink ${saved ? 'text-[#DCE6F4]' : 'text-[#0B1422]'}`} numberOfLines={2}>
+                {busy ? 'Adding...' : saved ? 'Add another copy' : 'Add to my library'}
+              </Text>
             </TouchableOpacity>
-          )
+          </View>
         ) : null}
 
       </ScrollView>

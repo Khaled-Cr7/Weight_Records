@@ -9,6 +9,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { Avatar } from '@/components/Avatar';
 import { ProfileStats } from '@/components/ProfileStats';
+import { KINDS, timeLeft } from '@/lib/challengeFormat';
 import { SocialService } from '@/services/socialService';
 import type { Relation, UserProfile } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
@@ -127,6 +128,32 @@ export default function UserProfileScreen() {
             </View>
           )}
         </View>
+
+        {relation === 'friend' && profile.sharedChallenges && profile.sharedChallenges.length > 0 ? (
+          <View className="mt-6">
+            <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-3">CHALLENGES TOGETHER ({profile.sharedChallenges.length})</Text>
+            {profile.sharedChallenges.map((c) => {
+              const look = KINDS[c.kind];
+              return (
+                <TouchableOpacity
+                  key={c.id}
+                  onPress={() => router.push({ pathname: '/challenges/[id]', params: { id: c.id } } as any)}
+                  activeOpacity={0.85}
+                  className={`flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl p-3 mb-2 ${c.ended ? 'opacity-60' : ''}`}
+                >
+                  <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name={look.icon} size={20} color="#FFFFFF" />
+                  </LinearGradient>
+                  <View className="flex-1 ml-3">
+                    <Text className="text-[#F1F5FB] font-bold" numberOfLines={1}>{c.name}</Text>
+                    <Text style={{ color: look.accent }} className="text-xs font-semibold mt-0.5">{c.ended ? 'Finished' : timeLeft(c.endAt)}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : null}
 
         <View className="mt-4">
           {relation === 'none' ? <Action label="Add friend" disabled={busy} onPress={() => run(() => SocialService.sendRequest(user.id))} /> : null}

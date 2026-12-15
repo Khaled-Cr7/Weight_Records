@@ -184,7 +184,27 @@ router.get("/:id", async (req, res) => {
       };
     }
 
-    res.json({ user, relation, stats });
+    // Challenges both users have joined, so a friend's profile shows what they do together
+    let sharedChallenges: { id: string; name: string; kind: string; endAt: Date; ended: boolean }[] = [];
+    if (relation === "friend") {
+      const rows = await prisma.challenge.findMany({
+        where: {
+          AND: [
+            { members: { some: { userId: me, status: "JOINED" } } },
+            { members: { some: { userId: id, status: "JOINED" } } },
+          ],
+        },
+        select: { id: true, name: true, kind: true, endAt: true, endedAt: true },
+        orderBy: { endAt: "desc" },
+        take: 20,
+      });
+      const now = Date.now();
+      sharedChallenges = rows
+        .map((c) => ({ id: c.id, name: c.name, kind: c.kind, endAt: c.endAt, ended: c.endedAt !== null || c.endAt.getTime() <= now }))
+        .sort((a, b) => Number(a.ended) - Number(b.ended));
+    }
+
+    res.json({ user, relation, stats, sharedChallenges });
   } catch (error) {
     console.error("GET /api/users/:id failed:", error);
     res.status(500).json({ error: "Could not load this profile" });
