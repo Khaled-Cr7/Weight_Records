@@ -1196,7 +1196,8 @@ export default function WorkoutScreen() {
             onClose={() => setPickFor(null)}
             onPick={(value) => {
               if (pickSet) pickValue(pickSet, field, value);
-              setPickFor(null);
+              // After the weight, the reps grid opens straight away, so a set takes one less tap
+              setPickFor(field === 'weight' && pickFor ? { ...pickFor, field: 'reps' } : null);
             }}
           />
         );

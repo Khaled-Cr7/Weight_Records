@@ -85,9 +85,11 @@ export default function Training() {
           <TouchableOpacity
             onPress={() => router.push('/workout/history' as any)}
             activeOpacity={0.8}
-            className="w-11 h-11 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
+            accessibilityLabel="Workout history"
+            className="h-11 px-4 rounded-full bg-[#142238] border border-[#3A5A80] flex-row items-center gap-2"
           >
-            <Ionicons name="time-outline" size={20} color="#8CB5EC" />
+            <Ionicons name="time-outline" size={19} color="#8CB5EC" />
+            <Text className="text-[#DCE6F4] font-semibold">History</Text>
           </TouchableOpacity>
         </View>
 
