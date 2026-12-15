@@ -21,6 +21,12 @@ export const SocialService = {
 
   profile: (id: string): Promise<UserProfile> => apiGet<UserProfile>(`/api/users/${enc(id)}`),
 
+  // Sets a picture from the phone's gallery as the avatar
+  uploadAvatar: async (image: string, mime: 'image/jpeg' | 'image/png'): Promise<PublicUser & { bio: string | null }> => {
+    const { user } = await apiPost<{ user: PublicUser & { bio: string | null } }>('/api/users/me/avatar', { image, mime });
+    return user;
+  },
+
   updateMe: async (body: ProfileEdit): Promise<PublicUser & { bio: string | null }> => {
     const { user } = await apiPatch<{ user: PublicUser & { bio: string | null } }>('/api/users/me', body);
     return user;

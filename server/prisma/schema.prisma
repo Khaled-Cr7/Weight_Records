@@ -30,6 +30,7 @@ model User {
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   settings   UserSettings?
+  avatarPhoto AvatarPhoto?
   emailCodes EmailCode[]
 
   programs        Program[]        @relation("UserPrograms")
@@ -693,4 +694,15 @@ model AiFoodChoice {
 
   @@unique([userId, phraseKey])
   @@map("ai_food_choices")
+}
+// A profile photo the user uploaded (shown when avatar_key starts with "photo")
+model AvatarPhoto {
+  userId    String   @id @map("user_id") @db.Uuid
+  mime      String   @db.VarChar(30)
+  data      Bytes
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("avatar_photos")
 }

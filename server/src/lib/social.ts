@@ -1,7 +1,12 @@
 import { prisma } from "./prisma.js";
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export const AVATAR_KEYS = ["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"];
+// a1-a8: a colour with the user's initials; p1-p12: ready-made sport pictures.
+// An uploaded photo is stored as "photo:<version>" and can only be set by POST /api/users/me/avatar.
+export const AVATAR_KEYS = [
+  ...["a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8"],
+  ...Array.from({ length: 12 }, (_, i) => `p${i + 1}`),
+];
 
 // What other people may see of a user
 export const publicUserSelect = {

@@ -70,10 +70,80 @@ router.patch("/me", async (req, res) => {
       },
       select: { id: true, username: true, displayName: true, avatarKey: true, bio: true },
     });
+    // Choosing another avatar removes the uploaded photo from the server
+    if (data.avatarKey !== undefined) await prisma.avatarPhoto.deleteMany({ where: { userId: req.userId } });
     res.json({ user });
   } catch (error) {
     console.error("PATCH /api/users/me failed:", error);
     res.status(500).json({ error: "Could not save your profile" });
+  }
+});
+
+const MAX_PHOTO_BYTES = 3 * 1024 * 1024;
+const photoSchema = z.object({ image: z.string().min(100), mime: z.enum(["image/jpeg", "image/png"]) });
+
+// Checks the first bytes, so only real JPEG or PNG pictures are stored
+function looksLike(mime: string, data: Buffer): boolean {
+  if (mime === "image/jpeg") return data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff;
+  return data.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
+}
+
+// POST /api/users/me/avatar  { image: base64, mime }  -> sets an uploaded photo as the avatar
+router.post("/me/avatar", async (req, res) => {
+  const parsed = photoSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Choose a JPEG or PNG picture" });
+    return;
+  }
+  const data = Buffer.from(parsed.data.image, "base64");
+  if (data.length > MAX_PHOTO_BYTES) {
+    res.status(413).json({ error: "That picture is too large. Choose one under 3 MB." });
+    return;
+  }
+  if (!looksLike(parsed.data.mime, data)) {
+    res.status(400).json({ error: "That file is not a picture" });
+    return;
+  }
+  try {
+    const me = req.userId as string;
+    await prisma.avatarPhoto.upsert({
+      where: { userId: me },
+      create: { userId: me, mime: parsed.data.mime, data },
+      update: { mime: parsed.data.mime, data },
+    });
+    // The version in the key makes the app load the new picture instead of a cached one
+    const user = await prisma.user.update({
+      where: { id: me },
+      data: { avatarKey: `photo:${Date.now().toString(36)}` },
+      select: { id: true, username: true, displayName: true, avatarKey: true, bio: true },
+    });
+    res.json({ user });
+  } catch (error) {
+    console.error("POST /api/users/me/avatar failed:", error);
+    res.status(500).json({ error: "Could not save the picture" });
+  }
+});
+
+// GET /api/users/:id/avatar  -> the user's uploaded photo (not shown to people who blocked each other)
+router.get("/:id/avatar", async (req, res) => {
+  try {
+    const me = req.userId as string;
+    const id = req.params.id;
+    if (!UUID_RE.test(id) || (id !== me && (await isBlockedEitherWay(me, id)))) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    const photo = await prisma.avatarPhoto.findUnique({ where: { userId: id }, select: { mime: true, data: true } });
+    if (!photo) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    res.setHeader("Content-Type", photo.mime);
+    res.setHeader("Cache-Control", "private, max-age=86400");
+    res.send(Buffer.from(photo.data));
+  } catch (error) {
+    console.error("GET /api/users/:id/avatar failed:", error);
+    res.status(500).json({ error: "Could not load the picture" });
   }
 });
 

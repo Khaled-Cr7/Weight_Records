@@ -45,6 +45,11 @@ export function apiBaseUrl(): string {
   return getBaseUrl();
 }
 
+// Headers for loading a protected picture (an uploaded profile photo) with <Image>
+export function authHeaders(): Record<string, string> {
+  return authToken ? { Authorization: `Bearer ${authToken}` } : {};
+}
+
 export function setAuthToken(token: string | null) {
   authToken = token;
 }

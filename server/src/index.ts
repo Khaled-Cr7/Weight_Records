@@ -31,6 +31,8 @@ const PORT = Number(process.env.PORT) || 3000;
 
 // Middleware
 app.use(cors());
+// A profile photo is larger than the default 100 kB limit
+app.use("/api/users/me/avatar", express.json({ limit: "4mb" }));
 app.use(express.json());
 
 app.use("/api/auth/google", googleAuthRouter);
