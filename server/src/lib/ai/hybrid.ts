@@ -112,7 +112,12 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
         unit = same.unit;
       }
     }
-    items.push({ ...item, quantity, unit: quantity === null ? null : unit ?? "count" });
+    // "You said": the person's own words for this food, from the end of the previous food to the end of this one
+    const own = text
+      .slice(windowStart, at.end)
+      .replace(/^[\s,;.:!-]*(?:(?:and|with|plus|then|also|&|i|i'm|im|just|had|have|ate|eaten|got|grabbed|drank|like|honestly|so|ok|okay|bro|lol|for|breakfast|lunch|dinner|snack|was|were|today|this|morning|last|night)\b[\s,:;.-]*)*/i, "")
+      .trim();
+    items.push({ ...item, raw: own.length >= 2 && own.length <= 80 ? own : item.raw, quantity, unit: quantity === null ? null : unit ?? "count" });
   });
   // The model sometimes drops a kind or cooking word the rules kept ("skim milk" -> milk, "a scrambled egg" -> egg): put it back
   for (let k = 0; k < items.length; k++) {

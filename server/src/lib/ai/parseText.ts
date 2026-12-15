@@ -290,7 +290,7 @@ export function itemFromModel(food: string, quantity: number | null, unit: Unit 
   if (tokens.length === 0) return null;
   const amount = quantity !== null && quantity > 0 ? quantity : null;
   return {
-    raw: [amount ?? "", amount !== null ? unit ?? "" : "", food].filter((x) => x !== "").join(" "),
+    raw: [amount ?? "", amount !== null && unit && unit !== "count" ? unit.replace("_", " ") : "", food].filter((x) => x !== "").join(" "),
     phrase: rest || cleaned,
     tokens,
     states,

@@ -266,7 +266,8 @@ export async function resolveChecked(userId: string, text: string, item: ParsedI
   const base = { fit: v.fit, judged: true, judgeMs: v.ms, calls: v.calls };
   if (v.pick === 0) {
     // Rejected: nothing is chosen, the person picks from the best rows
-    return { ...rules, ...base, chosen: null, reason: null, alternatives: [...customAlts, ...others].slice(0, 8), relaxed: true };
+    // The first guess was turned down, so it goes last; the rest keep their order (best fit to the words first)
+    return { ...rules, ...base, chosen: null, reason: null, alternatives: [...customAlts, ...others.slice(1), others[0]].slice(0, 8), relaxed: true };
   }
   const chosen = rows[v.pick - 1];
   // They named a brand and this is not its item: at best a stand-in, so they are asked to check it

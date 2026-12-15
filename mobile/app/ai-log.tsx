@@ -372,7 +372,7 @@ export default function AiLog() {
         visible={changing !== null}
         title={changingRow?.food ? `Change “${changingRow.item.phrase}”` : `Find “${changingRow?.item.phrase ?? ''}”`}
         alternatives={(changingRow?.item.alternatives ?? []).filter((a) => a.id !== changingRow?.food?.id)}
-        initialQuery={changingRow && !changingRow.food ? changingRow.item.phrase : ''}
+        initialQuery={changingRow && !changingRow.food && changingRow.item.alternatives.length === 0 ? changingRow.item.phrase : ''}
         onPick={pick}
         onClose={() => setChanging(null)}
       />
