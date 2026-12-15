@@ -15,7 +15,7 @@ import type { UserSettings } from '@/services/types/auth';
 import { useAuth } from '@/store/auth';
 
 import { showAlert } from '@/components/ui/Dialog';
-import { C, backgroundLabel, useTheme } from '@/lib/theme';
+import { C, useTheme } from '@/lib/theme';
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const DEFAULTS: UserSettings = { weightUnit: 'KG', defaultRestSeconds: 90, weeklyWorkoutGoal: 3 };
@@ -130,7 +130,6 @@ export default function SettingsScreen() {
     ]);
 
   const mode = useTheme((state) => state.mode);
-  const background = useTheme((state) => state.background);
 
   if (!user) return null;
 
@@ -147,8 +146,8 @@ export default function SettingsScreen() {
         <Section title="APPEARANCE">
           <Row
             icon={mode === 'dark' ? 'moon-outline' : 'sunny-outline'}
-            label="Theme and background"
-            value={`${mode === 'dark' ? 'Dark' : 'Light'} · ${backgroundLabel(mode, background)}`}
+            label="Theme"
+            value={mode === 'dark' ? 'Dark' : 'Light'}
             onPress={() => router.push('/settings/appearance' as any)}
             last
           />

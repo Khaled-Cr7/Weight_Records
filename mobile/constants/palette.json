@@ -215,55 +215,5 @@
     "#17294A": "sel2",
     "#3A1F27": "redbg2",
     "#344C66": "line2"
-  },
-  "backgrounds": {
-    "navy": {
-      "label": "Navy",
-      "dark": "#0B1422",
-      "light": "#EEF2F7",
-      "lightLabel": "Mist"
-    },
-    "black": {
-      "label": "Black",
-      "dark": "#05070B",
-      "light": "#FFFFFF",
-      "lightLabel": "White"
-    },
-    "slate": {
-      "label": "Slate",
-      "dark": "#15181E",
-      "light": "#F1F2F4",
-      "lightLabel": "Grey"
-    },
-    "forest": {
-      "label": "Forest",
-      "dark": "#0A1A15",
-      "light": "#EAF5EF",
-      "lightLabel": "Forest"
-    },
-    "plum": {
-      "label": "Plum",
-      "dark": "#180F24",
-      "light": "#F4EEF9",
-      "lightLabel": "Plum"
-    },
-    "ocean": {
-      "label": "Ocean",
-      "dark": "#04192B",
-      "light": "#E6F2FA",
-      "lightLabel": "Ocean"
-    },
-    "wine": {
-      "label": "Wine",
-      "dark": "#1F0D13",
-      "light": "#F9ECEF",
-      "lightLabel": "Wine"
-    },
-    "sand": {
-      "label": "Sand",
-      "dark": "#1B170F",
-      "light": "#F7F2E8",
-      "lightLabel": "Sand"
-    }
   }
 }

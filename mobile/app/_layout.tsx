@@ -63,20 +63,19 @@ export default function RootLayout() {
 
 
   const mode = useTheme((state) => state.mode);
-  const background = useTheme((state) => state.background);
-  const colourVars = useMemo(() => themeVars(mode, background), [mode, background]);
+  const colourVars = useMemo(() => themeVars(mode), [mode]);
   // The colour behind every screen. Without it a white page shows for a moment while going back.
   const navTheme = useMemo(() => {
     const base = mode === 'dark' ? DarkTheme : DefaultTheme;
     return { ...base, colors: { ...base.colors, background: C.bg, card: C.bg } };
-  }, [mode, background]);
+  }, [mode]);
 
   // Show the loader while the app is doing its initial setup
   if (!isReady) return <LoadingScreen />;
 
   return (
     // key: a new theme draws every screen again, so colours set in code (C.<name>) change too
-    <View key={`${mode}-${background}`} style={[{ flex: 1, backgroundColor: C.bg }, colourVars]}>
+    <View key={mode} style={[{ flex: 1, backgroundColor: C.bg }, colourVars]}>
     <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     <ThemeProvider value={navTheme}>
     <LoadingProvider>
