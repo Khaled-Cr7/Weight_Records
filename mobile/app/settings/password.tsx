@@ -39,14 +39,14 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScreenHeader title="Change password" />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
           <CustomInput label="Current password" placeholder="Your current password" value={current} onChangeText={setCurrent} secureTextEntery />
           <CustomInput label="New password" placeholder="At least 8 characters" value={next} onChangeText={setNext} secureTextEntery />
           <CustomInput label="Repeat new password" placeholder="Type it again" value={repeat} onChangeText={setRepeat} secureTextEntery />
-          {error ? <Text className="text-[#F2A0A0]">{error}</Text> : null}
+          {error ? <Text className="text-th-red">{error}</Text> : null}
           <CustomButton title="Change password" onPress={submit} isLoading={saving} />
         </ScrollView>
       </KeyboardAvoidingView>

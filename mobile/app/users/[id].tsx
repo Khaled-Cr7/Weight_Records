@@ -15,10 +15,11 @@ import type { Relation, UserProfile } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 function Action({ label, onPress, tone = 'primary', disabled }: { label: string; onPress: () => void; tone?: 'primary' | 'ghost' | 'danger'; disabled?: boolean }) {
   const style =
-    tone === 'primary' ? 'bg-[#719AD1]' : tone === 'danger' ? 'bg-[#142238] border border-[#7A3B3B]' : 'bg-[#192C46] border border-[#344C66]';
-  const text = tone === 'primary' ? 'text-[#0B1422]' : tone === 'danger' ? 'text-[#F2A0A0]' : 'text-[#DCE6F4]';
+    tone === 'primary' ? 'bg-th-primary' : tone === 'danger' ? 'bg-th-card border border-[#7A3B3B]' : 'bg-th-card2 border border-th-line2';
+  const text = tone === 'primary' ? 'text-th-ink' : tone === 'danger' ? 'text-th-red' : 'text-th-text2';
   return (
     <TouchableOpacity
       onPress={onPress}
@@ -81,10 +82,10 @@ export default function UserProfileScreen() {
 
   if (!profile) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center px-8">
-          {error ? <Text className="text-[#F2A0A0] text-center">{error}</Text> : <ActivityIndicator color="#8CB5EC" />}
+          {error ? <Text className="text-th-red text-center">{error}</Text> : <ActivityIndicator color={C.accent} />}
         </View>
       </SafeAreaView>
     );
@@ -94,7 +95,7 @@ export default function UserProfileScreen() {
   const name = user.displayName || user.username;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 12, paddingBottom: 60 }} showsVerticalScrollIndicator={false}>
         {/* Banner with the avatar sitting on its bottom edge */}
         <LinearGradient colors={GRADIENTS.indigo} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ height: 130, borderRadius: 28, overflow: 'hidden', padding: 14 }}>
@@ -104,34 +105,34 @@ export default function UserProfileScreen() {
         </LinearGradient>
 
         <View className="items-center" style={{ marginTop: -50 }}>
-          <View className="rounded-full p-1 bg-[#0B1422]">
+          <View className="rounded-full p-1 bg-th-bg">
             <Avatar user={user} size={96} />
           </View>
-          <Text className="text-[#F1F5FB] text-2xl font-extrabold mt-3">{name}</Text>
-          <Text className="text-[#8CB5EC] font-semibold mt-0.5">@{user.username}</Text>
+          <Text className="text-th-text text-2xl font-extrabold mt-3">{name}</Text>
+          <Text className="text-th-accent font-semibold mt-0.5">@{user.username}</Text>
           {relation === 'friend' ? (
-            <View className="flex-row items-center bg-[#1D3558] border border-[#2F5185] rounded-full px-3 py-1 mt-2">
-              <Ionicons name="checkmark-circle" size={13} color="#8CB5EC" />
-              <Text className="text-[#8CB5EC] text-xs font-bold ml-1">Friends</Text>
+            <View className="flex-row items-center bg-th-sel border border-th-selline rounded-full px-3 py-1 mt-2">
+              <Ionicons name="checkmark-circle" size={13} color={C.accent} />
+              <Text className="text-th-accent text-xs font-bold ml-1">Friends</Text>
             </View>
           ) : null}
-          {user.bio ? <Text className="text-[#DCE6F4] text-center mt-3 px-4">{user.bio}</Text> : null}
+          {user.bio ? <Text className="text-th-text2 text-center mt-3 px-4">{user.bio}</Text> : null}
         </View>
 
         <View className="mt-6">
           {stats ? (
             <ProfileStats stats={stats} />
           ) : (
-            <View className="bg-[#142238] border border-dashed border-[#344C66] rounded-2xl p-5 items-center">
-              <Ionicons name="lock-closed-outline" size={22} color="#7186A1" />
-              <Text className="text-[#91A5C0] text-center mt-2">Become friends to see {name}'s training stats.</Text>
+            <View className="bg-th-card border border-dashed border-th-line2 rounded-2xl p-5 items-center">
+              <Ionicons name="lock-closed-outline" size={22} color={C.dim} />
+              <Text className="text-th-muted text-center mt-2">Become friends to see {name}'s training stats.</Text>
             </View>
           )}
         </View>
 
         {relation === 'friend' && profile.sharedChallenges && profile.sharedChallenges.length > 0 ? (
           <View className="mt-6">
-            <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-3">CHALLENGES TOGETHER ({profile.sharedChallenges.length})</Text>
+            <Text className="text-th-muted text-xs font-bold tracking-widest mb-3">CHALLENGES TOGETHER ({profile.sharedChallenges.length})</Text>
             {profile.sharedChallenges.map((c) => {
               const look = KINDS[c.kind];
               return (
@@ -139,16 +140,16 @@ export default function UserProfileScreen() {
                   key={c.id}
                   onPress={() => router.push({ pathname: '/challenges/[id]', params: { id: c.id } } as any)}
                   activeOpacity={0.85}
-                  className={`flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl p-3 mb-2 ${c.ended ? 'opacity-60' : ''}`}
+                  className={`flex-row items-center bg-th-card border border-th-line rounded-2xl p-3 mb-2 ${c.ended ? 'opacity-60' : ''}`}
                 >
                   <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name={look.icon} size={20} color="#FFFFFF" />
                   </LinearGradient>
                   <View className="flex-1 ml-3">
-                    <Text className="text-[#F1F5FB] font-bold" numberOfLines={1}>{c.name}</Text>
+                    <Text className="text-th-text font-bold" numberOfLines={1}>{c.name}</Text>
                     <Text style={{ color: look.accent }} className="text-xs font-semibold mt-0.5">{c.ended ? 'Finished' : timeLeft(c.endAt)}</Text>
                   </View>
-                  <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+                  <Ionicons name="chevron-forward" size={18} color={C.dim} />
                 </TouchableOpacity>
               );
             })}

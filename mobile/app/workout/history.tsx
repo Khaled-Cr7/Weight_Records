@@ -10,6 +10,7 @@ import { formatDuration, formatKg } from '@/lib/workoutFormat';
 import { WorkoutService } from '@/services/workoutService';
 import type { HistoryFilters, HistoryPage, WorkoutListItem } from '@/services/types/workout';
 
+import { C } from '@/lib/theme';
 const PAGE = 20;
 
 type Period = 'all' | '7d' | '30d' | '90d' | 'year';
@@ -38,19 +39,19 @@ function Chip({ label, active, onPress, icon }: { label: string; active: boolean
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.8}
-      className={`h-9 px-3 rounded-full flex-row items-center border mr-2 ${active ? 'bg-[#1D3558] border-[#2F5185]' : 'bg-[#142238] border-[#263B55]'}`}
+      className={`h-9 px-3 rounded-full flex-row items-center border mr-2 ${active ? 'bg-th-sel border-th-selline' : 'bg-th-card border-th-line'}`}
     >
-      {icon && <Ionicons name={icon} size={14} color={active ? '#8CB5EC' : '#7186A1'} style={{ marginRight: 6 }} />}
-      <Text className={`text-xs font-semibold capitalize ${active ? 'text-[#8CB5EC]' : 'text-[#91A5C0]'}`}>{label}</Text>
+      {icon && <Ionicons name={icon} size={14} color={active ? C.accent : C.dim} style={{ marginRight: 6 }} />}
+      <Text className={`text-xs font-semibold capitalize ${active ? 'text-th-accent' : 'text-th-muted'}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
 
 function Pill({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {
   return (
-    <View className="flex-row items-center bg-[#0F1B2E] border border-[#1C2E47] rounded-lg px-2 h-7 mr-2 mb-1">
-      <Ionicons name={icon} size={12} color="#8CB5EC" />
-      <Text className="text-[#DCE6F4] text-xs font-semibold ml-1.5">{text}</Text>
+    <View className="flex-row items-center bg-th-well border border-th-raise rounded-lg px-2 h-7 mr-2 mb-1">
+      <Ionicons name={icon} size={12} color={C.accent} />
+      <Text className="text-th-text2 text-xs font-semibold ml-1.5">{text}</Text>
     </View>
   );
 }
@@ -61,15 +62,15 @@ function WorkoutCard({ item, onPress }: { item: WorkoutListItem; onPress: () => 
   const more = item.exerciseNames.length - 3;
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="bg-[#142238] border border-[#263B55] rounded-3xl p-3 mb-3 flex-row">
-      <View className="w-14 rounded-2xl bg-[#1D3558] border border-[#2F5185] items-center justify-center py-2 mr-3">
-        <Text className="text-[#8CB5EC] text-[10px] font-bold tracking-widest">{WEEKDAYS[date.getDay()].toUpperCase()}</Text>
-        <Text className="text-[#F1F5FB] text-2xl font-bold">{date.getDate()}</Text>
-        <Text className="text-[#91A5C0] text-[10px] font-semibold">{MONTHS[date.getMonth()].slice(0, 3).toUpperCase()}</Text>
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} className="bg-th-card border border-th-line rounded-3xl p-3 mb-3 flex-row">
+      <View className="w-14 rounded-2xl bg-th-sel border border-th-selline items-center justify-center py-2 mr-3">
+        <Text className="text-th-accent text-[10px] font-bold tracking-widest">{WEEKDAYS[date.getDay()].toUpperCase()}</Text>
+        <Text className="text-th-text text-2xl font-bold">{date.getDate()}</Text>
+        <Text className="text-th-muted text-[10px] font-semibold">{MONTHS[date.getMonth()].slice(0, 3).toUpperCase()}</Text>
       </View>
 
       <View className="flex-1">
-        <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={1}>
+        <Text className="text-th-text font-bold text-base" numberOfLines={1}>
           {item.name}
         </Text>
 
@@ -82,22 +83,22 @@ function WorkoutCard({ item, onPress }: { item: WorkoutListItem; onPress: () => 
         {item.muscles.length > 0 && (
           <View className="flex-row flex-wrap mt-1">
             {item.muscles.map((muscle) => (
-              <View key={muscle} className="bg-[#719AD1] rounded-full px-2.5 py-0.5 mr-1.5 mb-1">
-                <Text className="text-[#0B1422] text-[10px] font-bold capitalize">{`${muscle} `}</Text>
+              <View key={muscle} className="bg-th-primary rounded-full px-2.5 py-0.5 mr-1.5 mb-1">
+                <Text className="text-th-ink text-[10px] font-bold capitalize">{`${muscle} `}</Text>
               </View>
             ))}
           </View>
         )}
 
-        <Text className="text-[#91A5C0] text-xs mt-1" numberOfLines={2}>
+        <Text className="text-th-muted text-xs mt-1" numberOfLines={2}>
           {shown}
           {more > 0 ? `  +${more} more` : ''}
         </Text>
 
         {item.notes ? (
           <View className="flex-row items-center mt-2">
-            <Ionicons name="create-outline" size={12} color="#8CB5EC" />
-            <Text className="text-[#8CB5EC] text-xs ml-1.5 flex-1" numberOfLines={1}>
+            <Ionicons name="create-outline" size={12} color={C.accent} />
+            <Text className="text-th-accent text-xs ml-1.5 flex-1" numberOfLines={1}>
               {`Note: ${item.notes}`}
             </Text>
           </View>
@@ -190,7 +191,7 @@ export default function WorkoutHistoryScreen() {
   }, [items]);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="History" />
 
       <ScrollView
@@ -201,27 +202,27 @@ export default function WorkoutHistoryScreen() {
       >
         {/* Search */}
         <View className="px-5">
-          <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-3 h-12">
-            <Ionicons name="search-outline" size={18} color="#7186A1" />
+          <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-3 h-12">
+            <Ionicons name="search-outline" size={18} color={C.dim} />
             <TextInput
               value={search}
               onChangeText={setSearch}
               placeholder="Search workouts, exercises or notes"
-              placeholderTextColor="#506680"
+              placeholderTextColor={C.faint}
               returnKeyType="search"
-              className="flex-1 ml-2 text-[#F1F5FB]"
+              className="flex-1 ml-2 text-th-text"
               style={{ padding: 0, fontSize: 15 }}
             />
             {search !== '' && (
               <TouchableOpacity onPress={() => setSearch('')} hitSlop={10}>
-                <Ionicons name="close-circle" size={18} color="#7186A1" />
+                <Ionicons name="close-circle" size={18} color={C.dim} />
               </TouchableOpacity>
             )}
           </View>
         </View>
 
         {/* When */}
-        <Text className="text-[#7186A1] text-[10px] font-bold tracking-widest mt-5 mb-2 px-5">WHEN</Text>
+        <Text className="text-th-dim text-[10px] font-bold tracking-widest mt-5 mb-2 px-5">WHEN</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled">
           {PERIODS.map((item) => (
             <Chip key={item.key} label={item.label} active={period === item.key} onPress={() => setPeriod(item.key)} />
@@ -229,7 +230,7 @@ export default function WorkoutHistoryScreen() {
         </ScrollView>
 
         {/* Muscle */}
-        <Text className="text-[#7186A1] text-[10px] font-bold tracking-widest mt-4 mb-2 px-5">MUSCLE TRAINED</Text>
+        <Text className="text-th-dim text-[10px] font-bold tracking-widest mt-4 mb-2 px-5">MUSCLE TRAINED</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20 }} keyboardShouldPersistTaps="handled">
           <Chip label="Any" active={muscle === null} onPress={() => setMuscle(null)} />
           {MUSCLES.map((name) => (
@@ -248,7 +249,7 @@ export default function WorkoutHistoryScreen() {
           />
           {filtering && (
             <TouchableOpacity onPress={clearFilters} className="h-9 px-3 items-center justify-center">
-              <Text className="text-[#F2A0A0] text-xs font-semibold">Clear filters</Text>
+              <Text className="text-th-red text-xs font-semibold">Clear filters</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -262,9 +263,9 @@ export default function WorkoutHistoryScreen() {
               { label: 'SETS', value: String(summary.totalSets) },
               { label: 'VOLUME', value: formatKg(summary.volumeKg) },
             ].map((stat) => (
-              <View key={stat.label} className="flex-1 bg-[#192C46] border border-[#344C66] rounded-2xl py-3 px-2 items-center">
-                <Text className="text-[#7186A1] text-[9px] font-bold tracking-widest">{stat.label}</Text>
-                <Text className="text-[#F1F5FB] font-bold mt-1 text-sm" numberOfLines={1} adjustsFontSizeToFit>
+              <View key={stat.label} className="flex-1 bg-th-card2 border border-th-line2 rounded-2xl py-3 px-2 items-center">
+                <Text className="text-th-dim text-[9px] font-bold tracking-widest">{stat.label}</Text>
+                <Text className="text-th-text font-bold mt-1 text-sm" numberOfLines={1} adjustsFontSizeToFit>
                   {stat.value}
                 </Text>
               </View>
@@ -276,22 +277,22 @@ export default function WorkoutHistoryScreen() {
         <View className="px-5 mt-5">
           {status === 'loading' && (
             <View className="py-12 items-center">
-              <ActivityIndicator color="#8CB5EC" />
+              <ActivityIndicator color={C.accent} />
             </View>
           )}
 
           {status === 'error' && (
             <View className="py-12 items-center">
-              <Text className="text-[#91A5C0] text-center">Couldn't load your workouts.</Text>
-              <TouchableOpacity onPress={load} className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4">
-                <Text className="text-[#0B1422] font-bold">Try again</Text>
+              <Text className="text-th-muted text-center">Couldn't load your workouts.</Text>
+              <TouchableOpacity onPress={load} className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4">
+                <Text className="text-th-ink font-bold">Try again</Text>
               </TouchableOpacity>
             </View>
           )}
 
           {status === 'ready' && items.length === 0 && (
-            <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4">
-              <Text className="text-[#91A5C0] text-sm">
+            <View className="bg-th-card border border-th-line rounded-2xl p-4">
+              <Text className="text-th-muted text-sm">
                 {filtering ? 'No workouts match these filters.' : 'No finished workouts yet. Your first one will show up here.'}
               </Text>
             </View>
@@ -301,8 +302,8 @@ export default function WorkoutHistoryScreen() {
             groups.map((group) => (
               <View key={group.key}>
                 <View className="flex-row items-center mb-3 mt-2">
-                  <Text className="text-[#F1F5FB] text-lg font-bold flex-1">{group.title}</Text>
-                  <Text className="text-[#7186A1] text-xs">{plural(group.items.length, 'workout')}</Text>
+                  <Text className="text-th-text text-lg font-bold flex-1">{group.title}</Text>
+                  <Text className="text-th-dim text-xs">{plural(group.items.length, 'workout')}</Text>
                 </View>
                 {group.items.map((item) => (
                   <WorkoutCard key={item.id} item={item} onPress={() => router.push({ pathname: '/workout/summary', params: { id: item.id } } as any)} />
@@ -314,9 +315,9 @@ export default function WorkoutHistoryScreen() {
             <TouchableOpacity
               onPress={loadMore}
               disabled={loadingMore}
-              className="h-12 rounded-xl border border-[#263B55] items-center justify-center mt-1"
+              className="h-12 rounded-xl border border-th-line items-center justify-center mt-1"
             >
-              {loadingMore ? <ActivityIndicator color="#8CB5EC" /> : <Text className="text-[#8CB5EC] font-semibold">{`Load more (${total - items.length} left)`}</Text>}
+              {loadingMore ? <ActivityIndicator color={C.accent} /> : <Text className="text-th-accent font-semibold">{`Load more (${total - items.length} left)`}</Text>}
             </TouchableOpacity>
           )}
         </View>

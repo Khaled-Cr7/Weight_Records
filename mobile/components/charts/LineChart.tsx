@@ -3,6 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
+import { C } from '@/lib/theme';
 export interface Point {
   label: string; // short label for the axis, e.g. "3 Dec"
   value: number;
@@ -13,7 +14,7 @@ export interface Point {
 export function LineChart({
   data,
   height = 160,
-  color = '#8CB5EC',
+  color = C.accent,
   format = (value) => String(value),
   emptyText = 'Nothing yet',
 }: {
@@ -46,8 +47,8 @@ export function LineChart({
   return (
     <View>
       <View className="flex-row items-baseline justify-between mb-2">
-        <Text className="text-[#F1F5FB] text-xl font-bold">{data[selected] ? format(data[selected].value) : '-'}</Text>
-        <Text className="text-[#91A5C0] text-xs">{data[selected]?.detail ?? data[selected]?.label ?? ''}</Text>
+        <Text className="text-th-text text-xl font-bold">{data[selected] ? format(data[selected].value) : '-'}</Text>
+        <Text className="text-th-muted text-xs">{data[selected]?.detail ?? data[selected]?.label ?? ''}</Text>
       </View>
 
       <View style={{ height }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
@@ -59,17 +60,17 @@ export function LineChart({
                 <Stop offset="1" stopColor={color} stopOpacity={0} />
               </LinearGradient>
             </Defs>
-            <Line x1={0} y1={height - 0.5} x2={width} y2={height - 0.5} stroke="#263B55" strokeWidth={1} />
+            <Line x1={0} y1={height - 0.5} x2={width} y2={height - 0.5} stroke={C.line} strokeWidth={1} />
             {area ? <Path d={area} fill={`url(#${fillId})`} /> : null}
             {data.length > 1 ? <Path d={line} stroke={color} strokeWidth={2.5} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
-            {data[selected] ? <Line x1={x(selected)} y1={0} x2={x(selected)} y2={height} stroke="#344C66" strokeWidth={1} strokeDasharray="3 4" /> : null}
+            {data[selected] ? <Line x1={x(selected)} y1={0} x2={x(selected)} y2={height} stroke={C.line2} strokeWidth={1} strokeDasharray="3 4" /> : null}
             {data.map((point, index) => (
               <Circle
                 key={index}
                 cx={x(index)}
                 cy={y(point.value)}
                 r={index === selected ? 5.5 : 3.5}
-                fill={index === selected ? color : '#0B1422'}
+                fill={index === selected ? color : C.ink}
                 stroke={color}
                 strokeWidth={2}
               />
@@ -86,15 +87,15 @@ export function LineChart({
 
         {data.length === 0 ? (
           <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-            <Text className="text-[#7186A1] text-sm">{emptyText}</Text>
+            <Text className="text-th-dim text-sm">{emptyText}</Text>
           </View>
         ) : null}
       </View>
 
       {data.length > 1 ? (
         <View className="flex-row justify-between mt-2">
-          <Text className="text-[#7186A1] text-[10px]">{data[0].label}</Text>
-          <Text className="text-[#7186A1] text-[10px]">{data[data.length - 1].label}</Text>
+          <Text className="text-th-dim text-[10px]">{data[0].label}</Text>
+          <Text className="text-th-dim text-[10px]">{data[data.length - 1].label}</Text>
         </View>
       ) : null}
     </View>

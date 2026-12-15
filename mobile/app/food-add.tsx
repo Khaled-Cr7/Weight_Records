@@ -17,6 +17,7 @@ import type { CustomItem, FoodDetail, LogFoodInput, Meal } from '@/services/type
 import { ApiError } from '@/lib/api';
 
 import { showAlert, showToast } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
 type Loaded = { kind: 'FOOD'; food: FoodDetail } | { kind: 'CUSTOM'; food: CustomItem };
@@ -80,9 +81,9 @@ export default function FoodAdd() {
 
   if (!loaded) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader title="Add food" />
-        {failed ? <Text className="text-[#91A5C0] text-center mt-10">This food could not be loaded.</Text> : <ActivityIndicator color="#8CB5EC" className="mt-10" />}
+        {failed ? <Text className="text-th-muted text-center mt-10">This food could not be loaded.</Text> : <ActivityIndicator color={C.accent} className="mt-10" />}
       </SafeAreaView>
     );
   }
@@ -193,19 +194,19 @@ export default function FoodAdd() {
   const food = loaded.food;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader
         title="Add food"
         right={
-          <TouchableOpacity onPress={toggleFavorite} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center">
-            <Ionicons name={favorite ? 'heart' : 'heart-outline'} size={20} color={favorite ? '#F2A0A0' : '#DCE6F4'} />
+          <TouchableOpacity onPress={toggleFavorite} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center">
+            <Ionicons name={favorite ? 'heart' : 'heart-outline'} size={20} color={favorite ? C.red : C.text2} />
           </TouchableOpacity>
         }
       />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          <Text className="text-[#F1F5FB] text-xl font-bold">{food.name}</Text>
-          <Text className="text-[#7186A1] mt-1 mb-5">
+          <Text className="text-th-text text-xl font-bold">{food.name}</Text>
+          <Text className="text-th-dim mt-1 mb-5">
             {(loaded.kind === 'FOOD'
               ? [food.brand, loaded.food.isGeneric ? 'Basic food' : 'Packaged', SOURCE_NAMES[loaded.food.source]]
               : [food.brand, 'Your own food']
@@ -214,7 +215,7 @@ export default function FoodAdd() {
               .join(' · ')}
           </Text>
 
-          <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-5">
+          <View className="bg-th-card border border-th-line rounded-3xl p-4 mb-5">
             <View className="flex-row justify-between">
               {[
                 { label: 'kcal', value: fmtKcal(kcal) },
@@ -223,17 +224,17 @@ export default function FoodAdd() {
                 { label: 'fat', value: `${fmtG(fat)} g` },
               ].map((item) => (
                 <View key={item.label} className="items-center flex-1">
-                  <Text className="text-[#F1F5FB] text-lg font-extrabold">{item.value}</Text>
-                  <Text className="text-[#7186A1] text-xs mt-0.5">{item.label}</Text>
+                  <Text className="text-th-text text-lg font-extrabold">{item.value}</Text>
+                  <Text className="text-th-dim text-xs mt-0.5">{item.label}</Text>
                 </View>
               ))}
             </View>
-            {grams !== null && !useGrams ? <Text className="text-[#7186A1] text-xs text-center mt-3">About {fmtG(grams)} g</Text> : null}
+            {grams !== null && !useGrams ? <Text className="text-th-dim text-xs text-center mt-3">About {fmtG(grams)} g</Text> : null}
           </View>
 
           <NutrientDetails rows={detailRows} />
 
-          <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">{isCustom ? `Servings of ${loaded.food.kind === 'CUSTOM' ? loaded.food.servingLabel : ''}` : 'Amount'}</Text>
+          <Text className="text-th-text2 text-sm font-semibold mb-2">{isCustom ? `Servings of ${loaded.food.kind === 'CUSTOM' ? loaded.food.servingLabel : ''}` : 'Amount'}</Text>
           {!isCustom ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" className="mb-3" style={{ flexGrow: 0 }}>
               {[{ label: 'Grams', index: -1 }, ...portions.map((p, i) => ({ label: p.label, index: i }))].map((u) => {
@@ -243,9 +244,9 @@ export default function FoodAdd() {
                     key={`${u.index}`}
                     onPress={() => chooseUnit(u.index)}
                     activeOpacity={0.8}
-                    className={`px-4 py-2.5 rounded-full mr-2 border ${selected ? 'bg-[#719AD1] border-[#719AD1]' : 'bg-[#142238] border-[#263B55]'}`}
+                    className={`px-4 py-2.5 rounded-full mr-2 border ${selected ? 'bg-th-primary border-th-primary' : 'bg-th-card border-th-line'}`}
                   >
-                    <Text className={`font-semibold ${selected ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`} numberOfLines={1}>
+                    <Text className={`font-semibold ${selected ? 'text-th-ink' : 'text-th-text2'}`} numberOfLines={1}>
                       {u.label}
                     </Text>
                   </TouchableOpacity>
@@ -262,12 +263,12 @@ export default function FoodAdd() {
             maxLength={7}
             height={56}
           />
-          <Text className="text-[#7186A1] text-xs mt-2 mb-5">{useGrams ? 'grams' : isCustom ? 'servings' : `number of "${portions[unit]?.label}"`}</Text>
+          <Text className="text-th-dim text-xs mt-2 mb-5">{useGrams ? 'grams' : isCustom ? 'servings' : `number of "${portions[unit]?.label}"`}</Text>
 
-          <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">Add to {MEAL_INFO[meal].label.toLowerCase()} · {dayLabel(date).toLowerCase()}</Text>
+          <Text className="text-th-text2 text-sm font-semibold mb-2">Add to {MEAL_INFO[meal].label.toLowerCase()} · {dayLabel(date).toLowerCase()}</Text>
           <MealChips value={meal} onChange={setMeal} />
 
-          {error ? <Text className="text-[#F2A0A0] my-3">{error}</Text> : null}
+          {error ? <Text className="text-th-red my-3">{error}</Text> : null}
           <View className="mt-3">
             <CustomButton title="Add to diary" onPress={save} isLoading={saving} />
           </View>

@@ -14,6 +14,7 @@ import type { SetType } from '@/services/types/program';
 import type { Workout, WorkoutExercise, WorkoutSet } from '@/services/types/workout';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const SET_TYPE_ORDER: SetType[] = ['NORMAL', 'WARMUP', 'DROP'];
 
 type Inputs = Record<string, { weight: string; reps: string }>;
@@ -276,18 +277,18 @@ export default function EditWorkoutScreen() {
 
   if (status === 'loading') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422] items-center justify-center">
-        <ActivityIndicator color="#8CB5EC" />
+      <SafeAreaView className="flex-1 bg-th-bg items-center justify-center">
+        <ActivityIndicator color={C.accent} />
       </SafeAreaView>
     );
   }
 
   if (status === 'error' || !workout) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422] items-center justify-center px-8">
-        <Text className="text-[#91A5C0] text-center">Couldn't load this workout.</Text>
-        <TouchableOpacity onPress={load} className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4">
-          <Text className="text-[#0B1422] font-bold">Try again</Text>
+      <SafeAreaView className="flex-1 bg-th-bg items-center justify-center px-8">
+        <Text className="text-th-muted text-center">Couldn't load this workout.</Text>
+        <TouchableOpacity onPress={load} className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4">
+          <Text className="text-th-ink font-bold">Try again</Text>
         </TouchableOpacity>
         {(() => {
         const pickExercise = pickFor ? workout?.exercises.find((item) => item.id === pickFor.exerciseId) : undefined;
@@ -320,33 +321,33 @@ export default function EditWorkoutScreen() {
   }
 
   return (
-    <View className="flex-1 bg-[#0B1422]">
+    <View className="flex-1 bg-th-bg">
       <KeyboardAvoidingView behavior="padding" className="flex-1">
-        <View style={{ paddingTop: insets.top + 8, elevation: 6 }} className="bg-[#18294A] border-b border-[#2F4A74] px-5 pb-4">
+        <View style={{ paddingTop: insets.top + 8, elevation: 6 }} className="bg-th-sel2 border-b border-th-line4 px-5 pb-4">
           <View className="flex-row items-center">
             <TouchableOpacity
               onPress={done}
               activeOpacity={0.8}
-              className="w-11 h-11 rounded-full bg-[#0F1B2E] border border-[#2F4A74] items-center justify-center"
+              className="w-11 h-11 rounded-full bg-th-well border border-th-line4 items-center justify-center"
             >
-              <Ionicons name="arrow-back" size={22} color="#F1F5FB" />
+              <Ionicons name="arrow-back" size={22} color={C.text} />
             </TouchableOpacity>
             <View className="flex-1 mx-3">
-              <Text className="text-[#8CB5EC] text-[10px] font-bold tracking-widest">EDITING WORKOUT</Text>
+              <Text className="text-th-accent text-[10px] font-bold tracking-widest">EDITING WORKOUT</Text>
               <TextInput
                 value={nameText}
                 onChangeText={setNameText}
                 onBlur={saveName}
                 placeholder="Workout name"
-                placeholderTextColor="#506680"
+                placeholderTextColor={C.faint}
                 maxLength={150}
                 numberOfLines={1}
-                className="text-[#F1F5FB] text-lg font-bold"
+                className="text-th-text text-lg font-bold"
                 style={{ padding: 0, height: 30 }}
               />
             </View>
-            <TouchableOpacity onPress={done} activeOpacity={0.85} className="bg-[#719AD1] h-11 px-5 rounded-xl items-center justify-center">
-              <Text className="text-[#0B1422] font-bold">Done</Text>
+            <TouchableOpacity onPress={done} activeOpacity={0.85} className="bg-th-primary h-11 px-5 rounded-xl items-center justify-center">
+              <Text className="text-th-ink font-bold">Done</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -358,31 +359,31 @@ export default function EditWorkoutScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-          <Text className="text-[#7186A1] text-xs mb-3">Changes are saved as you make them. Your routine isn't changed.</Text>
+          <Text className="text-th-dim text-xs mb-3">Changes are saved as you make them. Your routine isn't changed.</Text>
 
-          <View className="flex-row items-start bg-[#142238] border border-[#263B55] rounded-2xl px-3 py-2">
-            <Ionicons name="create-outline" size={18} color="#7186A1" style={{ marginTop: 4 }} />
+          <View className="flex-row items-start bg-th-card border border-th-line rounded-2xl px-3 py-2">
+            <Ionicons name="create-outline" size={18} color={C.dim} style={{ marginTop: 4 }} />
             <TextInput
               value={notesText}
               onChangeText={setNotesText}
               onBlur={saveNotes}
               placeholder="Add a note about this workout..."
-              placeholderTextColor="#506680"
+              placeholderTextColor={C.faint}
               multiline
               maxLength={2000}
-              className="flex-1 ml-2 text-[#DCE6F4] text-sm"
+              className="flex-1 ml-2 text-th-text2 text-sm"
               style={{ padding: 0, minHeight: 28, maxHeight: 90 }}
             />
           </View>
 
-          {error && <Text className="text-[#F2A0A0] text-sm mt-3">{error}</Text>}
+          {error && <Text className="text-th-red text-sm mt-3">{error}</Text>}
 
           {workout.exercises.map((exercise) => {
             const showWeight = weightShown(exercise, weightOverride[exercise.id]);
             const isBodyOnly = exercise.exercise.equipment === 'body only';
 
             return (
-              <View key={exercise.id} className="bg-[#142238] border border-[#263B55] rounded-3xl p-3 mt-4">
+              <View key={exercise.id} className="bg-th-card border border-th-line rounded-3xl p-3 mt-4">
                 <View className="flex-row items-center">
                   <TouchableOpacity
                     onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: exercise.exercise.id } } as any)}
@@ -390,19 +391,19 @@ export default function EditWorkoutScreen() {
                     className="flex-1 flex-row items-center"
                   >
                     {exercise.exercise.image ? (
-                      <Image source={{ uri: exercise.exercise.image }} className="w-14 h-14 rounded-xl bg-[#263B55]" resizeMode="cover" />
+                      <Image source={{ uri: exercise.exercise.image }} className="w-14 h-14 rounded-xl bg-th-line" resizeMode="cover" />
                     ) : (
-                      <View className="w-14 h-14 rounded-xl bg-[#263B55] items-center justify-center">
-                        <Ionicons name="barbell-outline" size={20} color="#8CB5EC" />
+                      <View className="w-14 h-14 rounded-xl bg-th-line items-center justify-center">
+                        <Ionicons name="barbell-outline" size={20} color={C.accent} />
                       </View>
                     )}
-                    <Text className="flex-1 mx-3 text-[#F1F5FB] font-bold text-base" numberOfLines={2}>
+                    <Text className="flex-1 mx-3 text-th-text font-bold text-base" numberOfLines={2}>
                       {exercise.exercise.name}
                     </Text>
                   </TouchableOpacity>
 
                   <TouchableOpacity onPress={() => removeExercise(exercise)} hitSlop={8} className="w-10 h-10 items-center justify-center">
-                    <Ionicons name="trash-outline" size={20} color="#F2A0A0" />
+                    <Ionicons name="trash-outline" size={20} color={C.red} />
                   </TouchableOpacity>
                 </View>
 
@@ -410,24 +411,24 @@ export default function EditWorkoutScreen() {
                   <TouchableOpacity
                     onPress={() => setWeightOverride((previous) => ({ ...previous, [exercise.id]: !showWeight }))}
                     activeOpacity={0.7}
-                    className="self-start h-9 px-3 rounded-xl bg-[#0B1422] border border-[#263B55] flex-row items-center mt-3"
+                    className="self-start h-9 px-3 rounded-xl bg-th-bg border border-th-line flex-row items-center mt-3"
                   >
-                    <Ionicons name={showWeight ? 'body-outline' : 'barbell-outline'} size={15} color="#8CB5EC" />
-                    <Text className="text-[#DCE6F4] text-xs font-semibold ml-1.5">{showWeight ? 'Bodyweight only' : 'Add weight'}</Text>
+                    <Ionicons name={showWeight ? 'body-outline' : 'barbell-outline'} size={15} color={C.accent} />
+                    <Text className="text-th-text2 text-xs font-semibold ml-1.5">{showWeight ? 'Bodyweight only' : 'Add weight'}</Text>
                   </TouchableOpacity>
                 )}
 
-                <View className="flex-row items-start bg-[#0F1B2E] border border-[#1C2E47] rounded-xl px-3 py-2 mt-3">
-                  <Ionicons name="bulb-outline" size={16} color="#7186A1" style={{ marginTop: 3 }} />
+                <View className="flex-row items-start bg-th-well border border-th-raise rounded-xl px-3 py-2 mt-3">
+                  <Ionicons name="bulb-outline" size={16} color={C.dim} style={{ marginTop: 3 }} />
                   <TextInput
                     value={exerciseNotes[exercise.id] ?? exercise.notes ?? ''}
                     onChangeText={(text) => setExerciseNotes((previous) => ({ ...previous, [exercise.id]: text }))}
                     onBlur={() => saveExerciseNote(exercise)}
                     placeholder="Note for this exercise"
-                    placeholderTextColor="#506680"
+                    placeholderTextColor={C.faint}
                     multiline
                     maxLength={500}
-                    className="flex-1 ml-2 text-[#DCE6F4] text-sm"
+                    className="flex-1 ml-2 text-th-text2 text-sm"
                     style={{ padding: 0, minHeight: 22, maxHeight: 80 }}
                   />
                 </View>
@@ -439,7 +440,7 @@ export default function EditWorkoutScreen() {
                   const message = rowError[set.id];
 
                   return (
-                    <View key={set.id} className="rounded-2xl p-2 mt-2 border" style={{ backgroundColor: '#0F1B2E', borderColor: '#1C2E47' }}>
+                    <View key={set.id} className="rounded-2xl p-2 mt-2 border" style={{ backgroundColor: C.well, borderColor: C.raise }}>
                       <View className="flex-row items-center gap-2">
                         <TouchableOpacity
                           onPress={() => cycleType(set)}
@@ -451,19 +452,19 @@ export default function EditWorkoutScreen() {
                             {set.setType === 'NORMAL' ? number : set.setType === 'WARMUP' ? 'W' : 'D'}
                           </Text>
                         </TouchableOpacity>
-                        <Text className="text-[#7186A1] text-xs flex-1">Tap the number to change the type</Text>
+                        <Text className="text-th-dim text-xs flex-1">Tap the number to change the type</Text>
                         <TouchableOpacity
                           onPress={() => deleteSet(set)}
                           activeOpacity={0.7}
-                          className="w-9 h-9 rounded-xl bg-[#0B1422] border border-[#4A2A33] items-center justify-center"
+                          className="w-9 h-9 rounded-xl bg-th-bg border border-th-redbg items-center justify-center"
                         >
-                          <Ionicons name="trash-outline" size={17} color="#F2A0A0" />
+                          <Ionicons name="trash-outline" size={17} color={C.red} />
                         </TouchableOpacity>
                       </View>
 
                       <View className="flex-row items-center gap-2 mt-2">
-                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">{unitLabel().toUpperCase()}</Text>}
-                        <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">REPS</Text>
+                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-th-dim text-[10px] font-bold tracking-widest">{unitLabel().toUpperCase()}</Text>}
+                        <Text style={{ flex: 1 }} className="text-center text-th-dim text-[10px] font-bold tracking-widest">REPS</Text>
                       </View>
                       <View className="flex-row items-center gap-2 mt-1">
                         {showWeight && (
@@ -494,7 +495,7 @@ export default function EditWorkoutScreen() {
                         </View>
                       </View>
 
-                      {message ? <Text className="text-[#F2A0A0] text-xs mt-2 ml-1">{message}</Text> : null}
+                      {message ? <Text className="text-th-red text-xs mt-2 ml-1">{message}</Text> : null}
                     </View>
                   );
                 })}
@@ -502,10 +503,10 @@ export default function EditWorkoutScreen() {
                 <TouchableOpacity
                   onPress={() => runWorkoutRequest(() => WorkoutService.addSet(workout.id, exercise.id), "Couldn't add the set")}
                   activeOpacity={0.8}
-                  className="h-12 rounded-xl bg-[#263B55] flex-row items-center justify-center gap-1 mt-3"
+                  className="h-12 rounded-xl bg-th-line flex-row items-center justify-center gap-1 mt-3"
                 >
-                  <Ionicons name="add" size={18} color="#DCE6F4" />
-                  <Text className="text-[#DCE6F4] text-sm font-semibold">Add set</Text>
+                  <Ionicons name="add" size={18} color={C.text2} />
+                  <Text className="text-th-text2 text-sm font-semibold">Add set</Text>
                 </TouchableOpacity>
               </View>
             );

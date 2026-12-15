@@ -18,6 +18,7 @@ import { useExercisePicker } from '@/store/exercisePicker';
 import { useAuth } from '@/store/auth';
 import { ApiError } from '@/lib/api';
 
+import { C } from '@/lib/theme';
 function Chip({ label, active, accent, onPress, icon }: { label: string; active: boolean; accent: string; onPress: () => void; icon?: React.ComponentProps<typeof Ionicons>['name'] }) {
   return (
     <TouchableOpacity
@@ -27,10 +28,10 @@ function Chip({ label, active, accent, onPress, icon }: { label: string; active:
       }}
       activeOpacity={0.8}
       style={active ? { backgroundColor: accent, borderColor: accent } : undefined}
-      className={`flex-row items-center px-3.5 h-10 rounded-full border mr-2 ${active ? '' : 'bg-[#142238] border-[#263B55]'}`}
+      className={`flex-row items-center px-3.5 h-10 rounded-full border mr-2 ${active ? '' : 'bg-th-card border-th-line'}`}
     >
-      {icon ? <Ionicons name={icon} size={15} color={active ? '#0B1422' : accent} style={{ marginRight: 6 }} /> : null}
-      <Text style={{ color: active ? '#0B1422' : '#DCE6F4' }} className="font-bold text-sm">
+      {icon ? <Ionicons name={icon} size={15} color={active ? C.ink : accent} style={{ marginRight: 6 }} /> : null}
+      <Text style={{ color: active ? C.ink : C.text2 }} className="font-bold text-sm">
         {label}
       </Text>
     </TouchableOpacity>
@@ -110,14 +111,14 @@ export default function FriendsLeaderboard() {
   const me = board?.me ?? null;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Friends leaderboard" />
       <ScrollView
         contentContainerStyle={{ paddingBottom: 110 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#8CB5EC"
+            tintColor={C.accent}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -147,7 +148,7 @@ export default function FriendsLeaderboard() {
 
         <View className="px-5">
           {cat.period ? (
-            <View className="flex-row bg-[#142238] border border-[#263B55] rounded-2xl p-1 mb-4">
+            <View className="flex-row bg-th-card border border-th-line rounded-2xl p-1 mb-4">
               {PERIODS.map((p) => (
                 <TouchableOpacity
                   key={p.key}
@@ -156,7 +157,7 @@ export default function FriendsLeaderboard() {
                   style={period === p.key ? { backgroundColor: cat.accent } : undefined}
                   className="flex-1 h-9 rounded-xl items-center justify-center"
                 >
-                  <Text style={{ color: period === p.key ? '#0B1422' : '#91A5C0' }} className="font-bold text-xs">
+                  <Text style={{ color: period === p.key ? C.ink : C.muted }} className="font-bold text-xs">
                     {p.label}
                   </Text>
                 </TouchableOpacity>
@@ -166,16 +167,16 @@ export default function FriendsLeaderboard() {
 
           {isLifts ? (
             <>
-              <View className="flex-row bg-[#142238] border border-[#263B55] rounded-2xl p-1 mb-3">
+              <View className="flex-row bg-th-card border border-th-line rounded-2xl p-1 mb-3">
                 {LIFT_METRICS.map((m) => (
                   <TouchableOpacity
                     key={m.key}
                     onPress={() => setLiftMetric(m.key)}
                     activeOpacity={0.8}
-                    style={liftMetric === m.key ? { backgroundColor: '#263B55' } : undefined}
+                    style={liftMetric === m.key ? { backgroundColor: C.line } : undefined}
                     className="flex-1 h-9 rounded-xl items-center justify-center"
                   >
-                    <Text style={{ color: liftMetric === m.key ? '#F1F5FB' : '#91A5C0' }} className="font-bold text-xs">
+                    <Text style={{ color: liftMetric === m.key ? C.text : C.muted }} className="font-bold text-xs">
                       {m.label}
                     </Text>
                   </TouchableOpacity>
@@ -212,19 +213,19 @@ export default function FriendsLeaderboard() {
             </>
           ) : null}
 
-          {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+          {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
 
           {needsChoice ? (
             <View className="items-center py-10">
-              <Ionicons name="hand-left-outline" size={40} color="#344C66" />
-              <Text className="text-[#91A5C0] mt-3 text-center">{isLifts || focus === 'EXERCISE' ? 'Pick an exercise to see who leads.' : 'Pick a muscle to see who leads.'}</Text>
+              <Ionicons name="hand-left-outline" size={40} color={C.line2} />
+              <Text className="text-th-muted mt-3 text-center">{isLifts || focus === 'EXERCISE' ? 'Pick an exercise to see who leads.' : 'Pick a muscle to see who leads.'}</Text>
             </View>
           ) : loading && !board ? (
-            <ActivityIndicator color="#8CB5EC" style={{ marginTop: 40 }} />
+            <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} />
           ) : board && !hasData ? (
             <View className="items-center py-10">
-              <Ionicons name="trophy-outline" size={40} color="#344C66" />
-              <Text className="text-[#91A5C0] mt-3 text-center">Nobody has logged this yet. Be the first!</Text>
+              <Ionicons name="trophy-outline" size={40} color={C.line2} />
+              <Text className="text-th-muted mt-3 text-center">Nobody has logged this yet. Be the first!</Text>
             </View>
           ) : board ? (
             <>
@@ -232,7 +233,7 @@ export default function FriendsLeaderboard() {
               {rows.slice(3).map((r) => (
                 <BoardRow key={r.user.id} row={r} isMe={r.user.id === meId} accent={cat.accent} />
               ))}
-              {rows.length < 2 ? <Text className="text-[#7186A1] text-center text-xs mt-4">Add friends to compete with them here.</Text> : null}
+              {rows.length < 2 ? <Text className="text-th-dim text-center text-xs mt-4">Add friends to compete with them here.</Text> : null}
             </>
           ) : null}
         </View>

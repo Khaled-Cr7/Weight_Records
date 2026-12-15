@@ -5,6 +5,7 @@ import { Tabs, Redirect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 type TabIconName = React.ComponentProps<
   typeof Ionicons
 >['name'];
@@ -21,13 +22,13 @@ const TabIcon = ({ focused, name, label }: TabIconProps) => {
       <Ionicons
         name={name}
         size={22}
-        color={focused ? '#8CB5EC' : '#7186A1'}
+        color={focused ? C.accent : C.dim}
       />
 
       <Text
         className="text-[10px] font-semibold"
         style={{
-          color: focused ? '#8CB5EC' : '#7186A1',
+          color: focused ? C.accent : C.dim,
         }}
       >
         {label}
@@ -64,10 +65,10 @@ export default function TabLayout() {
           right: 16,
           height: 72,
           borderRadius: 24,
-          backgroundColor: '#142238',
+          backgroundColor: C.card,
           borderTopWidth: 1,
           borderWidth: 1,
-          borderColor: '#263B55',
+          borderColor: C.line,
           paddingTop: 12,
           paddingBottom: 8,
           elevation: 8,

@@ -13,6 +13,7 @@ import type { DayData, DiaryEntry, Meal } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 export default function Nutrition() {
   const router = useRouter();
   const [date, setDate] = useState(localDay());
@@ -101,9 +102,9 @@ export default function Nutrition() {
     : [];
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <View className="flex-row items-center px-5 pt-4">
-        <Text className="text-[#F1F5FB] text-3xl font-bold flex-1">Nutrition</Text>
+        <Text className="text-th-text text-3xl font-bold flex-1">Nutrition</Text>
         {[
           { icon: 'stats-chart-outline', label: 'Weekly summary', onPress: () => router.push('/nutrition-week' as any) },
           { icon: 'information-circle-outline', label: 'Data sources', onPress: () => router.push('/data-sources' as any) },
@@ -113,23 +114,23 @@ export default function Nutrition() {
             onPress={item.onPress}
             activeOpacity={0.8}
             accessibilityLabel={item.label}
-            className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center ml-2"
+            className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center ml-2"
           >
-            <Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>['name']} size={19} color="#DCE6F4" />
+            <Ionicons name={item.icon as React.ComponentProps<typeof Ionicons>['name']} size={19} color={C.text2} />
           </TouchableOpacity>
         ))}
       </View>
 
       <View className="flex-row items-center justify-between px-5 mt-4 mb-3">
-        <TouchableOpacity onPress={() => setDate(shiftDay(date, -1))} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center">
-          <Ionicons name="chevron-back" size={20} color="#F1F5FB" />
+        <TouchableOpacity onPress={() => setDate(shiftDay(date, -1))} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center">
+          <Ionicons name="chevron-back" size={20} color={C.text} />
         </TouchableOpacity>
         <TouchableOpacity onPress={() => setDate(today)} activeOpacity={date === today ? 1 : 0.7} className="items-center">
-          <Text className="text-[#F1F5FB] text-lg font-bold">{dayLabel(date)}</Text>
-          {date !== today ? <Text className="text-[#8CB5EC] text-xs mt-0.5">Back to today</Text> : null}
+          <Text className="text-th-text text-lg font-bold">{dayLabel(date)}</Text>
+          {date !== today ? <Text className="text-th-accent text-xs mt-0.5">Back to today</Text> : null}
         </TouchableOpacity>
-        <TouchableOpacity onPress={() => setDate(shiftDay(date, 1))} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center">
-          <Ionicons name="chevron-forward" size={20} color="#F1F5FB" />
+        <TouchableOpacity onPress={() => setDate(shiftDay(date, 1))} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center">
+          <Ionicons name="chevron-forward" size={20} color={C.text} />
         </TouchableOpacity>
       </View>
 
@@ -138,7 +139,7 @@ export default function Nutrition() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#8CB5EC"
+            tintColor={C.accent}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -147,12 +148,12 @@ export default function Nutrition() {
           />
         }
       >
-        {!shown && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
+        {!shown && !error ? <ActivityIndicator color={C.accent} className="mt-10" /> : null}
         {!shown && error ? (
           <View className="items-center mt-10">
-            <Text className="text-[#F2A0A0] text-center">{error}</Text>
-            <TouchableOpacity onPress={load} className="mt-3 bg-[#192C46] border border-[#344C66] px-5 py-2.5 rounded-full">
-              <Text className="text-[#DCE6F4] font-bold">Try again</Text>
+            <Text className="text-th-red text-center">{error}</Text>
+            <TouchableOpacity onPress={load} className="mt-3 bg-th-card2 border border-th-line2 px-5 py-2.5 rounded-full">
+              <Text className="text-th-text2 font-bold">Try again</Text>
             </TouchableOpacity>
           </View>
         ) : null}

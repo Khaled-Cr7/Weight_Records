@@ -2,13 +2,14 @@ import React from 'react';
 import { View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
+import { C } from '@/lib/theme';
 // A progress ring (0 to 1) with anything in the middle
 export function Ring({
   progress,
   size = 64,
   stroke = 7,
-  color = '#719AD1',
-  track = '#263B55',
+  color = C.primary,
+  track = C.line,
   children,
 }: {
   progress: number;

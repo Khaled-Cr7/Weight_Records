@@ -13,6 +13,7 @@ import type { ShareKind } from '@/services/types/share';
 import { ApiError } from '@/lib/api';
 
 import { showAlert, showToast } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 // Pick friends to send one of your programs or routines to
 export default function Share() {
   const { kind, id, name } = useLocalSearchParams<{ kind: ShareKind; id: string; name: string }>();
@@ -48,50 +49,50 @@ export default function Share() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Share" />
-      <Text className="text-[#91A5C0] px-5 mt-3" numberOfLines={2}>
+      <Text className="text-th-muted px-5 mt-3" numberOfLines={2}>
         Send a copy of "{name}" to your friends. They can add it to their own library.
       </Text>
 
       {friends === null ? (
-        <ActivityIndicator color="#8CB5EC" className="mt-10" />
+        <ActivityIndicator color={C.accent} className="mt-10" />
       ) : (
         <FlatList
           data={friends}
           keyExtractor={(f) => f.user.id}
           contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
-          ListEmptyComponent={<Text className="text-[#91A5C0] text-center mt-10">Add some friends first (Social tab).</Text>}
+          ListEmptyComponent={<Text className="text-th-muted text-center mt-10">Add some friends first (Social tab).</Text>}
           renderItem={({ item }) => {
             const on = picked.includes(item.user.id);
             return (
               <TouchableOpacity
                 onPress={() => toggle(item.user.id)}
                 activeOpacity={0.8}
-                className={`flex-row items-center rounded-2xl p-3 mb-2 border ${on ? 'bg-[#192C46] border-[#719AD1]' : 'bg-[#142238] border-[#263B55]'}`}
+                className={`flex-row items-center rounded-2xl p-3 mb-2 border ${on ? 'bg-th-card2 border-th-primary' : 'bg-th-card border-th-line'}`}
               >
                 <Avatar user={item.user} size={44} />
                 <View className="ml-3 flex-1">
-                  <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={1}>
+                  <Text className="text-th-text font-bold text-base" numberOfLines={1}>
                     {item.user.displayName || item.user.username}
                   </Text>
-                  <Text className="text-[#91A5C0] text-xs mt-0.5">@{item.user.username}</Text>
+                  <Text className="text-th-muted text-xs mt-0.5">@{item.user.username}</Text>
                 </View>
-                <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={on ? '#5BD6A0' : '#7186A1'} />
+                <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={26} color={on ? C.green : C.dim} />
               </TouchableOpacity>
             );
           }}
         />
       )}
 
-      <View className="absolute left-0 right-0 bottom-0 px-5 pb-8 pt-3 bg-[#0B1422]">
+      <View className="absolute left-0 right-0 bottom-0 px-5 pb-8 pt-3 bg-th-bg">
         <TouchableOpacity
           onPress={send}
           disabled={picked.length === 0 || sending}
           activeOpacity={0.8}
-          className={`h-14 rounded-2xl bg-[#719AD1] items-center justify-center ${picked.length === 0 || sending ? 'opacity-40' : ''}`}
+          className={`h-14 rounded-2xl bg-th-primary items-center justify-center ${picked.length === 0 || sending ? 'opacity-40' : ''}`}
         >
-          <Text className="text-[#0B1422] font-bold text-base">
+          <Text className="text-th-ink font-bold text-base">
             {sending ? 'Sending...' : picked.length ? `Send to ${picked.length}` : 'Choose friends'}
           </Text>
         </TouchableOpacity>

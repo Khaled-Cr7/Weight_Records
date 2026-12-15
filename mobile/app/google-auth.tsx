@@ -3,6 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { router } from 'expo-router';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 // Google sign-in returns to the app on this address. The sign-in button finishes the work,
 // so this screen only shows a spinner for the moment it is open.
 export default function GoogleAuthReturn() {
@@ -12,8 +13,8 @@ export default function GoogleAuthReturn() {
   }, [status]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-[#0B1422]">
-      <ActivityIndicator color="#8CB5EC" />
+    <View className="flex-1 items-center justify-center bg-th-bg">
+      <ActivityIndicator color={C.accent} />
     </View>
   );
 }

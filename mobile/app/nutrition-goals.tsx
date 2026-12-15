@@ -12,6 +12,7 @@ import { NutritionService } from '@/services/nutritionService';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const digits = (text: string) => text.replace(/[^0-9]/g, '');
 
 export default function NutritionGoals() {
@@ -79,38 +80,38 @@ export default function NutritionGoals() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Nutrition goals" />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         {loading ? (
-          <ActivityIndicator color="#8CB5EC" className="mt-10" />
+          <ActivityIndicator color={C.accent} className="mt-10" />
         ) : (
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-            <Text className="text-[#91A5C0] mb-5">Set what you aim to eat each day. The diary shows how much is left.</Text>
+            <Text className="text-th-muted mb-5">Set what you aim to eat each day. The diary shows how much is left.</Text>
             <Field label="Calories" value={calories} onChangeText={(t) => setCalories(digits(t))} placeholder="e.g. 2400" suffix="kcal" keyboard="number-pad" maxLength={5} />
 
-            <TouchableOpacity onPress={autoFill} activeOpacity={0.85} className="flex-row items-center justify-center bg-[#192C46] border border-[#344C66] rounded-2xl h-12 mb-5">
-              <Ionicons name="sparkles-outline" size={18} color="#8CB5EC" />
-              <Text className="text-[#DCE6F4] font-bold ml-2">Auto-fill protein, carbs and fat</Text>
+            <TouchableOpacity onPress={autoFill} activeOpacity={0.85} className="flex-row items-center justify-center bg-th-card2 border border-th-line2 rounded-2xl h-12 mb-5">
+              <Ionicons name="sparkles-outline" size={18} color={C.accent} />
+              <Text className="text-th-text2 font-bold ml-2">Auto-fill protein, carbs and fat</Text>
             </TouchableOpacity>
 
             <Field label="Protein" value={protein} onChangeText={(t) => setProtein(digits(t))} placeholder="e.g. 160" suffix="g" keyboard="number-pad" maxLength={3} />
             <Field label="Fat" value={fat} onChangeText={(t) => setFat(digits(t))} placeholder="e.g. 70" suffix="g" keyboard="number-pad" maxLength={3} />
             <Field label="Carbs" value={carbs} onChangeText={(t) => setCarbs(digits(t))} placeholder="e.g. 250" suffix="g" keyboard="number-pad" maxLength={4} />
             <TouchableOpacity onPress={fillCarbs} activeOpacity={0.7} className="self-start -mt-2 mb-4">
-              <Text className="text-[#8CB5EC] font-semibold">Fill carbs from the remaining calories</Text>
+              <Text className="text-th-accent font-semibold">Fill carbs from the remaining calories</Text>
             </TouchableOpacity>
 
             {complete && kcal > 0 ? (
-              <Text className={`mb-4 ${Math.abs(gap) <= Math.max(50, kcal * 0.05) ? 'text-[#5BD6A0]' : 'text-[#E8B86B]'}`}>
+              <Text className={`mb-4 ${Math.abs(gap) <= Math.max(50, kcal * 0.05) ? 'text-th-green' : 'text-th-amber'}`}>
                 Your macros add up to {fmtKcal(macroKcal)} kcal
                 {Math.abs(gap) > Math.max(50, kcal * 0.05) ? ` (${fmtKcal(Math.abs(gap))} ${gap > 0 ? 'above' : 'below'} your calorie goal)` : ''}
               </Text>
             ) : null}
 
-            <Text className="text-[#7186A1] text-xs mb-4">Auto-fill uses 30% of calories for protein, 25% for fat and the rest for carbs. You can change any number afterwards.</Text>
+            <Text className="text-th-dim text-xs mb-4">Auto-fill uses 30% of calories for protein, 25% for fat and the rest for carbs. You can change any number afterwards.</Text>
 
-            {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+            {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
             <CustomButton title="Save goals" onPress={save} isLoading={saving} />
           </ScrollView>
         )}

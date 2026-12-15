@@ -8,6 +8,7 @@ import { ExerciseService } from '@/services/exerciseService';
 import { useExercisePicker } from '@/store/exercisePicker';
 import type { ExerciseFilters, ExerciseListItem } from '@/services/types/exercise';
 
+import { C } from '@/lib/theme';
 const PAGE_SIZE = 20;
 
 type ChipProps = { label: string; active: boolean; onPress: () => void };
@@ -17,12 +18,12 @@ const Chip = ({ label, active, onPress }: ChipProps) => (
     onPress={onPress}
     activeOpacity={0.8}
     className={`px-4 h-9 rounded-full items-center justify-center border ${
-      active ? 'bg-[#719AD1] border-[#719AD1]' : 'bg-[#142238] border-[#263B55]'
+      active ? 'bg-th-primary border-th-primary' : 'bg-th-card border-th-line'
     }`}
   >
     <Text
       className={`text-xs font-semibold capitalize ${
-        active ? 'text-[#0B1422]' : 'text-[#91A5C0]'
+        active ? 'text-th-ink' : 'text-th-muted'
       }`}
     >
       {label}
@@ -144,27 +145,27 @@ export default function ExerciseLibrary() {
     <TouchableOpacity
       onPress={() => (picking ? toggleSelected(item) : openExercise(item.id))}
       activeOpacity={0.8}
-      className={`flex-row items-center bg-[#142238] border rounded-2xl p-3 mb-3 ${
-        picking && selected[item.id] ? 'border-[#719AD1]' : 'border-[#263B55]'
+      className={`flex-row items-center bg-th-card border rounded-2xl p-3 mb-3 ${
+        picking && selected[item.id] ? 'border-th-primary' : 'border-th-line'
       }`}
     >
       {item.image ? (
         <Image
           source={{ uri: item.image }}
-          className="w-14 h-14 rounded-xl bg-[#263B55]"
+          className="w-14 h-14 rounded-xl bg-th-line"
           resizeMode="cover"
         />
       ) : (
-        <View className="w-14 h-14 rounded-xl bg-[#263B55] items-center justify-center">
-          <Ionicons name="barbell-outline" size={22} color="#8CB5EC" />
+        <View className="w-14 h-14 rounded-xl bg-th-line items-center justify-center">
+          <Ionicons name="barbell-outline" size={22} color={C.accent} />
         </View>
       )}
 
       <View className="flex-1 ml-3">
-        <Text className="text-[#F1F5FB] font-bold" numberOfLines={2}>
+        <Text className="text-th-text font-bold" numberOfLines={2}>
           {item.name}
         </Text>
-        <Text className="text-[#91A5C0] text-xs mt-1 capitalize" numberOfLines={1}>
+        <Text className="text-th-muted text-xs mt-1 capitalize" numberOfLines={1}>
           {[item.primaryMuscles[0], item.equipment ?? 'no equipment'].filter(Boolean).join(' • ')}
         </Text>
       </View>
@@ -172,48 +173,48 @@ export default function ExerciseLibrary() {
       {picking ? (
         <View className="flex-row items-center">
           <TouchableOpacity onPress={() => openExercise(item.id)} hitSlop={10} className="mr-3">
-            <Ionicons name="information-circle-outline" size={22} color="#7186A1" />
+            <Ionicons name="information-circle-outline" size={22} color={C.dim} />
           </TouchableOpacity>
           <Ionicons
             name={selected[item.id] ? 'checkmark-circle' : 'ellipse-outline'}
             size={26}
-            color={selected[item.id] ? '#719AD1' : '#7186A1'}
+            color={selected[item.id] ? C.primary : C.dim}
           />
         </View>
       ) : (
-        <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+        <Ionicons name="chevron-forward" size={18} color={C.dim} />
       )}
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       {/* Top bar */}
       <View className="flex-row items-center px-5 pt-3">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
+          className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center"
         >
-          <Ionicons name="chevron-back" size={22} color="#F1F5FB" />
+          <Ionicons name="chevron-back" size={22} color={C.text} />
         </TouchableOpacity>
-        <Text className="text-[#F1F5FB] text-2xl font-bold ml-4">{picking ? 'Choose exercises' : 'Exercise Library'}</Text>
+        <Text className="text-th-text text-2xl font-bold ml-4">{picking ? 'Choose exercises' : 'Exercise Library'}</Text>
       </View>
 
       {/* Search */}
-      <View className="mx-5 mt-4 mb-3 h-12 bg-[#142238] border border-[#263B55] rounded-xl flex-row items-center px-4">
-        <Ionicons name="search-outline" size={18} color="#7186A1" />
+      <View className="mx-5 mt-4 mb-3 h-12 bg-th-card border border-th-line rounded-xl flex-row items-center px-4">
+        <Ionicons name="search-outline" size={18} color={C.dim} />
         <TextInput
           value={search}
           onChangeText={setSearch}
           placeholder="Search exercises"
-          placeholderTextColor="#7186A1"
+          placeholderTextColor={C.dim}
           autoCorrect={false}
           returnKeyType="search"
-          className="flex-1 ml-3 text-[#F1F5FB]"
+          className="flex-1 ml-3 text-th-text"
         />
         {search.length > 0 && (
           <TouchableOpacity onPress={() => setSearch('')}>
-            <Ionicons name="close-circle" size={18} color="#7186A1" />
+            <Ionicons name="close-circle" size={18} color={C.dim} />
           </TouchableOpacity>
         )}
       </View>
@@ -260,7 +261,7 @@ export default function ExerciseLibrary() {
       )}
 
       {!loading && !error && (
-        <Text className="text-[#7186A1] text-xs px-5 mb-2">
+        <Text className="text-th-dim text-xs px-5 mb-2">
           {total} {total === 1 ? 'exercise' : 'exercises'}
         </Text>
       )}
@@ -268,16 +269,16 @@ export default function ExerciseLibrary() {
       {/* Results */}
       {loading ? (
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#8CB5EC" />
+          <ActivityIndicator color={C.accent} />
         </View>
       ) : error ? (
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-[#91A5C0] text-center">Couldn't load exercises.</Text>
+          <Text className="text-th-muted text-center">Couldn't load exercises.</Text>
           <TouchableOpacity
             onPress={loadFirstPage}
-            className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4"
+            className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4"
           >
-            <Text className="text-[#0B1422] font-bold">Try again</Text>
+            <Text className="text-th-ink font-bold">Try again</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -291,26 +292,26 @@ export default function ExerciseLibrary() {
           onEndReached={loadMore}
           onEndReachedThreshold={0.5}
           ListEmptyComponent={
-            <Text className="text-[#91A5C0] text-center mt-10">No exercises found.</Text>
+            <Text className="text-th-muted text-center mt-10">No exercises found.</Text>
           }
           ListFooterComponent={
-            loadingMore ? <ActivityIndicator color="#8CB5EC" className="my-4" /> : undefined
+            loadingMore ? <ActivityIndicator color={C.accent} className="my-4" /> : undefined
           }
         />
       )}
 
       {/* Confirm bar when choosing exercises for a routine */}
       {picking && (
-        <View className="absolute left-0 right-0 bottom-0 px-5 pb-8 pt-3 bg-[#0B1422] border-t border-[#263B55]">
+        <View className="absolute left-0 right-0 bottom-0 px-5 pb-8 pt-3 bg-th-bg border-t border-th-line">
           <TouchableOpacity
             onPress={confirmPick}
             disabled={selectedCount === 0}
             activeOpacity={0.85}
             className={`h-12 rounded-xl items-center justify-center ${
-              selectedCount === 0 ? 'bg-[#263B55]' : 'bg-[#719AD1]'
+              selectedCount === 0 ? 'bg-th-line' : 'bg-th-primary'
             }`}
           >
-            <Text className={`font-bold ${selectedCount === 0 ? 'text-[#7186A1]' : 'text-[#0B1422]'}`}>
+            <Text className={`font-bold ${selectedCount === 0 ? 'text-th-dim' : 'text-th-ink'}`}>
               {selectedCount === 0
                 ? 'Tick the exercises to add'
                 : `Add ${selectedCount} ${selectedCount === 1 ? 'exercise' : 'exercises'}`}

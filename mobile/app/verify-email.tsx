@@ -10,6 +10,7 @@ import { ApiError } from '@/lib/api';
 import { AuthService } from '@/services/authService';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 export default function VerifyEmailScreen() {
   const status = useAuth((state) => state.status);
   const user = useAuth((state) => state.user);
@@ -70,21 +71,21 @@ export default function VerifyEmailScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <KeyboardAvoidingView className="flex-1" behavior="padding">
         <ScrollView className="flex-1" contentContainerClassName="flex-grow px-7" keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View className="items-center pt-12 pb-8">
             <Image source={require('../assets/images/repsy-symbol-transparent.png')} className="w-20 h-20" resizeMode="contain" />
           </View>
 
-          <View className="w-14 h-14 rounded-2xl bg-[#1D3558] border border-[#2F5185] items-center justify-center">
-            <Ionicons name="mail-outline" size={28} color="#8CB5EC" />
+          <View className="w-14 h-14 rounded-2xl bg-th-sel border border-th-selline items-center justify-center">
+            <Ionicons name="mail-outline" size={28} color={C.accent} />
           </View>
 
-          <Text className="text-[#F1F5FB] text-[28px] font-bold mt-5">Verify your email</Text>
-          <Text className="text-[#91A5C0] text-sm mt-2 leading-5">
+          <Text className="text-th-text text-[28px] font-bold mt-5">Verify your email</Text>
+          <Text className="text-th-muted text-sm mt-2 leading-5">
             {'We sent a 6-digit code to '}
-            <Text className="text-[#DCE6F4] font-semibold">{user?.email}</Text>
+            <Text className="text-th-text2 font-semibold">{user?.email}</Text>
             {'. Enter it below to continue.'}
           </Text>
 
@@ -92,27 +93,27 @@ export default function VerifyEmailScreen() {
             <CodeInput value={code} onChange={onChange} autoFocus />
           </View>
 
-          {error !== '' && <Text className="text-[#F2A0A0] text-sm mt-4">{error}</Text>}
-          {info !== '' && <Text className="text-[#8CB5EC] text-sm mt-4">{info}</Text>}
+          {error !== '' && <Text className="text-th-red text-sm mt-4">{error}</Text>}
+          {info !== '' && <Text className="text-th-accent text-sm mt-4">{info}</Text>}
 
           <View className="mt-8">
             <CustomButton title="Verify" onPress={() => submit(code)} isLoading={isLoading} />
           </View>
 
           <View className="flex-row items-center justify-center mt-8 gap-1">
-            <Text className="text-[#91A5C0] text-sm">Didn't get it?</Text>
+            <Text className="text-th-muted text-sm">Didn't get it?</Text>
             {waitSeconds > 0 ? (
-              <Text className="text-[#7186A1] text-sm font-semibold">{`Resend in ${waitSeconds}s`}</Text>
+              <Text className="text-th-dim text-sm font-semibold">{`Resend in ${waitSeconds}s`}</Text>
             ) : (
               <TouchableOpacity onPress={resend}>
-                <Text className="text-[#8CB5EC] text-sm font-bold">Send a new code</Text>
+                <Text className="text-th-accent text-sm font-bold">Send a new code</Text>
               </TouchableOpacity>
             )}
           </View>
-          <Text className="text-[#7186A1] text-xs text-center mt-2">Check your spam folder too.</Text>
+          <Text className="text-th-dim text-xs text-center mt-2">Check your spam folder too.</Text>
 
           <TouchableOpacity onPress={() => signOut()} className="items-center mt-10 pb-10">
-            <Text className="text-[#91A5C0] text-sm">Wrong email? <Text className="text-[#8CB5EC] font-bold">Sign out</Text></Text>
+            <Text className="text-th-muted text-sm">Wrong email? <Text className="text-th-accent font-bold">Sign out</Text></Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -3,6 +3,7 @@ import { Modal, Pressable, TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 
+import { C } from '@/lib/theme';
 export interface SheetAction {
   label: string;
   icon: React.ComponentProps<typeof Ionicons>['name'];
@@ -15,10 +16,10 @@ export function ActionSheet({ visible, title, actions, onClose }: { visible: boo
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable onPress={onClose} style={{ flex: 1, backgroundColor: 'rgba(4,8,16,0.65)', justifyContent: 'flex-end' }}>
-        <Pressable className="bg-[#142238] border-t border-[#263B55] rounded-t-3xl px-5 pt-3 pb-8">
-          <View className="self-center w-10 h-1 rounded-full bg-[#344C66] mb-3" />
+        <Pressable className="bg-th-card border-t border-th-line rounded-t-3xl px-5 pt-3 pb-8">
+          <View className="self-center w-10 h-1 rounded-full bg-th-line2 mb-3" />
           {title ? (
-            <Text className="text-[#7186A1] text-xs font-semibold mb-1" numberOfLines={1}>
+            <Text className="text-th-dim text-xs font-semibold mb-1" numberOfLines={1}>
               {title}
             </Text>
           ) : null}
@@ -32,10 +33,10 @@ export function ActionSheet({ visible, title, actions, onClose }: { visible: boo
               }}
               className="flex-row items-center py-3.5"
             >
-              <View className={`w-10 h-10 rounded-full items-center justify-center ${a.danger ? 'bg-[#3A1F26]' : 'bg-[#192C46]'}`}>
-                <Ionicons name={a.icon} size={20} color={a.danger ? '#F2A0A0' : '#8CB5EC'} />
+              <View className={`w-10 h-10 rounded-full items-center justify-center ${a.danger ? 'bg-th-redbg2' : 'bg-th-card2'}`}>
+                <Ionicons name={a.icon} size={20} color={a.danger ? C.red : C.accent} />
               </View>
-              <Text className={`ml-4 text-base font-semibold ${a.danger ? 'text-[#F2A0A0]' : 'text-[#F1F5FB]'}`}>{a.label}</Text>
+              <Text className={`ml-4 text-base font-semibold ${a.danger ? 'text-th-red' : 'text-th-text'}`}>{a.label}</Text>
             </TouchableOpacity>
           ))}
         </Pressable>

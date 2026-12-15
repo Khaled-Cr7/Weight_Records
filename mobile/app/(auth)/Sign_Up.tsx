@@ -7,6 +7,7 @@ import { Link, router } from 'expo-router';
 import { GoogleButton } from '@/components/GoogleButton';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 // Same rules as the server (server/src/routes/auth.ts)
 function validate(form: { username: string; email: string; password: string }): string {
   if (!/^[A-Za-z0-9_]{3,30}$/.test(form.username.trim())) {
@@ -95,13 +96,13 @@ const Sign_Up = () => {
           secureTextEntery={true}
         />
 
-        <Text className="text-[#7186A1] text-xs leading-5">
+        <Text className="text-th-dim text-xs leading-5">
           Use at least 8 characters for your password.
         </Text>
       </View>
 
       {error !== '' && (
-        <Text className="text-[#F2A0A0] text-sm mt-4">{error}</Text>
+        <Text className="text-th-red text-sm mt-4">{error}</Text>
       )}
 
       <View className="mt-8">
@@ -113,17 +114,17 @@ const Sign_Up = () => {
       </View>
 
       <View className="flex-row items-center gap-4 my-8">
-        <View className="flex-1 h-px bg-[#263B55]" />
-        <Text className="text-[#7186A1] text-sm">
+        <View className="flex-1 h-px bg-th-line" />
+        <Text className="text-th-dim text-sm">
           or
         </Text>
-        <View className="flex-1 h-px bg-[#263B55]" />
+        <View className="flex-1 h-px bg-th-line" />
       </View>
 
       <GoogleButton label="Sign up with Google" />
 
       <View className="flex-row items-center justify-center mt-10 gap-1">
-        <Text className="text-[#91A5C0] text-sm">
+        <Text className="text-th-muted text-sm">
           Already have an account?
         </Text>
 
@@ -131,7 +132,7 @@ const Sign_Up = () => {
           <TouchableOpacity>
             <Text
               className="font-bold text-sm"
-              style={{ color: '#8CB5EC' }}
+              style={{ color: C.accent }}
             >
               Sign In
             </Text>

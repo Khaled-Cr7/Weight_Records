@@ -8,15 +8,16 @@ import { WorkoutService } from '@/services/workoutService';
 import type { ExerciseStats, RecordSet } from '@/services/types/workout';
 import { formatWeight, toDisplay } from '@/lib/units';
 
+import { C } from '@/lib/theme';
 function Record({ label, value, detail }: { label: string; value: string; detail?: string }) {
   return (
-    <View className="bg-[#0F1B2E] border border-[#1C2E47] rounded-2xl p-3" style={{ width: '48%' }}>
-      <Text className="text-[#7186A1] text-[10px] font-bold tracking-widest">{label}</Text>
-      <Text className="text-[#F1F5FB] text-lg font-bold mt-1" numberOfLines={1}>
+    <View className="bg-th-well border border-th-raise rounded-2xl p-3" style={{ width: '48%' }}>
+      <Text className="text-th-dim text-[10px] font-bold tracking-widest">{label}</Text>
+      <Text className="text-th-text text-lg font-bold mt-1" numberOfLines={1}>
         {value}
       </Text>
       {detail ? (
-        <Text className="text-[#91A5C0] text-xs mt-0.5" numberOfLines={1}>
+        <Text className="text-th-muted text-xs mt-0.5" numberOfLines={1}>
           {detail}
         </Text>
       ) : null}
@@ -54,7 +55,7 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
   if (status === 'loading') {
     return (
       <View className="mt-8 items-center">
-        <ActivityIndicator color="#8CB5EC" />
+        <ActivityIndicator color={C.accent} />
       </View>
     );
   }
@@ -64,11 +65,11 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
 
   return (
     <View className="mt-8">
-      <Text className="text-[#F1F5FB] text-xl font-bold mb-3">Your history</Text>
+      <Text className="text-th-text text-xl font-bold mb-3">Your history</Text>
 
       {stats.totalSessions === 0 ? (
-        <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4">
-          <Text className="text-[#91A5C0] text-sm">You haven't done this exercise in a finished workout yet.</Text>
+        <View className="bg-th-card border border-th-line rounded-2xl p-4">
+          <Text className="text-th-muted text-sm">You haven't done this exercise in a finished workout yet.</Text>
         </View>
       ) : (
         <>
@@ -80,19 +81,19 @@ export function ExerciseHistory({ exerciseId }: { exerciseId: string }) {
             <Record label="SESSIONS" value={String(stats.totalSessions)} />
           </View>
 
-          <Text className="text-[#7186A1] text-[10px] font-bold tracking-widest mt-6 mb-2">RECENT SESSIONS</Text>
+          <Text className="text-th-dim text-[10px] font-bold tracking-widest mt-6 mb-2">RECENT SESSIONS</Text>
           {stats.sessions.map((session) => (
             <TouchableOpacity
               key={session.id}
               onPress={() => router.push({ pathname: '/workout/summary', params: { id: session.id } } as any)}
               activeOpacity={0.8}
-              className="bg-[#142238] border border-[#263B55] rounded-2xl p-3 mb-2"
+              className="bg-th-card border border-th-line rounded-2xl p-3 mb-2"
             >
               <View className="flex-row items-center">
-                <Text className="text-[#DCE6F4] font-semibold flex-1" numberOfLines={1}>
+                <Text className="text-th-text2 font-semibold flex-1" numberOfLines={1}>
                   {session.name}
                 </Text>
-                <Text className="text-[#7186A1] text-xs">{formatDate(session.date)}</Text>
+                <Text className="text-th-dim text-xs">{formatDate(session.date)}</Text>
               </View>
               <View className="flex-row flex-wrap gap-2 mt-2">
                 {session.sets.map((set, index) => {

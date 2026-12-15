@@ -9,6 +9,7 @@ import type { Relation, SearchResult } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const LABEL: Record<Relation, string> = {
   self: '',
   friend: 'Friends',
@@ -68,18 +69,18 @@ export default function FriendSearch() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Find friends" />
       <View className="px-5 mt-4">
         <TextInput
           value={q}
           onChangeText={setQ}
           placeholder="Search by username or name"
-          placeholderTextColor="#7186A1"
+          placeholderTextColor={C.dim}
           autoCapitalize="none"
           autoCorrect={false}
           autoFocus
-          className="h-14 px-4 rounded-2xl bg-[#142238] border border-[#263B55] text-[#F1F5FB] text-base"
+          className="h-14 px-4 rounded-2xl bg-th-card border border-th-line text-th-text text-base"
         />
       </View>
 
@@ -88,9 +89,9 @@ export default function FriendSearch() {
         keyExtractor={(u) => u.id}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 20, paddingBottom: 60 }}
-        ListHeaderComponent={loading ? <ActivityIndicator color="#8CB5EC" className="mb-4" /> : undefined}
+        ListHeaderComponent={loading ? <ActivityIndicator color={C.accent} className="mb-4" /> : undefined}
         ListEmptyComponent={
-          <Text className="text-[#91A5C0] text-center mt-10">
+          <Text className="text-th-muted text-center mt-10">
             {error || (q.trim().length < 2 ? 'Type at least 2 letters.' : loading ? '' : 'No one found.')}
           </Text>
         }
@@ -99,7 +100,7 @@ export default function FriendSearch() {
             user={item}
             right={
               item.relation === 'friend' || item.relation === 'outgoing' ? (
-                <Text className="text-[#7186A1] font-semibold text-sm ml-2">{LABEL[item.relation]}</Text>
+                <Text className="text-th-dim font-semibold text-sm ml-2">{LABEL[item.relation]}</Text>
               ) : (
                 <SmallButton label={LABEL[item.relation]} onPress={() => act(item)} />
               )

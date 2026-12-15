@@ -15,6 +15,7 @@ import type { UserSettings } from '@/services/types/auth';
 import { useAuth } from '@/store/auth';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C, backgroundLabel, useTheme } from '@/lib/theme';
 type IconName = keyof typeof Ionicons.glyphMap;
 
 const DEFAULTS: UserSettings = { weightUnit: 'KG', defaultRestSeconds: 90, weeklyWorkoutGoal: 3 };
@@ -22,8 +23,8 @@ const DEFAULTS: UserSettings = { weightUnit: 'KG', defaultRestSeconds: 90, weekl
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View className="mt-6">
-      <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-2 ml-1">{title}</Text>
-      <View className="bg-[#142238] border border-[#263B55] rounded-2xl overflow-hidden">{children}</View>
+      <Text className="text-th-muted text-xs font-bold tracking-widest mb-2 ml-1">{title}</Text>
+      <View className="bg-th-card border border-th-line rounded-2xl overflow-hidden">{children}</View>
     </View>
   );
 }
@@ -51,12 +52,12 @@ function Row({
       onPress={onPress}
       disabled={!onPress}
       activeOpacity={0.8}
-      className={`flex-row items-center px-4 min-h-[56px] py-3 ${last ? '' : 'border-b border-[#1E3047]'}`}
+      className={`flex-row items-center px-4 min-h-[56px] py-3 ${last ? '' : 'border-b border-th-raise2'}`}
     >
-      <Ionicons name={icon} size={20} color={danger ? '#F2A0A0' : '#8CB5EC'} />
-      <Text className={`font-semibold text-base ml-3 flex-1 ${danger ? 'text-[#F2A0A0]' : 'text-[#F1F5FB]'}`}>{label}</Text>
-      {value ? <Text className="text-[#91A5C0] mr-2">{value}</Text> : null}
-      {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color="#7186A1" /> : null)}
+      <Ionicons name={icon} size={20} color={danger ? C.red : C.accent} />
+      <Text className={`font-semibold text-base ml-3 flex-1 ${danger ? 'text-th-red' : 'text-th-text'}`}>{label}</Text>
+      {value ? <Text className="text-th-muted mr-2">{value}</Text> : null}
+      {right ?? (onPress ? <Ionicons name="chevron-forward" size={18} color={C.dim} /> : null)}
     </TouchableOpacity>
   );
 }
@@ -64,7 +65,7 @@ function Row({
 // Two or more choices side by side
 function Segmented<T extends string | number>({ options, value, onChange }: { options: { key: T; label: string }[]; value: T; onChange: (key: T) => void }) {
   return (
-    <View className="flex-row bg-[#0B1422] rounded-xl p-1">
+    <View className="flex-row bg-th-bg rounded-xl p-1">
       {options.map((option) => {
         const on = option.key === value;
         return (
@@ -72,9 +73,9 @@ function Segmented<T extends string | number>({ options, value, onChange }: { op
             key={String(option.key)}
             onPress={() => onChange(option.key)}
             activeOpacity={0.85}
-            className={`flex-1 h-10 rounded-lg items-center justify-center ${on ? 'bg-[#719AD1]' : ''}`}
+            className={`flex-1 h-10 rounded-lg items-center justify-center ${on ? 'bg-th-primary' : ''}`}
           >
-            <Text className={`font-bold ${on ? 'text-[#0B1422]' : 'text-[#91A5C0]'}`}>{option.label}</Text>
+            <Text className={`font-bold ${on ? 'text-th-ink' : 'text-th-muted'}`}>{option.label}</Text>
           </TouchableOpacity>
         );
       })}
@@ -128,10 +129,13 @@ export default function SettingsScreen() {
       { text: 'Sign out', style: 'destructive', onPress: () => void signOut() },
     ]);
 
+  const mode = useTheme((state) => state.mode);
+  const background = useTheme((state) => state.background);
+
   if (!user) return null;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScreenHeader title="Settings" />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 60 }}>
         <Section title="ACCOUNT">
@@ -140,10 +144,20 @@ export default function SettingsScreen() {
           <Row icon="key-outline" label="Change password" onPress={() => router.push('/settings/password' as any)} last />
         </Section>
 
+        <Section title="APPEARANCE">
+          <Row
+            icon={mode === 'dark' ? 'moon-outline' : 'sunny-outline'}
+            label="Theme and background"
+            value={`${mode === 'dark' ? 'Dark' : 'Light'} · ${backgroundLabel(mode, background)}`}
+            onPress={() => router.push('/settings/appearance' as any)}
+            last
+          />
+        </Section>
+
         <Section title="UNITS">
           <View className="px-4 py-4">
-            <Text className="text-[#F1F5FB] font-semibold text-base">Weight</Text>
-            <Text className="text-[#91A5C0] text-xs mt-1 mb-3">Used for your workouts, routines, records, challenges and leaderboards.</Text>
+            <Text className="text-th-text font-semibold text-base">Weight</Text>
+            <Text className="text-th-muted text-xs mt-1 mb-3">Used for your workouts, routines, records, challenges and leaderboards.</Text>
             <Segmented
               options={[
                 { key: 'KG', label: 'Kilograms (kg)' },
@@ -156,9 +170,9 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="TRAINING">
-          <View className="px-4 py-4 border-b border-[#1E3047]">
-            <Text className="text-[#F1F5FB] font-semibold text-base">Weekly workout goal</Text>
-            <Text className="text-[#91A5C0] text-xs mt-1 mb-3">How many workouts a week you aim for. Shown on your Home screen.</Text>
+          <View className="px-4 py-4 border-b border-th-raise2">
+            <Text className="text-th-text font-semibold text-base">Weekly workout goal</Text>
+            <Text className="text-th-muted text-xs mt-1 mb-3">How many workouts a week you aim for. Shown on your Home screen.</Text>
             <View className="flex-row justify-between">
               {[1, 2, 3, 4, 5, 6, 7].map((n) => {
                 const on = n === settings.weeklyWorkoutGoal;
@@ -167,9 +181,9 @@ export default function SettingsScreen() {
                     key={n}
                     onPress={() => !on && save({ weeklyWorkoutGoal: n })}
                     activeOpacity={0.85}
-                    className={`w-10 h-10 rounded-full items-center justify-center border ${on ? 'bg-[#719AD1] border-[#719AD1]' : 'border-[#344C66]'}`}
+                    className={`w-10 h-10 rounded-full items-center justify-center border ${on ? 'bg-th-primary border-th-primary' : 'border-th-line2'}`}
                   >
-                    <Text className={`font-bold ${on ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`}>{n}</Text>
+                    <Text className={`font-bold ${on ? 'text-th-ink' : 'text-th-text2'}`}>{n}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -197,8 +211,8 @@ export default function SettingsScreen() {
                 value={visible ?? true}
                 disabled={visible === null}
                 onValueChange={toggleVisible}
-                trackColor={{ false: '#263B55', true: '#719AD1' }}
-                thumbColor="#F1F5FB"
+                trackColor={{ false: C.line, true: C.primary }}
+                thumbColor={C.text}
               />
             }
           />

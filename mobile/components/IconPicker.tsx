@@ -19,7 +19,7 @@ export function IconPicker({ value, onChange }: Props) {
           onPress={() => onChange(key)}
           activeOpacity={0.8}
           className={`flex-1 h-16 rounded-xl items-center justify-center border ${
-            value === key ? 'bg-[#1D3558] border-[#719AD1]' : 'bg-[#0B1422] border-[#263B55]'
+            value === key ? 'bg-th-sel border-th-primary' : 'bg-th-bg border-th-line'
           }`}
         >
           <Image source={programImage(key)} style={{ width: 44, height: 44 }} resizeMode="contain" />

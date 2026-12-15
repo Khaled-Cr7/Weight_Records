@@ -20,6 +20,7 @@ import type { ProgramSummary } from '@/services/types/program';
 import type { DayData } from '@/services/types/nutrition';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -35,10 +36,10 @@ function greeting(): string {
 function SectionTitle({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <View className="flex-row justify-between items-center mt-8 mb-3">
-      <Text className="text-[#F1F5FB] text-xl font-bold">{title}</Text>
+      <Text className="text-th-text text-xl font-bold">{title}</Text>
       {action ? (
         <TouchableOpacity onPress={onAction} hitSlop={8}>
-          <Text className="text-[#8CB5EC] text-sm font-semibold">{action}</Text>
+          <Text className="text-th-accent text-sm font-semibold">{action}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -47,10 +48,10 @@ function SectionTitle({ title, action, onAction }: { title: string; action?: str
 
 function StatCard({ value, label, icon, onPress }: { value: string; label: string; icon: IconName; onPress?: () => void }) {
   return (
-    <TouchableOpacity onPress={onPress} disabled={!onPress} activeOpacity={0.8} className="flex-1 rounded-2xl bg-[#142238] border border-[#263B55] p-3">
-      <Ionicons name={icon} size={19} color="#8CB5EC" />
-      <Text className="text-[#F1F5FB] text-2xl font-bold mt-3">{value}</Text>
-      <Text className="text-[#91A5C0] text-xs mt-1">{label}</Text>
+    <TouchableOpacity onPress={onPress} disabled={!onPress} activeOpacity={0.8} className="flex-1 rounded-2xl bg-th-card border border-th-line p-3">
+      <Ionicons name={icon} size={19} color={C.accent} />
+      <Text className="text-th-text text-2xl font-bold mt-3">{value}</Text>
+      <Text className="text-th-muted text-xs mt-1">{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -58,12 +59,12 @@ function StatCard({ value, label, icon, onPress }: { value: string; label: strin
 function MacroPill({ label, value, goal, color }: { label: string; value: number; goal: number; color: string }) {
   return (
     <View className="flex-1">
-      <Text className="text-[#91A5C0] text-xs">{label}</Text>
-      <Text className="text-[#F1F5FB] font-bold mt-0.5">
+      <Text className="text-th-muted text-xs">{label}</Text>
+      <Text className="text-th-text font-bold mt-0.5">
         {fmtG(value)}
-        <Text className="text-[#7186A1] font-normal text-xs"> / {goal} g</Text>
+        <Text className="text-th-dim font-normal text-xs"> / {goal} g</Text>
       </Text>
-      <View className="h-1.5 bg-[#0B1422] rounded-full mt-1.5 overflow-hidden">
+      <View className="h-1.5 bg-th-bg rounded-full mt-1.5 overflow-hidden">
         <View style={{ width: `${Math.min(100, goal > 0 ? (value / goal) * 100 : 0)}%`, backgroundColor: color }} className="h-full rounded-full" />
       </View>
     </View>
@@ -119,65 +120,65 @@ export default function Home() {
   const name = user?.displayName || user?.username || '';
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScrollView
         className="flex-1"
         contentContainerClassName="px-5 pt-4 pb-32"
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#8CB5EC" colors={['#719AD1']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.accent} colors={[C.primary]} />}
       >
         {/* Header */}
         <View className="flex-row justify-between items-center mb-6">
           <View className="flex-row items-center gap-3">
             <Image source={require('../../assets/images/repsy-symbol-transparent.png')} className="w-11 h-11" resizeMode="contain" />
-            <Text className="text-[#F1F5FB] text-2xl font-bold">Repsy</Text>
+            <Text className="text-th-text text-2xl font-bold">Repsy</Text>
           </View>
           <TouchableOpacity onPress={() => router.push('/my-profile')} activeOpacity={0.8}>
             {user ? <Avatar user={user} size={44} /> : null}
           </TouchableOpacity>
         </View>
 
-        <Text className="text-[#91A5C0] text-sm">{greeting().toUpperCase()}</Text>
-        <Text className="text-[#F1F5FB] text-[29px] font-bold mt-1 mb-5" numberOfLines={1}>
+        <Text className="text-th-muted text-sm">{greeting().toUpperCase()}</Text>
+        <Text className="text-th-text text-[29px] font-bold mt-1 mb-5" numberOfLines={1}>
           {name ? `Hi, ${name}` : 'Ready to train?'}
         </Text>
 
         <ActiveWorkoutBanner />
 
         {failed && !stats ? (
-          <TouchableOpacity onPress={refresh} className="bg-[#142238] border border-[#263B55] rounded-2xl p-4 mb-4 flex-row items-center">
-            <Ionicons name="cloud-offline-outline" size={20} color="#F2A0A0" />
-            <Text className="text-[#DCE6F4] ml-3 flex-1">Couldn't load your dashboard. Tap to try again.</Text>
+          <TouchableOpacity onPress={refresh} className="bg-th-card border border-th-line rounded-2xl p-4 mb-4 flex-row items-center">
+            <Ionicons name="cloud-offline-outline" size={20} color={C.red} />
+            <Text className="text-th-text2 ml-3 flex-1">Couldn't load your dashboard. Tap to try again.</Text>
           </TouchableOpacity>
         ) : null}
 
         {/* Up next */}
         {!stats ? (
-          <View className="h-48 rounded-3xl bg-[#142238] border border-[#263B55] items-center justify-center">
-            {failed ? null : <ActivityIndicator color="#8CB5EC" />}
+          <View className="h-48 rounded-3xl bg-th-card border border-th-line items-center justify-center">
+            {failed ? null : <ActivityIndicator color={C.accent} />}
           </View>
         ) : next ? (
-          <LinearGradient colors={['#1F3A60', '#162A45']} style={{ borderRadius: 24, padding: 20, borderWidth: 1, borderColor: '#344C66' }}>
+          <LinearGradient colors={[C.hero1, C.hero2]} style={{ borderRadius: 24, padding: 20, borderWidth: 1, borderColor: C.line2 }}>
             <View className="flex-row justify-between items-center">
-              <Text className="text-[#8CB5EC] text-xs font-bold tracking-widest">UP NEXT</Text>
-              <Text className="text-[#91A5C0] text-xs" numberOfLines={1}>{next.reason}</Text>
+              <Text className="text-th-accent text-xs font-bold tracking-widest">UP NEXT</Text>
+              <Text className="text-th-muted text-xs" numberOfLines={1}>{next.reason}</Text>
             </View>
             <TouchableOpacity onPress={() => router.push({ pathname: '/routines/[id]', params: { id: next.routineId } } as any)} activeOpacity={0.8}>
-              <Text className="text-[#F1F5FB] text-3xl font-bold mt-4" numberOfLines={2}>{next.name}</Text>
+              <Text className="text-th-text text-3xl font-bold mt-4" numberOfLines={2}>{next.name}</Text>
               {next.muscles.length > 0 ? (
-                <Text className="text-[#91A5C0] text-sm mt-1.5 capitalize">{next.muscles.join(' · ')}</Text>
+                <Text className="text-th-muted text-sm mt-1.5 capitalize">{next.muscles.join(' · ')}</Text>
               ) : null}
             </TouchableOpacity>
             <View className="flex-row items-center gap-4 mt-4 mb-5">
               {next.minutes > 0 ? (
                 <View className="flex-row items-center gap-1">
-                  <Ionicons name="time-outline" size={16} color="#91A5C0" />
-                  <Text className="text-[#91A5C0] text-xs">~{next.minutes} min</Text>
+                  <Ionicons name="time-outline" size={16} color={C.muted} />
+                  <Text className="text-th-muted text-xs">~{next.minutes} min</Text>
                 </View>
               ) : null}
               <View className="flex-row items-center gap-1">
-                <Ionicons name="fitness-outline" size={16} color="#91A5C0" />
-                <Text className="text-[#91A5C0] text-xs">
+                <Ionicons name="fitness-outline" size={16} color={C.muted} />
+                <Text className="text-th-muted text-xs">
                   {next.exerciseCount} {next.exerciseCount === 1 ? 'exercise' : 'exercises'} · {next.setCount} sets
                 </Text>
               </View>
@@ -186,23 +187,23 @@ export default function Home() {
               onPress={() => start(next.routineId)}
               disabled={starting}
               activeOpacity={0.85}
-              className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2"
+              className="bg-th-primary h-12 rounded-xl flex-row items-center justify-center gap-2"
             >
-              {starting ? <ActivityIndicator color="#0B1422" /> : <Ionicons name="play" size={17} color="#0B1422" />}
-              <Text className="text-[#0B1422] font-bold">Start workout</Text>
+              {starting ? <ActivityIndicator color={C.ink} /> : <Ionicons name="play" size={17} color={C.ink} />}
+              <Text className="text-th-ink font-bold">Start workout</Text>
             </TouchableOpacity>
           </LinearGradient>
         ) : (
-          <View className="rounded-3xl bg-[#192C46] border border-[#344C66] p-5">
-            <Text className="text-[#8CB5EC] text-xs font-bold tracking-widest">GET STARTED</Text>
-            <Text className="text-[#F1F5FB] text-2xl font-bold mt-3">Pick a program or build a routine</Text>
-            <Text className="text-[#91A5C0] text-sm mt-2 mb-5">Copy a ready-made program below, make your own in Train, or just start an empty workout.</Text>
+          <View className="rounded-3xl bg-th-card2 border border-th-line2 p-5">
+            <Text className="text-th-accent text-xs font-bold tracking-widest">GET STARTED</Text>
+            <Text className="text-th-text text-2xl font-bold mt-3">Pick a program or build a routine</Text>
+            <Text className="text-th-muted text-sm mt-2 mb-5">Copy a ready-made program below, make your own in Train, or just start an empty workout.</Text>
             <View className="flex-row gap-3">
-              <TouchableOpacity onPress={() => router.push('/(tabs)/training')} activeOpacity={0.85} className="flex-1 bg-[#719AD1] h-12 rounded-xl items-center justify-center">
-                <Text className="text-[#0B1422] font-bold">Go to Train</Text>
+              <TouchableOpacity onPress={() => router.push('/(tabs)/training')} activeOpacity={0.85} className="flex-1 bg-th-primary h-12 rounded-xl items-center justify-center">
+                <Text className="text-th-ink font-bold">Go to Train</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => start()} disabled={starting} activeOpacity={0.85} className="flex-1 border border-[#719AD1] h-12 rounded-xl items-center justify-center">
-                <Text className="text-[#8CB5EC] font-bold">Empty workout</Text>
+              <TouchableOpacity onPress={() => start()} disabled={starting} activeOpacity={0.85} className="flex-1 border border-th-primary h-12 rounded-xl items-center justify-center">
+                <Text className="text-th-accent font-bold">Empty workout</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -210,17 +211,17 @@ export default function Home() {
 
         {/* This week */}
         <SectionTitle title="This week" action="Progress" onAction={() => router.push('/(tabs)/progress')} />
-        <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-5">
+        <View className="bg-th-card border border-th-line rounded-3xl p-5">
           <View className="flex-row items-center">
-            <Ring progress={week ? week.count / week.goal : 0} size={72} stroke={8} color={week && week.count >= week.goal ? '#5BD6A0' : '#719AD1'}>
-              <Text className="text-[#F1F5FB] font-bold text-lg">{week ? `${week.count}/${week.goal}` : '-'}</Text>
+            <Ring progress={week ? week.count / week.goal : 0} size={72} stroke={8} color={week && week.count >= week.goal ? C.green : C.primary}>
+              <Text className="text-th-text font-bold text-lg">{week ? `${week.count}/${week.goal}` : '-'}</Text>
             </Ring>
             <View className="ml-4 flex-1">
-              <Text className="text-[#F1F5FB] font-bold text-base">
+              <Text className="text-th-text font-bold text-base">
                 {!week ? ' ' : week.count >= week.goal ? 'Weekly goal reached!' : `${week.goal - week.count} more to reach your goal`}
               </Text>
               <TouchableOpacity onPress={() => router.push('/settings' as any)} hitSlop={6}>
-                <Text className="text-[#8CB5EC] text-xs mt-1">Goal: {week?.goal ?? '-'} workouts a week · change</Text>
+                <Text className="text-th-accent text-xs mt-1">Goal: {week?.goal ?? '-'} workouts a week · change</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -232,12 +233,12 @@ export default function Home() {
               return (
                 <View key={index} className="items-center gap-2">
                   <View
-                    className={`w-9 h-9 rounded-full items-center justify-center ${trained ? 'bg-[#719AD1]' : 'bg-[#263B55]'}`}
-                    style={today && !trained ? { borderWidth: 2, borderColor: '#719AD1' } : undefined}
+                    className={`w-9 h-9 rounded-full items-center justify-center ${trained ? 'bg-th-primary' : 'bg-th-line'}`}
+                    style={today && !trained ? { borderWidth: 2, borderColor: C.primary } : undefined}
                   >
-                    <Ionicons name={trained ? 'checkmark' : 'remove'} size={17} color={trained ? '#0B1422' : '#7186A1'} />
+                    <Ionicons name={trained ? 'checkmark' : 'remove'} size={17} color={trained ? C.ink : C.dim} />
                   </View>
-                  <Text className={`text-xs ${today ? 'text-[#F1F5FB] font-bold' : 'text-[#91A5C0]'}`}>{letter}</Text>
+                  <Text className={`text-xs ${today ? 'text-th-text font-bold' : 'text-th-muted'}`}>{letter}</Text>
                 </View>
               );
             })}
@@ -257,39 +258,39 @@ export default function Home() {
             <TouchableOpacity
               onPress={() => router.push({ pathname: '/workout/summary', params: { id: stats.lastWorkout!.id } } as any)}
               activeOpacity={0.8}
-              className="bg-[#142238] border border-[#263B55] rounded-2xl p-4 flex-row items-center"
+              className="bg-th-card border border-th-line rounded-2xl p-4 flex-row items-center"
             >
-              <View className="w-11 h-11 rounded-xl bg-[#192C46] items-center justify-center">
-                <Ionicons name="checkmark-done" size={22} color="#5BD6A0" />
+              <View className="w-11 h-11 rounded-xl bg-th-card2 items-center justify-center">
+                <Ionicons name="checkmark-done" size={22} color={C.green} />
               </View>
               <View className="ml-3 flex-1">
-                <Text className="text-[#F1F5FB] font-bold" numberOfLines={1}>{stats.lastWorkout.name}</Text>
-                <Text className="text-[#91A5C0] text-xs mt-1">
+                <Text className="text-th-text font-bold" numberOfLines={1}>{stats.lastWorkout.name}</Text>
+                <Text className="text-th-muted text-xs mt-1">
                   {new Date(stats.lastWorkout.date).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })}
                   {` · ${formatDuration(stats.lastWorkout.durationSeconds)} · ${stats.lastWorkout.setCount} sets`}
                   {stats.lastWorkout.volumeKg > 0 ? ` · ${formatKg(stats.lastWorkout.volumeKg)}` : ''}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+              <Ionicons name="chevron-forward" size={18} color={C.dim} />
             </TouchableOpacity>
           </>
         ) : null}
 
         {/* Nutrition today */}
         <SectionTitle title="Nutrition today" action="Diary" onAction={() => router.push('/(tabs)/nutrition')} />
-        <TouchableOpacity onPress={() => router.push('/(tabs)/nutrition')} activeOpacity={0.85} className="bg-[#142238] border border-[#263B55] rounded-3xl p-5">
+        <TouchableOpacity onPress={() => router.push('/(tabs)/nutrition')} activeOpacity={0.85} className="bg-th-card border border-th-line rounded-3xl p-5">
           {day ? (
             <>
               <View className="flex-row items-end justify-between">
-                <Text className="text-[#F1F5FB] text-2xl font-bold">
+                <Text className="text-th-text text-2xl font-bold">
                   {fmtKcal(day.totals.kcal)}
-                  <Text className="text-[#91A5C0] text-sm font-normal"> / {fmtKcal(day.goal.calories)} kcal</Text>
+                  <Text className="text-th-muted text-sm font-normal"> / {fmtKcal(day.goal.calories)} kcal</Text>
                 </Text>
-                <Text className={`text-xs font-semibold ${day.remaining.kcal < 0 ? 'text-[#F2A0A0]' : 'text-[#8CB5EC]'}`}>
+                <Text className={`text-xs font-semibold ${day.remaining.kcal < 0 ? 'text-th-red' : 'text-th-accent'}`}>
                   {day.remaining.kcal < 0 ? `${fmtKcal(-day.remaining.kcal)} over` : `${fmtKcal(day.remaining.kcal)} left`}
                 </Text>
               </View>
-              <View className="h-2 bg-[#0B1422] rounded-full mt-3 overflow-hidden">
+              <View className="h-2 bg-th-bg rounded-full mt-3 overflow-hidden">
                 <View
                   style={{
                     width: `${Math.min(100, (day.totals.kcal / Math.max(1, day.goal.calories)) * 100)}%`,
@@ -306,7 +307,7 @@ export default function Home() {
             </>
           ) : (
             <View className="h-24 items-center justify-center">
-              <ActivityIndicator color="#8CB5EC" />
+              <ActivityIndicator color={C.accent} />
             </View>
           )}
         </TouchableOpacity>

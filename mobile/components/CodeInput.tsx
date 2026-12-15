@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 
+import { C } from '@/lib/theme';
 // Six boxes for a code. One invisible input sits on top, so typing, pasting and SMS/email autofill all work.
 export function CodeInput({
   value,
@@ -24,10 +25,10 @@ export function CodeInput({
           return (
             <View
               key={index}
-              style={{ width: `${100 / length - 2}%`, borderColor: active ? '#719AD1' : value[index] ? '#344C66' : '#263B55' }}
-              className="h-16 rounded-2xl border-2 bg-[#142238] items-center justify-center"
+              style={{ width: `${100 / length - 2}%`, borderColor: active ? C.primary : value[index] ? C.line2 : C.line }}
+              className="h-16 rounded-2xl border-2 bg-th-card items-center justify-center"
             >
-              <Text className="text-[#F1F5FB] text-2xl font-bold">{value[index] ?? ''}</Text>
+              <Text className="text-th-text text-2xl font-bold">{value[index] ?? ''}</Text>
             </View>
           );
         })}

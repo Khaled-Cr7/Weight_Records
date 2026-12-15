@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 
+import { C } from '@/lib/theme';
 // A labelled text box for the nutrition forms (optional unit shown on the right)
 export function Field({
   label,
@@ -24,22 +25,22 @@ export function Field({
 }) {
   return (
     <View className="mb-4">
-      <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">
+      <Text className="text-th-text2 text-sm font-semibold mb-2">
         {label}
-        {optional ? <Text className="text-[#7186A1] font-normal">  optional</Text> : null}
+        {optional ? <Text className="text-th-dim font-normal">  optional</Text> : null}
       </Text>
-      <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4">
+      <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-4">
         <TextInput
           value={value}
           onChangeText={onChangeText}
           placeholder={placeholder}
-          placeholderTextColor="#7186A1"
+          placeholderTextColor={C.dim}
           keyboardType={keyboard}
           maxLength={maxLength}
-          selectionColor="#719AD1"
-          className="flex-1 h-14 text-[#F1F5FB] text-base"
+          selectionColor={C.primary}
+          className="flex-1 h-14 text-th-text text-base"
         />
-        {suffix ? <Text className="text-[#7186A1] font-semibold ml-2">{suffix}</Text> : null}
+        {suffix ? <Text className="text-th-dim font-semibold ml-2">{suffix}</Text> : null}
       </View>
     </View>
   );

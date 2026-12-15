@@ -54,7 +54,7 @@ export default function LoadingScreen({ onCancel }: LoadingScreenProps) {
   });
 
   return (
-    <View className="absolute inset-0 z-50 flex-1 items-center justify-center bg-[#0B1422]">
+    <View className="absolute inset-0 z-50 flex-1 items-center justify-center bg-th-bg">
 
       {/* Logo and Branding */}
       <Animated.View
@@ -66,7 +66,7 @@ export default function LoadingScreen({ onCancel }: LoadingScreenProps) {
 
           {/* Animated Loading Ring */}
           <Animated.View
-            className="absolute w-[145px] h-[145px] rounded-full border-2 border-[#243A57] border-t-[#719AD1]"
+            className="absolute w-[145px] h-[145px] rounded-full border-2 border-[#243A57] border-t-th-primary"
             style={{
               transform: [{ rotate: spin }],
             }}
@@ -82,12 +82,12 @@ export default function LoadingScreen({ onCancel }: LoadingScreenProps) {
         </View>
 
         {/* App Name */}
-        <Text className="text-[#F1F5FB] text-[34px] font-bold tracking-wider mt-5">
+        <Text className="text-th-text text-[34px] font-bold tracking-wider mt-5">
           Repsy
         </Text>
 
         {/* Tagline */}
-        <Text className="text-[#91A5C0] text-[13px] tracking-widest mt-2">
+        <Text className="text-th-muted text-[13px] tracking-widest mt-2">
           Train. Track. Progress.
         </Text>
 
@@ -95,7 +95,7 @@ export default function LoadingScreen({ onCancel }: LoadingScreenProps) {
 
       {/* Loading Message */}
       <View className="absolute bottom-14">
-        <Text className="text-[#91A5C0] text-xs tracking-wide">
+        <Text className="text-th-muted text-xs tracking-wide">
           Getting everything ready...
         </Text>
       </View>
@@ -105,13 +105,13 @@ export default function LoadingScreen({ onCancel }: LoadingScreenProps) {
         <TouchableOpacity
           onPress={onCancel}
           activeOpacity={0.8}
-          className="absolute bottom-24 bg-[#1E2D44] px-7 py-3 rounded-full items-center border border-[#344C66]"
+          className="absolute bottom-24 bg-[#1E2D44] px-7 py-3 rounded-full items-center border border-th-line2"
         >
-          <Text className="text-[#F1F5FB] text-sm font-semibold">
+          <Text className="text-th-text text-sm font-semibold">
             Take me back
           </Text>
 
-          <Text className="text-[#91A5C0] text-[10px] mt-1">
+          <Text className="text-th-muted text-[10px] mt-1">
             Connection is slow...
           </Text>
         </TouchableOpacity>

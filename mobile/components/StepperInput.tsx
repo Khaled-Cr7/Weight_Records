@@ -3,6 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { Text, TextInput } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 
+import { C } from '@/lib/theme';
 // A number box with a big minus and plus button on each side (easy to hit with sweaty hands).
 // With onPressValue the middle is a button (opens a quick-pick grid) instead of a keyboard box.
 export function StepperInput({
@@ -31,15 +32,15 @@ export function StepperInput({
   return (
     <View
       style={{ height }}
-      className="flex-row items-center bg-[#0B1422] border border-[#263B55] rounded-2xl overflow-hidden"
+      className="flex-row items-center bg-th-bg border border-th-line rounded-2xl overflow-hidden"
     >
-      <TouchableOpacity onPress={onMinus} activeOpacity={0.6} style={{ width: 38 }} className="h-full items-center justify-center bg-[#192C46]">
-        <Ionicons name="remove" size={20} color="#DCE6F4" />
+      <TouchableOpacity onPress={onMinus} activeOpacity={0.6} style={{ width: 38 }} className="h-full items-center justify-center bg-th-card2">
+        <Ionicons name="remove" size={20} color={C.text2} />
       </TouchableOpacity>
 
       {onPressValue ? (
         <TouchableOpacity onPress={onPressValue} activeOpacity={0.6} className="flex-1 h-full items-center justify-center">
-          <Text style={{ fontSize: 17 }} className={`font-bold ${value ? 'text-[#F1F5FB]' : 'text-[#506680]'}`} numberOfLines={1}>
+          <Text style={{ fontSize: 17 }} className={`font-bold ${value ? 'text-th-text' : 'text-th-faint'}`} numberOfLines={1}>
             {value || placeholder || ''}
           </Text>
         </TouchableOpacity>
@@ -49,17 +50,17 @@ export function StepperInput({
         onChangeText={onChangeText}
         onBlur={onBlur}
         placeholder={placeholder}
-        placeholderTextColor="#506680"
+        placeholderTextColor={C.faint}
         keyboardType={decimal ? 'decimal-pad' : 'number-pad'}
         maxLength={maxLength}
         selectTextOnFocus
-        className="flex-1 text-[#F1F5FB] font-bold"
+        className="flex-1 text-th-text font-bold"
         style={{ padding: 0, textAlign: 'center', fontSize: 17, height: '100%' }}
       />
       )}
 
-      <TouchableOpacity onPress={onPlus} activeOpacity={0.6} style={{ width: 38 }} className="h-full items-center justify-center bg-[#192C46]">
-        <Ionicons name="add" size={20} color="#DCE6F4" />
+      <TouchableOpacity onPress={onPlus} activeOpacity={0.6} style={{ width: 38 }} className="h-full items-center justify-center bg-th-card2">
+        <Ionicons name="add" size={20} color={C.text2} />
       </TouchableOpacity>
     </View>
   );

@@ -13,6 +13,7 @@ import type { ExerciseListItem } from '@/services/types/exercise';
 import type { RepMode, Routine, RoutineExerciseInput, RoutineInput, SetType } from '@/services/types/program';
 import { useExercisePicker } from '@/store/exercisePicker';
 
+import { C } from '@/lib/theme';
 // ---- What the screen edits (everything is text while typing) ----
 type DraftSet = {
   key: string;
@@ -156,11 +157,11 @@ function NumberInput(props: {
       value={props.value}
       onChangeText={props.onChangeText}
       placeholder={props.placeholder}
-      placeholderTextColor="#506680"
+      placeholderTextColor={C.faint}
       keyboardType={props.decimal ? 'decimal-pad' : 'number-pad'}
       maxLength={props.maxLength ?? 3}
       selectTextOnFocus
-      className="h-11 bg-[#0B1422] border border-[#263B55] rounded-xl text-[#F1F5FB] font-semibold"
+      className="h-11 bg-th-bg border border-th-line rounded-xl text-th-text font-semibold"
       style={[{ padding: 0, paddingHorizontal: 2, textAlign: 'center', fontSize: 16 }, props.style]}
     />
   );
@@ -305,18 +306,18 @@ export default function RoutineEditor() {
       onPress={save}
       disabled={saving || status !== 'ready'}
       activeOpacity={0.85}
-      className="bg-[#719AD1] h-10 px-5 rounded-xl items-center justify-center"
+      className="bg-th-primary h-10 px-5 rounded-xl items-center justify-center"
     >
-      {saving ? <ActivityIndicator color="#0B1422" /> : <Text className="text-[#0B1422] font-bold">Save</Text>}
+      {saving ? <ActivityIndicator color={C.ink} /> : <Text className="text-th-ink font-bold">Save</Text>}
     </TouchableOpacity>
   );
 
   if (status === 'loading') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader title="Edit routine" />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#8CB5EC" />
+          <ActivityIndicator color={C.accent} />
         </View>
       </SafeAreaView>
     );
@@ -324,15 +325,15 @@ export default function RoutineEditor() {
 
   if (status === 'error') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader title="Edit routine" />
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-[#91A5C0] text-center">Couldn't load this routine.</Text>
+          <Text className="text-th-muted text-center">Couldn't load this routine.</Text>
           <TouchableOpacity
             onPress={load}
-            className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4"
+            className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4"
           >
-            <Text className="text-[#0B1422] font-bold">Try again</Text>
+            <Text className="text-th-ink font-bold">Try again</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -340,7 +341,7 @@ export default function RoutineEditor() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <KeyboardAvoidingView behavior="padding" className="flex-1">
       <ScreenHeader title={isEdit ? 'Edit routine' : 'New routine'} right={saveButton} />
 
@@ -356,9 +357,9 @@ export default function RoutineEditor() {
           value={name}
           onChangeText={setName}
           placeholder="Routine name"
-          placeholderTextColor="#7186A1"
+          placeholderTextColor={C.dim}
           maxLength={150}
-          className="h-14 bg-[#142238] border border-[#263B55] rounded-2xl px-4 text-[#F1F5FB] text-lg font-bold"
+          className="h-14 bg-th-card border border-th-line rounded-2xl px-4 text-th-text text-lg font-bold"
         />
 
         {/* What the set badges mean */}
@@ -381,14 +382,14 @@ export default function RoutineEditor() {
             )
           )}
         </View>
-        <Text className="text-[#7186A1] text-xs mt-2">Tap a set badge to change its type.</Text>
+        <Text className="text-th-dim text-xs mt-2">Tap a set badge to change its type.</Text>
 
-        {error && <Text className="text-[#F2A0A0] text-sm mt-3">{error}</Text>}
+        {error && <Text className="text-th-red text-sm mt-3">{error}</Text>}
 
         {/* Exercises */}
         {exercises.length === 0 && (
-          <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4 mt-5">
-            <Text className="text-[#91A5C0] text-sm">No exercises yet. Add some below.</Text>
+          <View className="bg-th-card border border-th-line rounded-2xl p-4 mt-5">
+            <Text className="text-th-muted text-sm">No exercises yet. Add some below.</Text>
           </View>
         )}
 
@@ -397,56 +398,56 @@ export default function RoutineEditor() {
           const allRange = exercise.sets.length > 0 && exercise.sets.every((set) => set.repMode === 'RANGE');
 
           return (
-            <View key={exercise.key} className="bg-[#142238] border border-[#263B55] rounded-3xl p-3 mt-5">
+            <View key={exercise.key} className="bg-th-card border border-th-line rounded-3xl p-3 mt-5">
               {/* Exercise header */}
               <View className="flex-row items-center">
                 {exercise.image ? (
-                  <Image source={{ uri: exercise.image }} className="w-12 h-12 rounded-lg bg-[#263B55]" resizeMode="cover" />
+                  <Image source={{ uri: exercise.image }} className="w-12 h-12 rounded-lg bg-th-line" resizeMode="cover" />
                 ) : (
-                  <View className="w-12 h-12 rounded-lg bg-[#263B55] items-center justify-center">
-                    <Ionicons name="barbell-outline" size={18} color="#8CB5EC" />
+                  <View className="w-12 h-12 rounded-lg bg-th-line items-center justify-center">
+                    <Ionicons name="barbell-outline" size={18} color={C.accent} />
                   </View>
                 )}
 
                 <View className="flex-1 mx-3">
-                  <Text className="text-[#F1F5FB] font-bold" numberOfLines={2}>
+                  <Text className="text-th-text font-bold" numberOfLines={2}>
                     {exercise.name}
                   </Text>
-                  <Text className="text-[#91A5C0] text-xs mt-0.5 capitalize" numberOfLines={1}>
+                  <Text className="text-th-muted text-xs mt-0.5 capitalize" numberOfLines={1}>
                     {exercise.detail}
                   </Text>
                 </View>
 
                 <TouchableOpacity onPress={() => moveExercise(index, -1)} hitSlop={8} className="p-1.5">
-                  <Ionicons name="chevron-up" size={18} color={index === 0 ? '#344C66' : '#8CB5EC'} />
+                  <Ionicons name="chevron-up" size={18} color={index === 0 ? C.line2 : C.accent} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => moveExercise(index, 1)} hitSlop={8} className="p-1.5">
-                  <Ionicons name="chevron-down" size={18} color={index === exercises.length - 1 ? '#344C66' : '#8CB5EC'} />
+                  <Ionicons name="chevron-down" size={18} color={index === exercises.length - 1 ? C.line2 : C.accent} />
                 </TouchableOpacity>
                 <TouchableOpacity onPress={() => removeExercise(exercise.key)} hitSlop={8} className="p-1.5">
-                  <Ionicons name="trash-outline" size={18} color="#F2A0A0" />
+                  <Ionicons name="trash-outline" size={18} color={C.red} />
                 </TouchableOpacity>
               </View>
 
               {/* Reps / Range for the whole exercise, and rest time */}
               <View className="flex-row items-center justify-between mt-4">
-                <View className="flex-row bg-[#0B1422] border border-[#263B55] rounded-xl p-0.5">
+                <View className="flex-row bg-th-bg border border-th-line rounded-xl p-0.5">
                   <TouchableOpacity
                     onPress={() => setModeForAll(exercise.key, 'REPS')}
-                    className={`px-4 h-9 rounded-lg items-center justify-center ${allReps ? 'bg-[#719AD1]' : ''}`}
+                    className={`px-4 h-9 rounded-lg items-center justify-center ${allReps ? 'bg-th-primary' : ''}`}
                   >
-                    <Text className={`text-xs font-semibold ${allReps ? 'text-[#0B1422]' : 'text-[#91A5C0]'}`}>Reps</Text>
+                    <Text className={`text-xs font-semibold ${allReps ? 'text-th-ink' : 'text-th-muted'}`}>Reps</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => setModeForAll(exercise.key, 'RANGE')}
-                    className={`px-4 h-9 rounded-lg items-center justify-center ${allRange ? 'bg-[#719AD1]' : ''}`}
+                    className={`px-4 h-9 rounded-lg items-center justify-center ${allRange ? 'bg-th-primary' : ''}`}
                   >
-                    <Text className={`text-xs font-semibold ${allRange ? 'text-[#0B1422]' : 'text-[#91A5C0]'}`}>Range</Text>
+                    <Text className={`text-xs font-semibold ${allRange ? 'text-th-ink' : 'text-th-muted'}`}>Range</Text>
                   </TouchableOpacity>
                 </View>
 
                 <View className="flex-row items-center">
-                  <Text className="text-[#91A5C0] text-xs mr-2">Rest</Text>
+                  <Text className="text-th-muted text-xs mr-2">Rest</Text>
                   <NumberInput
                     value={exercise.rest}
                     onChangeText={(text) => changeExercise(exercise.key, (current) => ({ ...current, rest: text }))}
@@ -454,27 +455,27 @@ export default function RoutineEditor() {
                     maxLength={4}
                     style={{ width: 64 }}
                   />
-                  <Text className="text-[#91A5C0] text-xs ml-2">sec</Text>
+                  <Text className="text-th-muted text-xs ml-2">sec</Text>
                 </View>
               </View>
 
               {/* Column titles */}
               <View className="flex-row items-center mt-5 mb-2 gap-2">
-                <Text style={{ width: BADGE_W }} className="text-center text-[#7186A1] text-[10px] font-bold">SET</Text>
-                <Text style={{ flex: WEIGHT_FLEX }} className="text-center text-[#7186A1] text-[10px] font-bold">{unitLabel().toUpperCase()}</Text>
-                <Text style={{ flex: REPS_FLEX }} className="text-center text-[#7186A1] text-[10px] font-bold">
+                <Text style={{ width: BADGE_W }} className="text-center text-th-dim text-[10px] font-bold">SET</Text>
+                <Text style={{ flex: WEIGHT_FLEX }} className="text-center text-th-dim text-[10px] font-bold">{unitLabel().toUpperCase()}</Text>
+                <Text style={{ flex: REPS_FLEX }} className="text-center text-th-dim text-[10px] font-bold">
                   {allRange ? 'REPS (MIN - MAX)' : 'REPS'}
                 </Text>
                 <View style={{ width: RIGHT_W }} />
               </View>
 
               {/* Fill all sets at once */}
-              <View className="flex-row items-center gap-2 mb-3 pb-3 border-b border-dashed border-[#344C66]">
+              <View className="flex-row items-center gap-2 mb-3 pb-3 border-b border-dashed border-th-line2">
                 <View
                   style={{ width: BADGE_W }}
-                  className="h-11 rounded-xl border border-dashed border-[#719AD1] items-center justify-center"
+                  className="h-11 rounded-xl border border-dashed border-th-primary items-center justify-center"
                 >
-                  <Text className="text-[#8CB5EC] text-[10px] font-bold">ALL</Text>
+                  <Text className="text-th-accent text-[10px] font-bold">ALL</Text>
                 </View>
 
                 <View style={{ flex: WEIGHT_FLEX }}>
@@ -496,7 +497,7 @@ export default function RoutineEditor() {
                         placeholder="min"
                       />
                     </View>
-                    <Text className="text-[#91A5C0] mx-1">-</Text>
+                    <Text className="text-th-muted mx-1">-</Text>
                     <View className="flex-1">
                       <NumberInput
                         value={exercise.bulkMax}
@@ -519,9 +520,9 @@ export default function RoutineEditor() {
                   onPress={() => applyToAll(exercise.key)}
                   activeOpacity={0.85}
                   style={{ width: RIGHT_W }}
-                  className="h-11 rounded-xl bg-[#719AD1] items-center justify-center"
+                  className="h-11 rounded-xl bg-th-primary items-center justify-center"
                 >
-                  <Text className="text-[#0B1422] text-xs font-bold">Apply</Text>
+                  <Text className="text-th-ink text-xs font-bold">Apply</Text>
                 </TouchableOpacity>
               </View>
 
@@ -566,7 +567,7 @@ export default function RoutineEditor() {
                             placeholder="min"
                           />
                         </View>
-                        <Text className="text-[#91A5C0] mx-1">-</Text>
+                        <Text className="text-th-muted mx-1">-</Text>
                         <View className="flex-1">
                           <NumberInput
                             value={set.max}
@@ -592,7 +593,7 @@ export default function RoutineEditor() {
                       style={{ width: RIGHT_W }}
                       className="h-11 items-center justify-center"
                     >
-                      <Ionicons name="close-circle" size={22} color={exercise.sets.length === 1 ? '#344C66' : '#F2A0A0'} />
+                      <Ionicons name="close-circle" size={22} color={exercise.sets.length === 1 ? C.line2 : C.red} />
                     </TouchableOpacity>
                   </View>
                 );
@@ -601,10 +602,10 @@ export default function RoutineEditor() {
               <TouchableOpacity
                 onPress={() => addSet(exercise.key)}
                 activeOpacity={0.8}
-                className="h-11 rounded-xl bg-[#263B55] flex-row items-center justify-center gap-1 mt-1"
+                className="h-11 rounded-xl bg-th-line flex-row items-center justify-center gap-1 mt-1"
               >
-                <Ionicons name="add" size={16} color="#DCE6F4" />
-                <Text className="text-[#DCE6F4] text-sm font-semibold">Add set</Text>
+                <Ionicons name="add" size={16} color={C.text2} />
+                <Text className="text-th-text2 text-sm font-semibold">Add set</Text>
               </TouchableOpacity>
             </View>
           );
@@ -614,10 +615,10 @@ export default function RoutineEditor() {
         <TouchableOpacity
           onPress={openPicker}
           activeOpacity={0.85}
-          className="h-12 rounded-xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2 mt-5"
+          className="h-12 rounded-xl border border-dashed border-th-line2 flex-row items-center justify-center gap-2 mt-5"
         >
-          <Ionicons name="add-circle-outline" size={20} color="#8CB5EC" />
-          <Text className="text-[#8CB5EC] font-bold">Add exercises</Text>
+          <Ionicons name="add-circle-outline" size={20} color={C.accent} />
+          <Text className="text-th-accent font-bold">Add exercises</Text>
         </TouchableOpacity>
        </ScrollView>
       </KeyboardAvoidingView>

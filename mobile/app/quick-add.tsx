@@ -57,11 +57,11 @@ export default function QuickAdd() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Quick add" />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          <Text className="text-[#91A5C0] mb-4">Adding to {dayLabel(date).toLowerCase()}</Text>
+          <Text className="text-th-muted mb-4">Adding to {dayLabel(date).toLowerCase()}</Text>
           <MealChips value={meal} onChange={setMeal} />
           <View className="mt-3">
             <Field label="Name" value={name} onChangeText={setName} placeholder="e.g. Restaurant curry" maxLength={120} />
@@ -70,7 +70,7 @@ export default function QuickAdd() {
             <Field label="Carbs" optional value={carbs} onChangeText={setCarbs} placeholder="0" suffix="g" keyboard="decimal-pad" maxLength={5} />
             <Field label="Fat" optional value={fat} onChangeText={setFat} placeholder="0" suffix="g" keyboard="decimal-pad" maxLength={5} />
           </View>
-          {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+          {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
           <CustomButton title="Add to diary" onPress={save} isLoading={saving} />
         </ScrollView>
       </KeyboardAvoidingView>

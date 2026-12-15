@@ -10,6 +10,7 @@ import { SettingsService } from '@/services/settingsService';
 import { useAuth } from '@/store/auth';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const LOST = [
   'Your workouts, routines and programs',
   'Your food diary, goals and custom foods',
@@ -43,22 +44,22 @@ export default function DeleteAccountScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScreenHeader title="Delete account" />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
-          <View className="bg-[#2A1A1F] border border-[#6B3340] rounded-2xl p-4">
+          <View className="bg-th-redbg2 border border-th-redline rounded-2xl p-4">
             <View className="flex-row items-center">
-              <Ionicons name="warning-outline" size={20} color="#F2A0A0" />
-              <Text className="text-[#F2A0A0] font-bold text-base ml-2">This deletes everything</Text>
+              <Ionicons name="warning-outline" size={20} color={C.red} />
+              <Text className="text-th-red font-bold text-base ml-2">This deletes everything</Text>
             </View>
             {LOST.map((line) => (
-              <Text key={line} className="text-[#DCE6F4] mt-2">• {line}</Text>
+              <Text key={line} className="text-th-text2 mt-2">• {line}</Text>
             ))}
-            <Text className="text-[#91A5C0] text-xs mt-3">It cannot be undone.</Text>
+            <Text className="text-th-muted text-xs mt-3">It cannot be undone.</Text>
           </View>
           <CustomInput label="Password" placeholder="Enter your password to confirm" value={password} onChangeText={setPassword} secureTextEntery />
-          {error ? <Text className="text-[#F2A0A0]">{error}</Text> : null}
+          {error ? <Text className="text-th-red">{error}</Text> : null}
           <TouchableOpacity onPress={confirm} disabled={busy} activeOpacity={0.85} className={`h-14 bg-[#D9534F] rounded-2xl items-center justify-center ${busy ? 'opacity-60' : ''}`}>
             {busy ? <ActivityIndicator color="#FFFFFF" /> : <Text className="text-white font-bold text-base">Delete my account</Text>}
           </TouchableOpacity>

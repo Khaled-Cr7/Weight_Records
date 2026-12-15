@@ -9,6 +9,7 @@ import { ProgramWideCard } from '@/components/ui/Design';
 import { ProgramService } from '@/services/programService';
 import type { ProgramSummary } from '@/services/types/program';
 
+import { C } from '@/lib/theme';
 const VISIBLE_CARDS = 4; // this many cards fill the screen; more programs scroll
 const GAP = 12;
 const MIN_CARD_HEIGHT = 150;
@@ -60,24 +61,24 @@ export default function ExplorePrograms() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Explore Programs" />
 
       {/* Search */}
-      <View className="mx-5 mt-4 mb-3 h-12 bg-[#142238] border border-[#263B55] rounded-xl flex-row items-center px-4">
-        <Ionicons name="search-outline" size={18} color="#7186A1" />
+      <View className="mx-5 mt-4 mb-3 h-12 bg-th-card border border-th-line rounded-xl flex-row items-center px-4">
+        <Ionicons name="search-outline" size={18} color={C.dim} />
         <TextInput
           value={search}
           onChangeText={setSearch}
           placeholder="Search programs"
-          placeholderTextColor="#7186A1"
+          placeholderTextColor={C.dim}
           autoCorrect={false}
           returnKeyType="search"
-          className="flex-1 ml-3 text-[#F1F5FB]"
+          className="flex-1 ml-3 text-th-text"
         />
         {search.length > 0 && (
           <TouchableOpacity onPress={() => setSearch('')}>
-            <Ionicons name="close-circle" size={18} color="#7186A1" />
+            <Ionicons name="close-circle" size={18} color={C.dim} />
           </TouchableOpacity>
         )}
       </View>
@@ -85,16 +86,16 @@ export default function ExplorePrograms() {
       <View className="flex-1" onLayout={(event) => setListHeight(event.nativeEvent.layout.height)}>
         {status === 'loading' ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color="#8CB5EC" />
+            <ActivityIndicator color={C.accent} />
           </View>
         ) : status === 'error' ? (
           <View className="flex-1 items-center justify-center px-8">
-            <Text className="text-[#91A5C0] text-center">Couldn't load programs.</Text>
+            <Text className="text-th-muted text-center">Couldn't load programs.</Text>
             <TouchableOpacity
               onPress={load}
-              className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4"
+              className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4"
             >
-              <Text className="text-[#0B1422] font-bold">Try again</Text>
+              <Text className="text-th-ink font-bold">Try again</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -107,7 +108,7 @@ export default function ExplorePrograms() {
             keyboardDismissMode="on-drag"
             contentContainerClassName="px-5"
             ListEmptyComponent={
-              <Text className="text-[#91A5C0] text-center mt-10">
+              <Text className="text-th-muted text-center mt-10">
                 {search.trim() ? 'No programs match your search.' : 'No programs yet.'}
               </Text>
             }

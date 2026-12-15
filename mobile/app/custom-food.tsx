@@ -12,6 +12,7 @@ import type { CustomFoodInput } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 // Create or edit a food only you can see (e.g. a home recipe or something missing from the database)
 export default function CustomFoodScreen() {
   const router = useRouter();
@@ -113,14 +114,14 @@ export default function CustomFoodScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title={editId ? 'Edit food' : 'Create a food'} />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         {loading ? (
-          <ActivityIndicator color="#8CB5EC" className="mt-10" />
+          <ActivityIndicator color={C.accent} className="mt-10" />
         ) : (
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-            <Text className="text-[#91A5C0] mb-5">Only you can see and use this food. Enter the nutrients for one serving.</Text>
+            <Text className="text-th-muted mb-5">Only you can see and use this food. Enter the nutrients for one serving.</Text>
             <Field label="Name" value={name} onChangeText={setName} placeholder="e.g. Mum's lentil soup" maxLength={120} />
             <Field label="Brand" optional value={brand} onChangeText={setBrand} maxLength={80} />
             <Field label="Serving name" optional value={servingLabel} onChangeText={setServingLabel} placeholder="1 serving" maxLength={60} />
@@ -132,11 +133,11 @@ export default function CustomFoodScreen() {
             <Field label="Fiber" optional value={fiber} onChangeText={setFiber} suffix="g" keyboard="decimal-pad" maxLength={5} />
             <Field label="Sugar" optional value={sugar} onChangeText={setSugar} suffix="g" keyboard="decimal-pad" maxLength={5} />
             <Field label="Sodium" optional value={sodium} onChangeText={setSodium} suffix="mg" keyboard="decimal-pad" maxLength={7} />
-            {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+            {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
             <CustomButton title={editId ? 'Save changes' : 'Save and continue'} onPress={save} isLoading={saving} />
             {editId ? (
-              <TouchableOpacity onPress={remove} activeOpacity={0.8} className="mt-3 h-14 rounded-2xl bg-[#3A1F26] items-center justify-center">
-                <Text className="text-[#F2A0A0] font-bold text-base">Delete food</Text>
+              <TouchableOpacity onPress={remove} activeOpacity={0.8} className="mt-3 h-14 rounded-2xl bg-th-redbg2 items-center justify-center">
+                <Text className="text-th-red font-bold text-base">Delete food</Text>
               </TouchableOpacity>
             ) : null}
             <View className="h-4" />

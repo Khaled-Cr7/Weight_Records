@@ -5,6 +5,7 @@ import { Text } from '@/components/ui/Text';
 import { CustomButtonProps } from '@/type';
 import clsx from 'clsx';
 
+import { C } from '@/lib/theme';
 const CustomButton = ({
   onPress,
   title = 'Continue',
@@ -19,20 +20,20 @@ const CustomButton = ({
       disabled={isLoading}
       activeOpacity={0.85}
       className={clsx(
-        'h-14 bg-[#719AD1] rounded-2xl items-center justify-center',
+        'h-14 bg-th-primary rounded-2xl items-center justify-center',
         isLoading && 'opacity-60',
         style
       )}
     >
       {isLoading ? (
-        <ActivityIndicator color="#0B1422" />
+        <ActivityIndicator color={C.ink} />
       ) : (
         <View className="flex-row items-center gap-2">
           {leftIcon}
 
           <Text
             className={clsx(
-              'text-[#0B1422] font-bold text-base',
+              'text-th-ink font-bold text-base',
               textStyle
             )}
           >

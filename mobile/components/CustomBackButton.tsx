@@ -2,6 +2,7 @@ import { TouchableOpacity, View, Image } from 'react-native';
 import { Href, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { icons } from "@/constants/icons"
+import { C } from '@/lib/theme';
  // Built into Expo
 
 export const CustomBackButton = () => {
@@ -15,7 +16,7 @@ export const CustomBackButton = () => {
             className="bg-white size-10 rounded-full items-center justify-center shadow-sm border border-gray-100"
             activeOpacity={0.7}
         >
-            <Ionicons name="chevron-back" size={24} color="#344c66" />
+            <Ionicons name="chevron-back" size={24} color={C.line2} />
         </TouchableOpacity>
 
         {/* Right Side: App Icon */}

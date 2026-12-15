@@ -15,6 +15,7 @@ import { StatsService, type NextRoutine } from '@/services/statsService';
 import type { ProgramSummary, RoutineSummary } from '@/services/types/program';
 
 
+import { C } from '@/lib/theme';
 export default function Training() {
   const router = useRouter();
 
@@ -74,22 +75,22 @@ export default function Training() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScrollView className="flex-1" contentContainerClassName="px-5 pt-5 pb-32" showsVerticalScrollIndicator={false}>
         {/* Heading */}
         <View className="flex-row items-center mb-6">
           <View className="flex-1">
-            <Text className="text-[#F1F5FB] text-3xl font-bold">Training</Text>
-            <Text className="text-[#91A5C0] mt-1">Build strength. Stay consistent.</Text>
+            <Text className="text-th-text text-3xl font-bold">Training</Text>
+            <Text className="text-th-muted mt-1">Build strength. Stay consistent.</Text>
           </View>
           <TouchableOpacity
             onPress={() => router.push('/workout/history' as any)}
             activeOpacity={0.8}
             accessibilityLabel="Workout history"
-            className="h-11 px-4 rounded-full bg-[#142238] border border-[#3A5A80] flex-row items-center gap-2"
+            className="h-11 px-4 rounded-full bg-th-card border border-th-line3 flex-row items-center gap-2"
           >
-            <Ionicons name="time-outline" size={19} color="#8CB5EC" />
-            <Text className="text-[#DCE6F4] font-semibold">History</Text>
+            <Ionicons name="time-outline" size={19} color={C.accent} />
+            <Text className="text-th-text2 font-semibold">History</Text>
           </TouchableOpacity>
         </View>
 
@@ -113,10 +114,10 @@ export default function Training() {
                 onPress={startNext}
                 disabled={starting}
                 activeOpacity={0.85}
-                className="bg-[#F1F5FB] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-3"
+                className="bg-th-text h-12 rounded-xl flex-row items-center justify-center gap-2 mt-3"
               >
-                {starting ? <ActivityIndicator color="#0B1422" /> : <Ionicons name="play" size={17} color="#0B1422" />}
-                <Text className="text-[#0B1422] font-bold">Start workout</Text>
+                {starting ? <ActivityIndicator color={C.ink} /> : <Ionicons name="play" size={17} color={C.ink} />}
+                <Text className="text-th-ink font-bold">Start workout</Text>
               </TouchableOpacity>
             </>
           ) : (
@@ -127,10 +128,10 @@ export default function Training() {
                 <TouchableOpacity
                   onPress={() => openProgram(featured.id)}
                   activeOpacity={0.85}
-                  className="bg-[#F1F5FB] h-12 rounded-xl flex-row items-center justify-center gap-2"
+                  className="bg-th-text h-12 rounded-xl flex-row items-center justify-center gap-2"
                 >
-                  <Ionicons name="compass-outline" size={18} color="#0B1422" />
-                  <Text className="text-[#0B1422] font-bold">Explore {featured.name}</Text>
+                  <Ionicons name="compass-outline" size={18} color={C.ink} />
+                  <Text className="text-th-ink font-bold">Explore {featured.name}</Text>
                 </TouchableOpacity>
               )}
             </>
@@ -149,15 +150,15 @@ export default function Training() {
 
         {status === 'loading' && (
           <View className="py-16 items-center">
-            <ActivityIndicator color="#8CB5EC" />
+            <ActivityIndicator color={C.accent} />
           </View>
         )}
 
         {status === 'error' && (
           <View className="py-12 items-center">
-            <Text className="text-[#91A5C0] text-sm text-center">Couldn't load your training. Check your connection.</Text>
-            <TouchableOpacity onPress={retry} activeOpacity={0.8} className="bg-[#719AD1] h-10 px-6 rounded-xl items-center justify-center mt-4">
-              <Text className="text-[#0B1422] font-bold">Try again</Text>
+            <Text className="text-th-muted text-sm text-center">Couldn't load your training. Check your connection.</Text>
+            <TouchableOpacity onPress={retry} activeOpacity={0.8} className="bg-th-primary h-10 px-6 rounded-xl items-center justify-center mt-4">
+              <Text className="text-th-ink font-bold">Try again</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -170,14 +171,14 @@ export default function Training() {
               <TouchableOpacity
                 onPress={() => router.push('/programs' as any)}
                 activeOpacity={0.85}
-                className="rounded-3xl border border-dashed border-[#344C66] p-5 flex-row items-center"
+                className="rounded-3xl border border-dashed border-th-line2 p-5 flex-row items-center"
               >
                 <IconBubble icon="albums-outline" size={44} />
                 <View className="flex-1 ml-4">
-                  <Text className="text-[#F1F5FB] font-bold">No programs yet</Text>
-                  <Text className="text-[#91A5C0] text-xs mt-1">Add a ready-made one or create your own.</Text>
+                  <Text className="text-th-text font-bold">No programs yet</Text>
+                  <Text className="text-th-muted text-xs mt-1">Add a ready-made one or create your own.</Text>
                 </View>
-                <Ionicons name="arrow-forward" size={18} color="#8CB5EC" />
+                <Ionicons name="arrow-forward" size={18} color={C.accent} />
               </TouchableOpacity>
             ) : (
               myPrograms.map((program) => <ProgramWideCard key={program.id} program={program} height={140} onPress={() => openProgram(program.id)} />)
@@ -189,12 +190,12 @@ export default function Training() {
               <TouchableOpacity
                 onPress={() => router.push('/routine-editor' as any)}
                 activeOpacity={0.85}
-                className="rounded-3xl border border-dashed border-[#344C66] p-5 flex-row items-center"
+                className="rounded-3xl border border-dashed border-th-line2 p-5 flex-row items-center"
               >
                 <IconBubble icon="add" size={44} />
                 <View className="flex-1 ml-4">
-                  <Text className="text-[#F1F5FB] font-bold">Build a routine</Text>
-                  <Text className="text-[#91A5C0] text-xs mt-1">Pick exercises, sets and reps once, then start it in one tap.</Text>
+                  <Text className="text-th-text font-bold">Build a routine</Text>
+                  <Text className="text-th-muted text-xs mt-1">Pick exercises, sets and reps once, then start it in one tap.</Text>
                 </View>
               </TouchableOpacity>
             ) : (
@@ -205,10 +206,10 @@ export default function Training() {
                     key={routine.id}
                     onPress={() => router.push({ pathname: '/routines/[id]', params: { id: routine.id } } as any)}
                     activeOpacity={0.85}
-                    className="rounded-3xl overflow-hidden border border-[#263B55] mb-3"
+                    className="rounded-3xl overflow-hidden border border-th-line mb-3"
                   >
                     <LinearGradient
-                      colors={['#142238', '#142238', `${accent}40`]}
+                      colors={[C.card, C.card, `${accent}40`]}
                       locations={[0, 0.55, 1]}
                       start={{ x: 0, y: 0.5 }}
                       end={{ x: 1, y: 0.5 }}
@@ -217,10 +218,10 @@ export default function Training() {
                     <View style={{ position: 'absolute', left: 0, top: 14, bottom: 14, width: 4, borderTopRightRadius: 4, borderBottomRightRadius: 4, backgroundColor: accent }} />
                     <View className="flex-row items-center py-4 pl-5 pr-4">
                       <View className="flex-1">
-                        <Text className="text-[#F1F5FB] font-bold text-lg" numberOfLines={1}>
+                        <Text className="text-th-text font-bold text-lg" numberOfLines={1}>
                           {routine.name}
                         </Text>
-                        <Text className="text-[#91A5C0] text-xs mt-1" numberOfLines={1}>
+                        <Text className="text-th-muted text-xs mt-1" numberOfLines={1}>
                           {routine.description || plural(routine.exerciseCount, 'exercise')}
                         </Text>
                       </View>
@@ -231,7 +232,7 @@ export default function Training() {
                         className="w-10 h-10 rounded-full items-center justify-center"
                         style={{ backgroundColor: `${accent}40` }}
                       >
-                        <Ionicons name="play" size={16} color="#F1F5FB" />
+                        <Ionicons name="play" size={16} color={C.text} />
                       </TouchableOpacity>
                     </View>
                   </TouchableOpacity>

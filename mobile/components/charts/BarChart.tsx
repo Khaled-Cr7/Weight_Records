@@ -3,6 +3,7 @@ import { TouchableOpacity, View } from 'react-native';
 import { Text } from '@/components/ui/Text';
 import Svg, { Line, Rect } from 'react-native-svg';
 
+import { C } from '@/lib/theme';
 export interface Bar {
   label: string; // under the bar (can be '')
   value: number;
@@ -13,8 +14,8 @@ export interface Bar {
 export function BarChart({
   data,
   height = 150,
-  color = '#719AD1',
-  dim = '#2F4A6E',
+  color = C.primary,
+  dim = C.line4,
   goal,
   format = (value) => String(value),
   emptyText = 'Nothing yet',
@@ -40,14 +41,14 @@ export function BarChart({
   return (
     <View>
       <View className="flex-row items-baseline justify-between mb-2">
-        <Text className="text-[#F1F5FB] text-xl font-bold">{data[selected] ? format(data[selected].value) : '-'}</Text>
-        <Text className="text-[#91A5C0] text-xs">{data[selected]?.detail ?? data[selected]?.label ?? ''}</Text>
+        <Text className="text-th-text text-xl font-bold">{data[selected] ? format(data[selected].value) : '-'}</Text>
+        <Text className="text-th-muted text-xs">{data[selected]?.detail ?? data[selected]?.label ?? ''}</Text>
       </View>
 
       <View style={{ height }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {width > 0 ? (
           <Svg width={width} height={height}>
-            <Line x1={0} y1={height - 0.5} x2={width} y2={height - 0.5} stroke="#263B55" strokeWidth={1} />
+            <Line x1={0} y1={height - 0.5} x2={width} y2={height - 0.5} stroke={C.line} strokeWidth={1} />
             {data.map((bar, index) => {
               const top = y(bar.value);
               return (
@@ -63,7 +64,7 @@ export function BarChart({
               );
             })}
             {goal && goal > 0 && max > 0 ? (
-              <Line x1={0} y1={y(goal)} x2={width} y2={y(goal)} stroke="#5BD6A0" strokeWidth={1.5} strokeDasharray="5 5" />
+              <Line x1={0} y1={y(goal)} x2={width} y2={y(goal)} stroke={C.green} strokeWidth={1.5} strokeDasharray="5 5" />
             ) : null}
           </Svg>
         ) : null}
@@ -77,14 +78,14 @@ export function BarChart({
 
         {empty ? (
           <View className="absolute inset-0 items-center justify-center" pointerEvents="none">
-            <Text className="text-[#7186A1] text-sm">{emptyText}</Text>
+            <Text className="text-th-dim text-sm">{emptyText}</Text>
           </View>
         ) : null}
       </View>
 
       <View className="flex-row mt-2">
         {data.map((bar, index) => (
-          <Text key={index} style={{ flex: 1 }} numberOfLines={1} className={`text-center text-[10px] ${index === selected ? 'text-[#DCE6F4] font-bold' : 'text-[#7186A1]'}`}>
+          <Text key={index} style={{ flex: 1 }} numberOfLines={1} className={`text-center text-[10px] ${index === selected ? 'text-th-text2 font-bold' : 'text-th-dim'}`}>
             {bar.label}
           </Text>
         ))}

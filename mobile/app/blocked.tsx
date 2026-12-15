@@ -10,6 +10,7 @@ import type { BlockedRow } from '@/services/types/social';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 export default function Blocked() {
   const [rows, setRows] = useState<BlockedRow[] | null>(null);
 
@@ -38,16 +39,16 @@ export default function Blocked() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Blocked users" />
       {rows === null ? (
-        <ActivityIndicator color="#8CB5EC" className="mt-10" />
+        <ActivityIndicator color={C.accent} className="mt-10" />
       ) : (
         <FlatList
           data={rows}
           keyExtractor={(r) => r.user.id}
           contentContainerStyle={{ padding: 20, paddingBottom: 60 }}
-          ListEmptyComponent={<Text className="text-[#91A5C0] text-center mt-10">You haven't blocked anyone.</Text>}
+          ListEmptyComponent={<Text className="text-th-muted text-center mt-10">You haven't blocked anyone.</Text>}
           renderItem={({ item }) => (
             <UserRow user={item.user} right={<SmallButton label="Unblock" tone="ghost" onPress={() => unblock(item.user.id)} />} />
           )}

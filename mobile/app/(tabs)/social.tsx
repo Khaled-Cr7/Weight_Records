@@ -20,6 +20,7 @@ import { ApiError } from '@/lib/api';
 import { showAlert } from '@/components/ui/Dialog';
 import { useAuth } from '@/store/auth';
 import { friendsSeenAt, newlyAccepted } from '@/lib/friendUpdates';
+import { C } from '@/lib/theme';
 function Tile({
   title,
   hint,
@@ -137,13 +138,13 @@ export default function Social() {
   const openChat = (userId: string) => router.push({ pathname: '/messages/[userId]', params: { userId } } as any);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 24, paddingBottom: 40 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#8CB5EC"
+            tintColor={C.accent}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -154,19 +155,19 @@ export default function Social() {
       >
         <View className="flex-row items-center">
           <View className="flex-1">
-            <Text className="text-[#F1F5FB] text-3xl font-bold">Social</Text>
-            <Text className="text-[#91A5C0] mt-1">Train together. Grow stronger.</Text>
+            <Text className="text-th-text text-3xl font-bold">Social</Text>
+            <Text className="text-th-muted mt-1">Train together. Grow stronger.</Text>
           </View>
-          <TouchableOpacity onPress={() => router.push('/friend-list' as any)} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center mr-2">
-            <Ionicons name="people" size={20} color="#8CB5EC" />
+          <TouchableOpacity onPress={() => router.push('/friend-list' as any)} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-th-card border border-th-line items-center justify-center mr-2">
+            <Ionicons name="people" size={20} color={C.accent} />
             {friendUpdates > 0 ? (
-              <View className="absolute -top-1 -right-1 bg-[#E25C5C] min-w-[20px] h-5 px-1 rounded-full items-center justify-center border-2 border-[#0B1422]">
+              <View className="absolute -top-1 -right-1 bg-[#E25C5C] min-w-[20px] h-5 px-1 rounded-full items-center justify-center border-2 border-th-bg">
                 <Text className="text-white text-[10px] font-extrabold">{friendUpdates}</Text>
               </View>
             ) : null}
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => router.push('/friend-search')} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-[#719AD1] items-center justify-center">
-            <Ionicons name="person-add" size={20} color="#0B1422" />
+          <TouchableOpacity onPress={() => router.push('/friend-search')} activeOpacity={0.8} className="w-11 h-11 rounded-full bg-th-primary items-center justify-center">
+            <Ionicons name="person-add" size={20} color={C.ink} />
           </TouchableOpacity>
         </View>
 
@@ -182,12 +183,12 @@ export default function Social() {
           />
         </View>
 
-        {!data && !error ? <ActivityIndicator color="#8CB5EC" style={{ marginTop: 30 }} /> : null}
-        {error ? <Text className="text-[#F2A0A0] mt-6">{error}</Text> : null}
+        {!data && !error ? <ActivityIndicator color={C.accent} style={{ marginTop: 30 }} /> : null}
+        {error ? <Text className="text-th-red mt-6">{error}</Text> : null}
 
         {data && data.incoming.length > 0 ? (
           <View className="mt-8">
-            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">REQUESTS ({data.incoming.length})</Text>
+            <Text className="text-th-muted text-xs font-semibold mb-3">REQUESTS ({data.incoming.length})</Text>
             {data.incoming.map((row) => (
               <UserRow
                 key={row.user.id}
@@ -206,29 +207,29 @@ export default function Social() {
         {data ? (
           <View className="mt-8">
             <View className="flex-row items-center mb-3">
-              <Text className="text-[#91A5C0] text-xs font-semibold flex-1">MESSAGES</Text>
+              <Text className="text-th-muted text-xs font-semibold flex-1">MESSAGES</Text>
               {data.friends.length > 0 ? (
                 <TouchableOpacity onPress={() => router.push('/messages' as any)} hitSlop={10} className="flex-row items-center">
-                  <Ionicons name="create-outline" size={18} color="#8CB5EC" />
-                  <Text className="text-[#8CB5EC] text-xs font-bold ml-1">New</Text>
+                  <Ionicons name="create-outline" size={18} color={C.accent} />
+                  <Text className="text-th-accent text-xs font-bold ml-1">New</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
 
             {data.friends.length === 0 && !(chats && chats.length > 0) ? (
-              <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6">
-                <Text className="text-[#F1F5FB] font-bold text-lg">No friends yet</Text>
-                <Text className="text-[#91A5C0] mt-2">Search a username to add your first training partner. Your chats will show up here.</Text>
-                <TouchableOpacity onPress={() => router.push('/friend-search')} className="mt-4 self-start bg-[#719AD1] px-5 py-3 rounded-full">
-                  <Text className="text-[#0B1422] font-bold">Find friends</Text>
+              <View className="bg-th-card border border-th-line rounded-3xl p-6">
+                <Text className="text-th-text font-bold text-lg">No friends yet</Text>
+                <Text className="text-th-muted mt-2">Search a username to add your first training partner. Your chats will show up here.</Text>
+                <TouchableOpacity onPress={() => router.push('/friend-search')} className="mt-4 self-start bg-th-primary px-5 py-3 rounded-full">
+                  <Text className="text-th-ink font-bold">Find friends</Text>
                 </TouchableOpacity>
               </View>
             ) : chats && chats.length === 0 ? (
               <View className="items-center py-8">
-                <Ionicons name="chatbubbles-outline" size={40} color="#344C66" />
-                <Text className="text-[#91A5C0] mt-3 text-center">No chats yet. Say hi to a friend.</Text>
-                <TouchableOpacity onPress={() => router.push('/messages' as any)} className="mt-4 bg-[#719AD1] px-5 py-3 rounded-full">
-                  <Text className="text-[#0B1422] font-bold">New message</Text>
+                <Ionicons name="chatbubbles-outline" size={40} color={C.line2} />
+                <Text className="text-th-muted mt-3 text-center">No chats yet. Say hi to a friend.</Text>
+                <TouchableOpacity onPress={() => router.push('/messages' as any)} className="mt-4 bg-th-primary px-5 py-3 rounded-full">
+                  <Text className="text-th-ink font-bold">New message</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -237,18 +238,18 @@ export default function Social() {
                   <Avatar user={c.user} size={54} />
                   <View className="flex-1 ml-3">
                     <View className="flex-row items-center">
-                      <Text className={`text-base flex-1 ${c.unread > 0 ? 'text-[#F1F5FB] font-extrabold' : 'text-[#F1F5FB] font-bold'}`} numberOfLines={1}>
+                      <Text className={`text-base flex-1 ${c.unread > 0 ? 'text-th-text font-extrabold' : 'text-th-text font-bold'}`} numberOfLines={1}>
                         {c.user.displayName || c.user.username}
                       </Text>
-                      {c.lastMessage ? <Text className={`text-xs ml-2 ${c.unread > 0 ? 'text-[#8CB5EC] font-bold' : 'text-[#7186A1]'}`}>{listTime(c.lastMessage.createdAt)}</Text> : null}
+                      {c.lastMessage ? <Text className={`text-xs ml-2 ${c.unread > 0 ? 'text-th-accent font-bold' : 'text-th-dim'}`}>{listTime(c.lastMessage.createdAt)}</Text> : null}
                     </View>
                     <View className="flex-row items-center mt-1">
-                      <Text className={`text-sm flex-1 ${c.unread > 0 ? 'text-[#DCE6F4] font-semibold' : 'text-[#91A5C0]'}`} numberOfLines={1}>
+                      <Text className={`text-sm flex-1 ${c.unread > 0 ? 'text-th-text2 font-semibold' : 'text-th-muted'}`} numberOfLines={1}>
                         {c.lastMessage?.preview ?? ''}
                       </Text>
                       {c.unread > 0 ? (
-                        <View className="bg-[#719AD1] min-w-[22px] h-[22px] px-1.5 rounded-full items-center justify-center ml-2">
-                          <Text className="text-[#0B1422] text-xs font-extrabold">{c.unread}</Text>
+                        <View className="bg-th-primary min-w-[22px] h-[22px] px-1.5 rounded-full items-center justify-center ml-2">
+                          <Text className="text-th-ink text-xs font-extrabold">{c.unread}</Text>
                         </View>
                       ) : null}
                     </View>

@@ -1,0 +1,269 @@
+{
+  "_note": "The app's colours. Each name has [dark, light]. Used by tailwind.config.js (th-<name> classes) and lib/theme.ts (C.<name>).",
+  "tokens": {
+    "bg": [
+      "#0B1422",
+      "#EEF2F7"
+    ],
+    "ink": [
+      "#0B1422",
+      "#F5F8FC"
+    ],
+    "card": [
+      "#142238",
+      "#FFFFFF"
+    ],
+    "card2": [
+      "#192C46",
+      "#E6EDF6"
+    ],
+    "well": [
+      "#0F1B2E",
+      "#F5F7FB"
+    ],
+    "sel": [
+      "#1D3558",
+      "#DBE7F8"
+    ],
+    "sel2": [
+      "#18294A",
+      "#E2EBF8"
+    ],
+    "raise": [
+      "#1C2E47",
+      "#EAF0F7"
+    ],
+    "raise2": [
+      "#1E3047",
+      "#E3EAF3"
+    ],
+    "line": [
+      "#263B55",
+      "#D6DFEB"
+    ],
+    "line2": [
+      "#344C66",
+      "#C2CFDF"
+    ],
+    "line3": [
+      "#3A5A80",
+      "#A8BBD3"
+    ],
+    "line4": [
+      "#2F4A74",
+      "#B5C7DF"
+    ],
+    "selline": [
+      "#2F5185",
+      "#9DB9E2"
+    ],
+    "text": [
+      "#F1F5FB",
+      "#0F1B2D"
+    ],
+    "text2": [
+      "#DCE6F4",
+      "#23344D"
+    ],
+    "muted": [
+      "#91A5C0",
+      "#4D6180"
+    ],
+    "dim": [
+      "#7186A1",
+      "#627590"
+    ],
+    "faint": [
+      "#506680",
+      "#8A99AD"
+    ],
+    "faint2": [
+      "#566C88",
+      "#7F90A7"
+    ],
+    "accent": [
+      "#8CB5EC",
+      "#2462B0"
+    ],
+    "primary": [
+      "#719AD1",
+      "#3E77C2"
+    ],
+    "accent2": [
+      "#A3C4F0",
+      "#2E6CB6"
+    ],
+    "accent3": [
+      "#5E86BD",
+      "#3767A8"
+    ],
+    "red": [
+      "#F2A0A0",
+      "#C03A3A"
+    ],
+    "green": [
+      "#5BD6A0",
+      "#15895A"
+    ],
+    "amber": [
+      "#E8B86B",
+      "#A26B0C"
+    ],
+    "orange": [
+      "#FFB066",
+      "#B5600C"
+    ],
+    "purple": [
+      "#C29BFF",
+      "#7445C8"
+    ],
+    "gold": [
+      "#E6C65C",
+      "#94730A"
+    ],
+    "redbg": [
+      "#4A2A33",
+      "#F7D9DB"
+    ],
+    "redbg2": [
+      "#3A1F26",
+      "#FBE6E8"
+    ],
+    "amberbg": [
+      "#2A2112",
+      "#FAF0DA"
+    ],
+    "amberbg2": [
+      "#3A2A14",
+      "#F7E7CC"
+    ],
+    "greenbg": [
+      "#12372D",
+      "#DCF2E8"
+    ],
+    "hero1": [
+      "#1F3A60",
+      "#DCE8F8"
+    ],
+    "hero2": [
+      "#162A45",
+      "#FFFFFF"
+    ],
+    "sum1": [
+      "#1B2D4D",
+      "#DFE9F7"
+    ],
+    "amberhi": [
+      "#6B5214",
+      "#F3DFB4"
+    ],
+    "violet1": [
+      "#3A2A6B",
+      "#E6E0F7"
+    ],
+    "violet2": [
+      "#1B2A52",
+      "#EEF1FA"
+    ],
+    "progend": [
+      "#2A4A78",
+      "#C9DAF1"
+    ],
+    "warmbg": [
+      "#3B2E12",
+      "#FAEFD6"
+    ],
+    "warmtext": [
+      "#F2C46D",
+      "#93640A"
+    ],
+    "warmline": [
+      "#6B5224",
+      "#E2C88E"
+    ],
+    "dropbg": [
+      "#2E2347",
+      "#EEE8FA"
+    ],
+    "droptext": [
+      "#B9A0F2",
+      "#6A45C0"
+    ],
+    "dropline": [
+      "#54417F",
+      "#C9B8EE"
+    ],
+    "greenline": [
+      "#2E7D5B",
+      "#9FD8BE"
+    ],
+    "redline": [
+      "#6B3340",
+      "#E7B4B9"
+    ],
+    "donebg": [
+      "#10291E",
+      "#E3F5EC"
+    ],
+    "lastbg": [
+      "#14263F",
+      "#EEF3FA"
+    ]
+  },
+  "aliases": {
+    "#0F1B2D": "well",
+    "#17294A": "sel2",
+    "#3A1F27": "redbg2",
+    "#344C66": "line2"
+  },
+  "backgrounds": {
+    "navy": {
+      "label": "Navy",
+      "dark": "#0B1422",
+      "light": "#EEF2F7",
+      "lightLabel": "Mist"
+    },
+    "black": {
+      "label": "Black",
+      "dark": "#05070B",
+      "light": "#FFFFFF",
+      "lightLabel": "White"
+    },
+    "slate": {
+      "label": "Slate",
+      "dark": "#15181E",
+      "light": "#F1F2F4",
+      "lightLabel": "Grey"
+    },
+    "forest": {
+      "label": "Forest",
+      "dark": "#0A1A15",
+      "light": "#EAF5EF",
+      "lightLabel": "Forest"
+    },
+    "plum": {
+      "label": "Plum",
+      "dark": "#180F24",
+      "light": "#F4EEF9",
+      "lightLabel": "Plum"
+    },
+    "ocean": {
+      "label": "Ocean",
+      "dark": "#04192B",
+      "light": "#E6F2FA",
+      "lightLabel": "Ocean"
+    },
+    "wine": {
+      "label": "Wine",
+      "dark": "#1F0D13",
+      "light": "#F9ECEF",
+      "lightLabel": "Wine"
+    },
+    "sand": {
+      "label": "Sand",
+      "dark": "#1B170F",
+      "light": "#F7F2E8",
+      "lightLabel": "Sand"
+    }
+  }
+}

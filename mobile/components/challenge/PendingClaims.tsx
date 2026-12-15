@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
 import { showAlert, showToast } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 function liftText(claim: PendingClaim): string {
   const { weightKg, reps } = claim.set;
   return weightKg > 0 ? `${formatWeight(weightKg)} x ${reps}` : `${reps} reps`;
@@ -75,21 +76,21 @@ export function PendingClaims({ challengeId, onChanged }: { challengeId?: string
         const key = item.challengeId + item.set.setId;
         const disabled = busy === key;
         return (
-          <LinearGradient key={key} colors={['#3A2A6B', '#1B2A52']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: '#5B4A9E' }}>
+          <LinearGradient key={key} colors={[C.violet1, C.violet2]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ borderRadius: 24, padding: 16, marginBottom: 10, borderWidth: 1, borderColor: '#5B4A9E' }}>
             <View className="flex-row items-center">
-              <Ionicons name="shield-checkmark" size={18} color="#C29BFF" />
-              <Text className="text-[#C29BFF] text-xs font-extrabold tracking-widest ml-2">CONFIRM YOUR LIFT</Text>
+              <Ionicons name="shield-checkmark" size={18} color={C.purple} />
+              <Text className="text-th-purple text-xs font-extrabold tracking-widest ml-2">CONFIRM YOUR LIFT</Text>
             </View>
-            <Text className="text-[#F1F5FB] text-2xl font-extrabold mt-3">{liftText(item)}</Text>
-            <Text className="text-[#DCE6F4] mt-1">{item.exercise?.name}</Text>
-            <Text className="text-[#91A5C0] text-xs mt-2">
+            <Text className="text-th-text text-2xl font-extrabold mt-3">{liftText(item)}</Text>
+            <Text className="text-th-text2 mt-1">{item.exercise?.name}</Text>
+            <Text className="text-th-muted text-xs mt-2">
               {item.set.workoutName} · {shortDate(item.set.performedAt)} · for "{item.challengeName}"
             </Text>
-            <Text className="text-[#C9D6EA] text-sm mt-3">Did you really do this? Only confirmed lifts count.</Text>
+            <Text className="text-th-text2 text-sm mt-3">Did you really do this? Only confirmed lifts count.</Text>
 
             <View className="flex-row mt-4">
-              <TouchableOpacity onPress={() => confirm(item)} disabled={disabled} activeOpacity={0.8} className={`flex-1 h-12 rounded-2xl bg-[#5BD6A0] items-center justify-center ${disabled ? 'opacity-50' : ''}`}>
-                <Text className="text-[#0B1422] font-extrabold">Yes, count it</Text>
+              <TouchableOpacity onPress={() => confirm(item)} disabled={disabled} activeOpacity={0.8} className={`flex-1 h-12 rounded-2xl bg-th-green items-center justify-center ${disabled ? 'opacity-50' : ''}`}>
+                <Text className="text-th-ink font-extrabold">Yes, count it</Text>
               </TouchableOpacity>
             </View>
             <View className="flex-row mt-2">
@@ -97,12 +98,12 @@ export function PendingClaims({ challengeId, onChanged }: { challengeId?: string
                 onPress={() => router.push({ pathname: '/workout/edit', params: { id: item.set.workoutId } } as any)}
                 disabled={disabled}
                 activeOpacity={0.8}
-                className="flex-1 h-11 rounded-2xl bg-[#192C46] border border-[#344C66] items-center justify-center mr-2"
+                className="flex-1 h-11 rounded-2xl bg-th-card2 border border-th-line2 items-center justify-center mr-2"
               >
-                <Text className="text-[#DCE6F4] font-bold text-sm">Fix a typo</Text>
+                <Text className="text-th-text2 font-bold text-sm">Fix a typo</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => skip(item)} disabled={disabled} activeOpacity={0.8} className="flex-1 h-11 rounded-2xl bg-[#192C46] border border-[#344C66] items-center justify-center">
-                <Text className="text-[#F2A0A0] font-bold text-sm">No, skip it</Text>
+              <TouchableOpacity onPress={() => skip(item)} disabled={disabled} activeOpacity={0.8} className="flex-1 h-11 rounded-2xl bg-th-card2 border border-th-line2 items-center justify-center">
+                <Text className="text-th-red font-bold text-sm">No, skip it</Text>
               </TouchableOpacity>
             </View>
           </LinearGradient>

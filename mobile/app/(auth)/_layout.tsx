@@ -22,7 +22,7 @@ export default function AuthLayout() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <KeyboardAvoidingView
         className="flex-1"
         behavior="padding"
@@ -41,22 +41,22 @@ export default function AuthLayout() {
               resizeMode="contain"
             />
 
-            <Text className="text-[#F1F5FB] text-3xl font-bold tracking-wider mt-3">
+            <Text className="text-th-text text-3xl font-bold tracking-wider mt-3">
               Repsy
             </Text>
 
-            <Text className="text-[#91A5C0] text-xs tracking-widest mt-2">
+            <Text className="text-th-muted text-xs tracking-widest mt-2">
               Train. Track. Progress.
             </Text>
           </View>
 
           {/* Page heading */}
           <View className="mb-8">
-            <Text className="text-[#F1F5FB] text-[30px] font-bold">
+            <Text className="text-th-text text-[30px] font-bold">
               {heading.title}
             </Text>
 
-            <Text className="text-[#91A5C0] text-sm mt-2">
+            <Text className="text-th-muted text-sm mt-2">
               {heading.text}
             </Text>
           </View>

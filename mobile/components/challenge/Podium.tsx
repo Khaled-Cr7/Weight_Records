@@ -7,6 +7,7 @@ import { Avatar } from '@/components/Avatar';
 import { RANK_COLORS } from '@/lib/challengeFormat';
 import type { LeaderboardRow } from '@/services/types/challenge';
 
+import { C } from '@/lib/theme';
 const HEIGHTS = [118, 88, 68];
 const AVATAR = [66, 54, 54];
 
@@ -18,17 +19,17 @@ function Step({ row, place, isMe }: { row: LeaderboardRow; place: number; isMe: 
       <View style={{ borderWidth: 3, borderColor: color, borderRadius: 40, padding: 2 }}>
         <Avatar user={row.user} size={AVATAR[place]} />
       </View>
-      <Text className="text-[#F1F5FB] font-bold text-sm mt-2" numberOfLines={1}>
+      <Text className="text-th-text font-bold text-sm mt-2" numberOfLines={1}>
         {isMe ? 'You' : row.user.displayName || row.user.username}
       </Text>
       <Text style={{ color }} className="font-extrabold text-xs mt-0.5 text-center" numberOfLines={2}>
         {row.label}
       </Text>
       <LinearGradient
-        colors={[color, '#142238']}
+        colors={[color, C.card]}
         style={{ height: HEIGHTS[place], width: '100%', borderTopLeftRadius: 14, borderTopRightRadius: 14, marginTop: 8, alignItems: 'center', paddingTop: 8 }}
       >
-        <Text className="text-[#0B1422] text-2xl font-black">{row.rank}</Text>
+        <Text className="text-th-ink text-2xl font-black">{row.rank}</Text>
       </LinearGradient>
     </View>
   );

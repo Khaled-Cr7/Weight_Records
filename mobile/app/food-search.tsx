@@ -15,6 +15,7 @@ import { useFoodFlow } from '@/store/foodFlow';
 import type { AnyFood, CustomItem, FoodItem, Meal, RecentItem } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { C } from '@/lib/theme';
 type Tab = 'recent' | 'favs' | 'mine';
 const TABS: { key: Tab; label: string }[] = [
   { key: 'recent', label: 'Recent' },
@@ -121,40 +122,40 @@ export default function FoodSearch() {
   const quickAdd = () => router.push({ pathname: '/quick-add', params: { date, meal } } as any);
   const done = () => router.dismissTo('/(tabs)/nutrition' as any);
 
-  const hint = (text: string) => <Text className="text-[#7186A1] text-center mt-10 px-6">{text}</Text>;
+  const hint = (text: string) => <Text className="text-th-dim text-center mt-10 px-6">{text}</Text>;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader
         title="Add food"
         right={
-          <TouchableOpacity onPress={quickAdd} activeOpacity={0.8} className="bg-[#192C46] border border-[#344C66] rounded-full px-4 py-2.5">
-            <Text className="text-[#DCE6F4] font-bold text-sm">Quick add</Text>
+          <TouchableOpacity onPress={quickAdd} activeOpacity={0.8} className="bg-th-card2 border border-th-line2 rounded-full px-4 py-2.5">
+            <Text className="text-th-text2 font-bold text-sm">Quick add</Text>
           </TouchableOpacity>
         }
       />
 
       <View className="px-5 pt-4">
         <MealChips value={meal} onChange={setMeal} />
-        <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4 mt-1">
-          <Ionicons name="search" size={18} color="#7186A1" />
+        <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-4 mt-1">
+          <Ionicons name="search" size={18} color={C.dim} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search foods, e.g. chicken breast"
-            placeholderTextColor="#7186A1"
-            selectionColor="#719AD1"
+            placeholderTextColor={C.dim}
+            selectionColor={C.primary}
             autoCorrect={false}
             returnKeyType="search"
-            className="flex-1 h-12 ml-3 text-[#F1F5FB] text-base"
+            className="flex-1 h-12 ml-3 text-th-text text-base"
           />
           {query ? (
             <TouchableOpacity onPress={() => setQuery('')} hitSlop={10} className="mr-3">
-              <Ionicons name="close-circle" size={18} color="#7186A1" />
+              <Ionicons name="close-circle" size={18} color={C.dim} />
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity onPress={() => router.push({ pathname: '/barcode-scan', params: { date, meal } } as any)} hitSlop={8} accessibilityLabel="Scan a barcode">
-            <Ionicons name="barcode-outline" size={24} color="#8CB5EC" />
+            <Ionicons name="barcode-outline" size={24} color={C.accent} />
           </TouchableOpacity>
         </View>
 
@@ -186,23 +187,23 @@ export default function FoodSearch() {
                 setTab(t.key);
               }}
               activeOpacity={0.8}
-              className={`px-3.5 py-2 rounded-full mr-2 ${!isSearching && tab === t.key ? 'bg-[#719AD1]' : 'bg-[#142238] border border-[#263B55]'}`}
+              className={`px-3.5 py-2 rounded-full mr-2 ${!isSearching && tab === t.key ? 'bg-th-primary' : 'bg-th-card border border-th-line'}`}
             >
-              <Text className={`text-sm font-semibold ${!isSearching && tab === t.key ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`}>{t.label}</Text>
+              <Text className={`text-sm font-semibold ${!isSearching && tab === t.key ? 'text-th-ink' : 'text-th-text2'}`}>{t.label}</Text>
             </TouchableOpacity>
           ))}
         </View>
       </View>
 
       <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 12, paddingBottom: 40 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag">
-        {error ? <Text className="text-[#F2A0A0] text-center mb-3">{error}</Text> : null}
+        {error ? <Text className="text-th-red text-center mb-3">{error}</Text> : null}
 
         {isSearching ? (
           <>
-              {searching && custom.length === 0 && foods.length === 0 ? <ActivityIndicator color="#8CB5EC" className="mt-8" /> : null}
+              {searching && custom.length === 0 && foods.length === 0 ? <ActivityIndicator color={C.accent} className="mt-8" /> : null}
               {custom.length > 0 ? (
                 <>
-                  <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-2">MY FOODS</Text>
+                  <Text className="text-th-muted text-xs font-bold tracking-widest mb-2">MY FOODS</Text>
                   {custom.map((f) => (
                     <FoodRow key={f.id} food={f} onPress={() => openFood(f)} />
                   ))}
@@ -214,15 +215,15 @@ export default function FoodSearch() {
               ))}
               {!searching && custom.length === 0 && foods.length === 0 && !error ? (
                 <View className="items-center mt-8">
-                  <Text className="text-[#91A5C0] text-center">No foods found for "{q}".</Text>
-                  <TouchableOpacity onPress={createFood} className="mt-3 bg-[#719AD1] px-5 py-3 rounded-full">
-                    <Text className="text-[#0B1422] font-bold">Create your own food</Text>
+                  <Text className="text-th-muted text-center">No foods found for "{q}".</Text>
+                  <TouchableOpacity onPress={createFood} className="mt-3 bg-th-primary px-5 py-3 rounded-full">
+                    <Text className="text-th-ink font-bold">Create your own food</Text>
                   </TouchableOpacity>
                 </View>
               ) : null}
               {hasMore ? (
-                <TouchableOpacity onPress={loadMore} disabled={loadingMore} className="self-center mt-2 bg-[#192C46] border border-[#344C66] px-5 py-2.5 rounded-full">
-                  {loadingMore ? <ActivityIndicator color="#8CB5EC" /> : <Text className="text-[#DCE6F4] font-bold">Show more</Text>}
+                <TouchableOpacity onPress={loadMore} disabled={loadingMore} className="self-center mt-2 bg-th-card2 border border-th-line2 px-5 py-2.5 rounded-full">
+                  {loadingMore ? <ActivityIndicator color={C.accent} /> : <Text className="text-th-text2 font-bold">Show more</Text>}
                 </TouchableOpacity>
               ) : null}
           </>
@@ -230,7 +231,7 @@ export default function FoodSearch() {
 
         {!isSearching && tab === 'recent' ? (
           recents === null ? (
-            <ActivityIndicator color="#8CB5EC" className="mt-8" />
+            <ActivityIndicator color={C.accent} className="mt-8" />
           ) : recents.length === 0 ? (
             hint('Search above to find a food. Foods you log will show up here for quick re-adding.')
           ) : (
@@ -240,7 +241,7 @@ export default function FoodSearch() {
 
         {!isSearching && tab === 'favs' ? (
           favs === null ? (
-            <ActivityIndicator color="#8CB5EC" className="mt-8" />
+            <ActivityIndicator color={C.accent} className="mt-8" />
           ) : favs.length === 0 ? (
             hint('Tap the heart on a food to keep it here.')
           ) : (
@@ -250,12 +251,12 @@ export default function FoodSearch() {
 
         {!isSearching && tab === 'mine' ? (
           <>
-            <TouchableOpacity onPress={createFood} activeOpacity={0.85} className="flex-row items-center justify-center bg-[#719AD1] rounded-2xl h-12 mb-4">
-              <Ionicons name="add" size={20} color="#0B1422" />
-              <Text className="text-[#0B1422] font-bold ml-1">Create a food</Text>
+            <TouchableOpacity onPress={createFood} activeOpacity={0.85} className="flex-row items-center justify-center bg-th-primary rounded-2xl h-12 mb-4">
+              <Ionicons name="add" size={20} color={C.ink} />
+              <Text className="text-th-ink font-bold ml-1">Create a food</Text>
             </TouchableOpacity>
             {mine === null ? (
-              <ActivityIndicator color="#8CB5EC" className="mt-6" />
+              <ActivityIndicator color={C.accent} className="mt-6" />
             ) : mine.length === 0 ? (
               hint('Foods you create are private. Only you can see them.')
             ) : (
@@ -265,8 +266,8 @@ export default function FoodSearch() {
                   food={f}
                   onPress={() => openFood(f)}
                   right={
-                    <TouchableOpacity onPress={() => router.push({ pathname: '/custom-food', params: { id: f.id } } as any)} hitSlop={10} className="w-9 h-9 rounded-full bg-[#192C46] items-center justify-center">
-                      <Ionicons name="create-outline" size={18} color="#8CB5EC" />
+                    <TouchableOpacity onPress={() => router.push({ pathname: '/custom-food', params: { id: f.id } } as any)} hitSlop={10} className="w-9 h-9 rounded-full bg-th-card2 items-center justify-center">
+                      <Ionicons name="create-outline" size={18} color={C.accent} />
                     </TouchableOpacity>
                   }
                 />
@@ -277,13 +278,13 @@ export default function FoodSearch() {
       </ScrollView>
 
       {added.length > 0 ? (
-        <View className="flex-row items-center bg-[#142238] border-t border-[#263B55] px-5 py-3">
-          <Ionicons name="checkmark-circle" size={22} color="#5BD6A0" />
-          <Text className="text-[#DCE6F4] flex-1 ml-3" numberOfLines={1}>
+        <View className="flex-row items-center bg-th-card border-t border-th-line px-5 py-3">
+          <Ionicons name="checkmark-circle" size={22} color={C.green} />
+          <Text className="text-th-text2 flex-1 ml-3" numberOfLines={1}>
             Added to {MEAL_INFO[meal].label}: {added.join(', ')}
           </Text>
-          <TouchableOpacity onPress={done} activeOpacity={0.85} className="bg-[#719AD1] px-5 py-2.5 rounded-full ml-3">
-            <Text className="text-[#0B1422] font-bold">Done</Text>
+          <TouchableOpacity onPress={done} activeOpacity={0.85} className="bg-th-primary px-5 py-2.5 rounded-full ml-3">
+            <Text className="text-th-ink font-bold">Done</Text>
           </TouchableOpacity>
         </View>
       ) : null}

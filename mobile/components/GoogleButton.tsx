@@ -13,6 +13,7 @@ import type { AuthResponse } from '@/services/types/auth';
 import { useAuth } from '@/store/auth';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // The link that opens this app again. Inside Expo Go it must be Expo Go's own exp:// address
@@ -116,10 +117,10 @@ export function GoogleButton({ label = 'Continue with Google' }: { label?: strin
       onPress={start}
       disabled={busy}
       activeOpacity={0.8}
-      className="h-14 rounded-2xl border border-[#344C66] bg-[#142238] flex-row items-center justify-center gap-3"
+      className="h-14 rounded-2xl border border-th-line2 bg-th-card flex-row items-center justify-center gap-3"
     >
-      {busy ? <ActivityIndicator color="#F1F5FB" /> : <Ionicons name="logo-google" size={20} color="#F1F5FB" />}
-      <Text className="text-[#F1F5FB] font-semibold text-base">{label}</Text>
+      {busy ? <ActivityIndicator color={C.text} /> : <Ionicons name="logo-google" size={20} color={C.text} />}
+      <Text className="text-th-text font-semibold text-base">{label}</Text>
     </TouchableOpacity>
   );
 }

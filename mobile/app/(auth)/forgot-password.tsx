@@ -103,7 +103,7 @@ export default function ForgotPassword() {
       {step === 'email' && (
         <>
           <CustomInput label="Email address" placeholder="Enter your email" value={email} onChangeText={setEmail} keyboardType="email-address" />
-          {error !== '' && <Text className="text-[#F2A0A0] text-sm mt-4">{error}</Text>}
+          {error !== '' && <Text className="text-th-red text-sm mt-4">{error}</Text>}
           <View className="mt-8">
             <CustomButton title="Send code" onPress={sendCode} isLoading={isLoading} />
           </View>
@@ -112,27 +112,27 @@ export default function ForgotPassword() {
 
       {step === 'code' && (
         <>
-          <Text className="text-[#91A5C0] text-sm leading-5 mb-6">
+          <Text className="text-th-muted text-sm leading-5 mb-6">
             {'If '}
-            <Text className="text-[#DCE6F4] font-semibold">{email.trim()}</Text>
+            <Text className="text-th-text2 font-semibold">{email.trim()}</Text>
             {' has an account, we sent it a 6-digit code. Enter it below.'}
           </Text>
 
           <CodeInput value={code} onChange={onCodeChange} autoFocus />
 
-          {error !== '' && <Text className="text-[#F2A0A0] text-sm mt-4">{error}</Text>}
+          {error !== '' && <Text className="text-th-red text-sm mt-4">{error}</Text>}
 
           <View className="mt-8">
             <CustomButton title="Continue" onPress={() => checkCode(code)} isLoading={isLoading} />
           </View>
 
           <View className="flex-row items-center justify-center mt-8 gap-1">
-            <Text className="text-[#91A5C0] text-sm">Didn't get it?</Text>
+            <Text className="text-th-muted text-sm">Didn't get it?</Text>
             {waitSeconds > 0 ? (
-              <Text className="text-[#7186A1] text-sm font-semibold">{`Resend in ${waitSeconds}s`}</Text>
+              <Text className="text-th-dim text-sm font-semibold">{`Resend in ${waitSeconds}s`}</Text>
             ) : (
               <TouchableOpacity onPress={resend}>
-                <Text className="text-[#8CB5EC] text-sm font-bold">Send a new code</Text>
+                <Text className="text-th-accent text-sm font-bold">Send a new code</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -141,14 +141,14 @@ export default function ForgotPassword() {
 
       {step === 'password' && (
         <>
-          <Text className="text-[#91A5C0] text-sm leading-5 mb-6">Code accepted. Choose your new password.</Text>
+          <Text className="text-th-muted text-sm leading-5 mb-6">Code accepted. Choose your new password.</Text>
 
           <View className="gap-5">
             <CustomInput label="New password" placeholder="At least 8 characters" value={password} onChangeText={setPassword} secureTextEntery />
             <CustomInput label="Confirm new password" placeholder="Type it again" value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntery />
           </View>
 
-          {error !== '' && <Text className="text-[#F2A0A0] text-sm mt-4">{error}</Text>}
+          {error !== '' && <Text className="text-th-red text-sm mt-4">{error}</Text>}
 
           <View className="mt-8">
             <CustomButton title="Change password" onPress={changePassword} isLoading={isLoading} />
@@ -157,7 +157,7 @@ export default function ForgotPassword() {
       )}
 
       <TouchableOpacity onPress={() => router.replace('/Sign_In')} className="items-center mt-8">
-        <Text className="text-[#8CB5EC] text-sm font-bold">Back to sign in</Text>
+        <Text className="text-th-accent text-sm font-bold">Back to sign in</Text>
       </TouchableOpacity>
     </View>
   );

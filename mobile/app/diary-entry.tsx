@@ -15,6 +15,7 @@ import type { DiaryEntry, EntryUpdate, Meal } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const round2 = (x: number) => Math.round(x * 100) / 100;
 
 export default function DiaryEntryScreen() {
@@ -55,9 +56,9 @@ export default function DiaryEntryScreen() {
 
   if (state !== 'ready' || !entry) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader title="Entry" />
-        {state === 'loading' ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : <Text className="text-[#91A5C0] text-center mt-10">This entry no longer exists.</Text>}
+        {state === 'loading' ? <ActivityIndicator color={C.accent} className="mt-10" /> : <Text className="text-th-muted text-center mt-10">This entry no longer exists.</Text>}
       </SafeAreaView>
     );
   }
@@ -134,14 +135,14 @@ export default function DiaryEntryScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Edit entry" />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-          <Text className="text-[#F1F5FB] text-xl font-bold">{entry.name}</Text>
-          <Text className="text-[#7186A1] mt-1 mb-5">{[entry.brand, sourceText].filter(Boolean).join(' · ')}</Text>
+          <Text className="text-th-text text-xl font-bold">{entry.name}</Text>
+          <Text className="text-th-dim mt-1 mb-5">{[entry.brand, sourceText].filter(Boolean).join(' · ')}</Text>
 
-          <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-5">
+          <View className="bg-th-card border border-th-line rounded-3xl p-4 mb-5">
             <View className="flex-row justify-between">
               {[
                 { label: 'kcal', value: fmtKcal(preview.kcal) },
@@ -150,8 +151,8 @@ export default function DiaryEntryScreen() {
                 { label: 'fat', value: `${fmtG(preview.fat)} g` },
               ].map((item) => (
                 <View key={item.label} className="items-center flex-1">
-                  <Text className="text-[#F1F5FB] text-lg font-extrabold">{item.value}</Text>
-                  <Text className="text-[#7186A1] text-xs mt-0.5">{item.label}</Text>
+                  <Text className="text-th-text text-lg font-extrabold">{item.value}</Text>
+                  <Text className="text-th-dim text-xs mt-0.5">{item.label}</Text>
                 </View>
               ))}
             </View>
@@ -165,12 +166,12 @@ export default function DiaryEntryScreen() {
             ]}
           />
 
-          <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">Meal</Text>
+          <Text className="text-th-text2 text-sm font-semibold mb-2">Meal</Text>
           <MealChips value={meal} onChange={setMeal} />
 
           {byAmount ? (
             <View className="mt-3 mb-4">
-              <Text className="text-[#DCE6F4] text-sm font-semibold mb-2">{byServings ? `Servings${entry.portionLabel ? ` of ${entry.portionLabel}` : ''}` : 'Amount (grams)'}</Text>
+              <Text className="text-th-text2 text-sm font-semibold mb-2">{byServings ? `Servings${entry.portionLabel ? ` of ${entry.portionLabel}` : ''}` : 'Amount (grams)'}</Text>
               <StepperInput
                 value={amount}
                 onChangeText={(t) => setAmount(t.replace(/[^0-9.,]/g, ''))}
@@ -180,7 +181,7 @@ export default function DiaryEntryScreen() {
                 maxLength={7}
                 height={56}
               />
-              {entry.grams !== null && byServings ? <Text className="text-[#7186A1] text-xs mt-2">About {fmtG(entry.grams * ratio)} g in total</Text> : null}
+              {entry.grams !== null && byServings ? <Text className="text-th-dim text-xs mt-2">About {fmtG(entry.grams * ratio)} g in total</Text> : null}
             </View>
           ) : (
             <View className="mt-3">
@@ -192,10 +193,10 @@ export default function DiaryEntryScreen() {
             </View>
           )}
 
-          {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+          {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
           <CustomButton title="Save" onPress={save} isLoading={saving} />
-          <TouchableOpacity onPress={remove} activeOpacity={0.8} className="mt-3 h-14 rounded-2xl bg-[#3A1F26] items-center justify-center">
-            <Text className="text-[#F2A0A0] font-bold text-base">Delete entry</Text>
+          <TouchableOpacity onPress={remove} activeOpacity={0.8} className="mt-3 h-14 rounded-2xl bg-th-redbg2 items-center justify-center">
+            <Text className="text-th-red font-bold text-base">Delete entry</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

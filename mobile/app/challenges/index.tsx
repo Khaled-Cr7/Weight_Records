@@ -14,9 +14,10 @@ import { KIND_ORDER, KINDS } from '@/lib/challengeFormat';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 function SectionTitle({ text, count }: { text: string; count?: number }) {
   return (
-    <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-3">
+    <Text className="text-th-muted text-xs font-bold tracking-widest mb-3">
       {text}
       {count !== undefined ? ` (${count})` : ''}
     </Text>
@@ -58,13 +59,13 @@ export default function Challenges() {
   const newChallenge = () => router.push('/challenges/new' as any);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader
         title="Challenges"
         right={
-          <TouchableOpacity onPress={newChallenge} activeOpacity={0.8} className="h-10 px-4 rounded-full bg-[#719AD1] flex-row items-center" style={{ gap: 4 }}>
-            <Ionicons name="add" size={20} color="#0B1422" />
-            <Text className="text-[#0B1422] font-bold">New</Text>
+          <TouchableOpacity onPress={newChallenge} activeOpacity={0.8} className="h-10 px-4 rounded-full bg-th-primary flex-row items-center" style={{ gap: 4 }}>
+            <Ionicons name="add" size={20} color={C.ink} />
+            <Text className="text-th-ink font-bold">New</Text>
           </TouchableOpacity>
         }
       />
@@ -73,7 +74,7 @@ export default function Challenges() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#8CB5EC"
+            tintColor={C.accent}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -84,15 +85,15 @@ export default function Challenges() {
       >
         <PendingClaims onChanged={load} />
 
-        {!data && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
-        {error ? <Text className="text-[#F2A0A0] text-center mt-6">{error}</Text> : null}
+        {!data && !error ? <ActivityIndicator color={C.accent} className="mt-10" /> : null}
+        {error ? <Text className="text-th-red text-center mt-6">{error}</Text> : null}
 
         {/* Invitations stand apart from the user's own challenges: their own colour, who sent them and clear buttons */}
         {data && data.invites.length > 0 ? (
-          <View className="mb-6 rounded-3xl p-4" style={{ backgroundColor: '#2A2112', borderWidth: 1, borderColor: '#D08A22' }}>
+          <View className="mb-6 rounded-3xl p-4" style={{ backgroundColor: C.amberbg, borderWidth: 1, borderColor: '#D08A22' }}>
             <View className="flex-row items-center mb-3">
-              <Ionicons name="mail-unread" size={20} color="#F2B85C" />
-              <Text className="text-[#F8D9A6] font-extrabold text-base ml-2 flex-1">
+              <Ionicons name="mail-unread" size={20} color={C.amber} />
+              <Text className="text-th-text font-extrabold text-base ml-2 flex-1">
                 {data.invites.length === 1 ? "You're invited to a challenge" : `You're invited to ${data.invites.length} challenges`}
               </Text>
             </View>
@@ -101,25 +102,25 @@ export default function Challenges() {
                 key={item.id}
                 onPress={() => open(item.id)}
                 activeOpacity={0.85}
-                className={`bg-[#142238] rounded-2xl p-4 ${i > 0 ? 'mt-3' : ''}`}
-                style={{ borderWidth: 1, borderColor: '#5A4520' }}
+                className={`bg-th-card rounded-2xl p-4 ${i > 0 ? 'mt-3' : ''}`}
+                style={{ borderWidth: 1, borderColor: C.warmline }}
               >
-                <Text className="text-[#F2B85C] text-xs font-bold">
+                <Text className="text-th-amber text-xs font-bold">
                   From {item.creator.displayName || item.creator.username}
                 </Text>
-                <Text className="text-[#F1F5FB] font-extrabold text-lg mt-1" numberOfLines={1}>
+                <Text className="text-th-text font-extrabold text-lg mt-1" numberOfLines={1}>
                   {item.name}
                 </Text>
-                <Text className="text-[#91A5C0] text-xs mt-1" numberOfLines={2}>
+                <Text className="text-th-muted text-xs mt-1" numberOfLines={2}>
                   {item.rule} · {item.memberCount} {item.memberCount === 1 ? 'person' : 'people'}
                 </Text>
                 <View className="flex-row mt-4" style={{ gap: 10 }}>
-                  <TouchableOpacity onPress={() => answer(item.id, false)} activeOpacity={0.85} className="flex-1 h-11 rounded-xl items-center justify-center bg-[#192C46] border border-[#263B55]">
-                    <Text className="text-[#DCE6F4] font-bold">Decline</Text>
+                  <TouchableOpacity onPress={() => answer(item.id, false)} activeOpacity={0.85} className="flex-1 h-11 rounded-xl items-center justify-center bg-th-card2 border border-th-line">
+                    <Text className="text-th-text2 font-bold">Decline</Text>
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => answer(item.id, true)} activeOpacity={0.85} className="flex-1 h-11 rounded-xl items-center justify-center bg-[#F2B85C] flex-row" style={{ gap: 6 }}>
-                    <Ionicons name="checkmark" size={18} color="#2A2112" />
-                    <Text className="text-[#2A2112] font-extrabold">Join</Text>
+                    <Ionicons name="checkmark" size={18} color={C.amberbg} />
+                    <Text className="text-th-amberbg font-extrabold">Join</Text>
                   </TouchableOpacity>
                 </View>
               </TouchableOpacity>
@@ -131,9 +132,9 @@ export default function Challenges() {
           <View className="mb-6">
             <SectionTitle text="ACTIVE" count={data.active.length} />
             {data.active.length === 0 ? (
-              <LinearGradient colors={['#1B2D4D', '#142238']} style={{ borderRadius: 28, padding: 22, borderWidth: 1, borderColor: '#263B55' }}>
-                <Text className="text-[#F1F5FB] font-extrabold text-xl">Start your first challenge</Text>
-                <Text className="text-[#91A5C0] mt-2">Streaks, lift races, team goals and more. Pick one and invite your friends.</Text>
+              <LinearGradient colors={[C.sum1, C.card]} style={{ borderRadius: 28, padding: 22, borderWidth: 1, borderColor: C.line }}>
+                <Text className="text-th-text font-extrabold text-xl">Start your first challenge</Text>
+                <Text className="text-th-muted mt-2">Streaks, lift races, team goals and more. Pick one and invite your friends.</Text>
                 <View className="flex-row flex-wrap mt-4">
                   {KIND_ORDER.map((kind) => (
                     <View key={kind} style={{ backgroundColor: KINDS[kind].colors[0] }} className="flex-row items-center rounded-full px-3 py-1.5 mr-2 mb-2">
@@ -142,8 +143,8 @@ export default function Challenges() {
                     </View>
                   ))}
                 </View>
-                <TouchableOpacity onPress={newChallenge} className="mt-2 self-start bg-[#719AD1] px-5 py-3 rounded-full">
-                  <Text className="text-[#0B1422] font-bold">Start a challenge</Text>
+                <TouchableOpacity onPress={newChallenge} className="mt-2 self-start bg-th-primary px-5 py-3 rounded-full">
+                  <Text className="text-th-ink font-bold">Start a challenge</Text>
                 </TouchableOpacity>
               </LinearGradient>
             ) : (

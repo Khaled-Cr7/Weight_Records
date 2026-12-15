@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import type { ChatMessage } from '@/services/types/message';
 
+import { C } from '@/lib/theme';
 // A shared program or routine
 export function ShareCard({ message, onPress, onLongPress }: { message: ChatMessage; onPress: () => void; onLongPress: () => void }) {
   const share = message.share;
@@ -38,16 +39,16 @@ export function ExerciseCard({ message, onPress, onLongPress }: { message: ChatM
   if (!exercise) return null;
   return (
     <TouchableOpacity onPress={onPress} onLongPress={onLongPress} delayLongPress={350} activeOpacity={0.88} style={{ width: 250 }}>
-      <View className="bg-[#142238] border border-[#263B55] rounded-2xl overflow-hidden">
+      <View className="bg-th-card border border-th-line rounded-2xl overflow-hidden">
         {exercise.image ? (
-          <Image source={{ uri: exercise.image }} style={{ width: '100%', height: 130, backgroundColor: '#192C46' }} resizeMode="cover" />
+          <Image source={{ uri: exercise.image }} style={{ width: '100%', height: 130, backgroundColor: C.card2 }} resizeMode="cover" />
         ) : null}
         <View className="p-3">
-          <Text className="text-[#8CB5EC] text-[10px] font-extrabold tracking-widest">EXERCISE</Text>
-          <Text className="text-[#F1F5FB] text-base font-bold mt-1" numberOfLines={2}>
+          <Text className="text-th-accent text-[10px] font-extrabold tracking-widest">EXERCISE</Text>
+          <Text className="text-th-text text-base font-bold mt-1" numberOfLines={2}>
             {exercise.name}
           </Text>
-          <Text className="text-[#91A5C0] text-xs mt-1" numberOfLines={1}>
+          <Text className="text-th-muted text-xs mt-1" numberOfLines={1}>
             {[exercise.muscle, exercise.equipment].filter(Boolean).join(' · ') || 'Tap to view'}
           </Text>
         </View>

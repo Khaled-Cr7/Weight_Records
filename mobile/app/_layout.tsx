@@ -1,6 +1,8 @@
-import { DarkTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter, useSegments } from "expo-router";
 import "./globals.css";
-import { useEffect, useState }  from "react";
+import { useEffect, useMemo, useState }  from "react";
+import { View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import * as Font from 'expo-font';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold } from '@expo-google-fonts/inter';
@@ -10,9 +12,7 @@ import { LoadingProvider } from '@/context/LoadingContext';
 import { useAuth } from '@/store/auth';
 import { DialogHost } from '@/components/ui/Dialog';
 
-// The colour behind every screen. Without it a white page shows for a moment while going back.
-const SCREEN_BG = '#0B1422';
-const navTheme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: SCREEN_BG, card: SCREEN_BG } };
+import { C, themeVars, useTheme } from '@/lib/theme';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -62,14 +62,26 @@ export default function RootLayout() {
 
 
 
+  const mode = useTheme((state) => state.mode);
+  const background = useTheme((state) => state.background);
+  const colourVars = useMemo(() => themeVars(mode, background), [mode, background]);
+  // The colour behind every screen. Without it a white page shows for a moment while going back.
+  const navTheme = useMemo(() => {
+    const base = mode === 'dark' ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background: C.bg, card: C.bg } };
+  }, [mode, background]);
+
   // Show the loader while the app is doing its initial setup
   if (!isReady) return <LoadingScreen />;
 
   return (
+    // key: a new theme draws every screen again, so colours set in code (C.<name>) change too
+    <View key={`${mode}-${background}`} style={[{ flex: 1, backgroundColor: C.bg }, colourVars]}>
+    <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
     <ThemeProvider value={navTheme}>
     <LoadingProvider>
     <SignedOutGuard />
-    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: SCREEN_BG } }}>
+    <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: C.bg } }}>
       {/* Note the parentheses here to match your folder name (tabs) */}
     <Stack.Screen name="(tabs)" />
     <Stack.Screen name="(auth)" />
@@ -78,7 +90,7 @@ export default function RootLayout() {
         name="schedule/[route]" // Matches the filename
         options={{
           headerShown: true,
-          headerStyle: { backgroundColor: '#344c66' },
+          headerStyle: { backgroundColor: C.line2 },
           headerTintColor: '#dfe7ea',
           title: "Workout Details",
         }}
@@ -87,5 +99,6 @@ export default function RootLayout() {
     <DialogHost />
     </LoadingProvider>
     </ThemeProvider>
+    </View>
   );
 }

@@ -20,6 +20,7 @@ import { clock, dayLabel, sameDay } from '@/lib/chatFormat';
 import { ApiError } from '@/lib/api';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const POLL_MS = 3500;
 const EDIT_MS = 15 * 60 * 1000; // the server enforces this too
 
@@ -249,19 +250,19 @@ export default function Chat() {
   const name = user ? user.displayName || user.username : '';
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
-      <View className="flex-row items-center px-5 pt-3 pb-2 border-b border-[#192C46]">
-        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center">
-          <Ionicons name="chevron-back" size={22} color="#F1F5FB" />
+    <SafeAreaView className="flex-1 bg-th-bg">
+      <View className="flex-row items-center px-5 pt-3 pb-2 border-b border-th-card2">
+        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center">
+          <Ionicons name="chevron-back" size={22} color={C.text} />
         </TouchableOpacity>
         {user ? (
           <TouchableOpacity onPress={() => router.push({ pathname: '/users/[id]', params: { id: user.id } })} activeOpacity={0.8} className="flex-row items-center flex-1 ml-3">
             <Avatar user={user} size={38} />
             <View className="ml-3 flex-1">
-              <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={1}>
+              <Text className="text-th-text font-bold text-base" numberOfLines={1}>
                 {name}
               </Text>
-              <Text className="text-[#7186A1] text-xs">@{user.username}</Text>
+              <Text className="text-th-dim text-xs">@{user.username}</Text>
             </View>
           </TouchableOpacity>
         ) : (
@@ -269,7 +270,7 @@ export default function Chat() {
         )}
         {!locked ? (
           <TouchableOpacity onPress={() => setHeaderMenu(true)} activeOpacity={0.8} className="w-10 h-10 rounded-full items-center justify-center ml-2">
-            <Ionicons name="ellipsis-vertical" size={20} color="#91A5C0" />
+            <Ionicons name="ellipsis-vertical" size={20} color={C.muted} />
           </TouchableOpacity>
         ) : null}
       </View>
@@ -287,18 +288,18 @@ export default function Chat() {
             if (!ready && !loading) setReady(true);
           }}
         >
-          {error && !loading ? <Text className="text-[#F2A0A0] text-center mt-6">{error}</Text> : null}
+          {error && !loading ? <Text className="text-th-red text-center mt-6">{error}</Text> : null}
 
           {hasMore ? (
-            <TouchableOpacity onPress={older} className="self-center bg-[#142238] border border-[#263B55] rounded-full px-4 py-2 mb-3">
-              <Text className="text-[#8CB5EC] text-xs font-bold">Load earlier messages</Text>
+            <TouchableOpacity onPress={older} className="self-center bg-th-card border border-th-line rounded-full px-4 py-2 mb-3">
+              <Text className="text-th-accent text-xs font-bold">Load earlier messages</Text>
             </TouchableOpacity>
           ) : null}
 
           {!loading && !error && messages.length === 0 ? (
             <View className="items-center mt-16">
-              <Ionicons name="chatbubble-ellipses-outline" size={44} color="#344C66" />
-              <Text className="text-[#91A5C0] mt-3 text-center px-6">Say hi to {name}. Tap + to send a program, a routine or an exercise.</Text>
+              <Ionicons name="chatbubble-ellipses-outline" size={44} color={C.line2} />
+              <Text className="text-th-muted mt-3 text-center px-6">Say hi to {name}. Tap + to send a program, a routine or an exercise.</Text>
             </View>
           ) : null}
 
@@ -311,14 +312,14 @@ export default function Chat() {
               <View key={m.id}>
                 {newDay ? (
                   <View className="items-center my-3">
-                    <Text className="text-[#7186A1] text-xs font-semibold">{dayLabel(m.createdAt)}</Text>
+                    <Text className="text-th-dim text-xs font-semibold">{dayLabel(m.createdAt)}</Text>
                   </View>
                 ) : null}
                 <View style={{ marginTop: tight ? 3 : 10 }} className={m.mine ? 'items-end' : 'items-start'}>
                   {m.deleted ? (
-                    <View className="flex-row items-center rounded-2xl px-3.5 py-2 border border-[#263B55]">
-                      <Ionicons name="ban-outline" size={14} color="#7186A1" />
-                      <Text className="text-[#7186A1] italic ml-2">{m.mine ? 'You deleted this message' : 'This message was deleted'}</Text>
+                    <View className="flex-row items-center rounded-2xl px-3.5 py-2 border border-th-line">
+                      <Ionicons name="ban-outline" size={14} color={C.dim} />
+                      <Text className="text-th-dim italic ml-2">{m.mine ? 'You deleted this message' : 'This message was deleted'}</Text>
                     </View>
                   ) : m.kind === 'SHARE' ? (
                     <ShareCard message={m} onPress={() => openShare(m)} onLongPress={() => openMenu(m)} />
@@ -328,13 +329,13 @@ export default function Chat() {
                     <TouchableOpacity activeOpacity={0.85} onLongPress={() => openMenu(m)} delayLongPress={350}>
                       <View
                         style={{ maxWidth: 290 }}
-                        className={`rounded-2xl px-3.5 py-2.5 ${m.mine ? 'bg-[#719AD1] rounded-br-md' : 'bg-[#142238] border border-[#263B55] rounded-bl-md'}`}
+                        className={`rounded-2xl px-3.5 py-2.5 ${m.mine ? 'bg-th-primary rounded-br-md' : 'bg-th-card border border-th-line rounded-bl-md'}`}
                       >
-                        <Text className={`text-base ${m.mine ? 'text-[#0B1422]' : 'text-[#F1F5FB]'}`}>{m.body}</Text>
+                        <Text className={`text-base ${m.mine ? 'text-th-ink' : 'text-th-text'}`}>{m.body}</Text>
                       </View>
                     </TouchableOpacity>
                   )}
-                  <Text className="text-[#566C88] text-[10px] mt-1">
+                  <Text className="text-th-faint2 text-[10px] mt-1">
                     {m.edited ? 'edited · ' : ''}
                     {clock(m.createdAt)}
                     {seen ? ' · Seen' : ''}
@@ -346,8 +347,8 @@ export default function Chat() {
         </ScrollView>
 
         {locked || state !== 'OK' ? (
-          <View className="px-5 py-4 border-t border-[#192C46] items-center">
-            <Text className="text-[#91A5C0] text-center text-sm">
+          <View className="px-5 py-4 border-t border-th-card2 items-center">
+            <Text className="text-th-muted text-center text-sm">
               {state === 'BLOCKED_BY_ME'
                 ? 'You blocked this user.'
                 : state === 'BLOCKED_BY_THEM'
@@ -355,17 +356,17 @@ export default function Chat() {
                   : 'You are no longer friends. Add them again to keep chatting.'}
             </Text>
             {state === 'BLOCKED_BY_ME' ? (
-              <TouchableOpacity onPress={unblock} activeOpacity={0.8} className="mt-3 bg-[#192C46] border border-[#344C66] rounded-full px-5 py-2">
-                <Text className="text-[#8CB5EC] font-bold text-sm">Unblock</Text>
+              <TouchableOpacity onPress={unblock} activeOpacity={0.8} className="mt-3 bg-th-card2 border border-th-line2 rounded-full px-5 py-2">
+                <Text className="text-th-accent font-bold text-sm">Unblock</Text>
               </TouchableOpacity>
             ) : null}
           </View>
         ) : (
-          <View className="border-t border-[#192C46]">
+          <View className="border-t border-th-card2">
             {editing ? (
               <View className="flex-row items-center px-4 pt-3">
-                <Ionicons name="create-outline" size={16} color="#8CB5EC" />
-                <Text className="text-[#8CB5EC] text-xs font-bold ml-2 flex-1">Editing message</Text>
+                <Ionicons name="create-outline" size={16} color={C.accent} />
+                <Text className="text-th-accent text-xs font-bold ml-2 flex-1">Editing message</Text>
                 <TouchableOpacity
                   onPress={() => {
                     setEditing(null);
@@ -373,32 +374,32 @@ export default function Chat() {
                   }}
                   hitSlop={10}
                 >
-                  <Ionicons name="close" size={20} color="#91A5C0" />
+                  <Ionicons name="close" size={20} color={C.muted} />
                 </TouchableOpacity>
               </View>
             ) : null}
             <View className="flex-row items-end px-4 py-3">
               {!editing ? (
-                <TouchableOpacity onPress={() => setAttachOpen(true)} activeOpacity={0.8} className="w-12 h-12 rounded-full bg-[#192C46] border border-[#344C66] items-center justify-center mr-2">
-                  <Ionicons name="add" size={26} color="#8CB5EC" />
+                <TouchableOpacity onPress={() => setAttachOpen(true)} activeOpacity={0.8} className="w-12 h-12 rounded-full bg-th-card2 border border-th-line2 items-center justify-center mr-2">
+                  <Ionicons name="add" size={26} color={C.accent} />
                 </TouchableOpacity>
               ) : null}
               <TextInput
                 value={text}
                 onChangeText={setText}
                 placeholder="Message"
-                placeholderTextColor="#7186A1"
+                placeholderTextColor={C.dim}
                 multiline
                 maxLength={2000}
-                className="flex-1 bg-[#142238] border border-[#263B55] rounded-3xl px-4 py-3 text-[#F1F5FB] text-base max-h-32"
+                className="flex-1 bg-th-card border border-th-line rounded-3xl px-4 py-3 text-th-text text-base max-h-32"
               />
               <TouchableOpacity
                 onPress={send}
                 disabled={!text.trim() || sending}
                 activeOpacity={0.8}
-                className={`w-12 h-12 rounded-full bg-[#719AD1] items-center justify-center ml-2 ${!text.trim() || sending ? 'opacity-40' : ''}`}
+                className={`w-12 h-12 rounded-full bg-th-primary items-center justify-center ml-2 ${!text.trim() || sending ? 'opacity-40' : ''}`}
               >
-                <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color="#0B1422" />
+                <Ionicons name={editing ? 'checkmark' : 'send'} size={20} color={C.ink} />
               </TouchableOpacity>
             </View>
           </View>
@@ -407,7 +408,7 @@ export default function Chat() {
 
       {!ready ? (
         <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 120, alignItems: 'center' }}>
-          <ActivityIndicator color="#8CB5EC" />
+          <ActivityIndicator color={C.accent} />
         </View>
       ) : null}
 

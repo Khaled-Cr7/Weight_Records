@@ -1,11 +1,22 @@
 import type { SetType } from '@/services/types/program';
+import { C } from '@/lib/theme';
 
-// One look for each kind of set, used everywhere sets are shown
-export const SET_STYLE: Record<
-  SetType,
-  { label: string; short: string; bg: string; text: string; border: string }
-> = {
-  NORMAL: { label: 'Working set', short: 'sets', bg: '#1D3558', text: '#8CB5EC', border: '#2F5185' },
-  WARMUP: { label: 'Warm-up', short: 'warm-up', bg: '#3B2E12', text: '#F2C46D', border: '#6B5224' },
-  DROP: { label: 'Drop set', short: 'drop', bg: '#2E2347', text: '#B9A0F2', border: '#54417F' },
+type Look = { label: string; short: string; bg: string; text: string; border: string };
+
+// One look for each kind of set, used everywhere sets are shown.
+// The colours are read when a screen is drawn, so they follow the light or dark theme.
+function look(label: string, short: string, colours: () => Pick<Look, 'bg' | 'text' | 'border'>): Look {
+  return {
+    label,
+    short,
+    get bg() { return colours().bg; },
+    get text() { return colours().text; },
+    get border() { return colours().border; },
+  };
+}
+
+export const SET_STYLE: Record<SetType, Look> = {
+  NORMAL: look('Working set', 'sets', () => ({ bg: C.sel, text: C.accent, border: C.selline })),
+  WARMUP: look('Warm-up', 'warm-up', () => ({ bg: C.warmbg, text: C.warmtext, border: C.warmline })),
+  DROP: look('Drop set', 'drop', () => ({ bg: C.dropbg, text: C.droptext, border: C.dropline })),
 };

@@ -10,6 +10,7 @@ import { NutritionService } from '@/services/nutritionService';
 import type { RangeSummary } from '@/services/types/nutrition';
 import { ApiError } from '@/lib/api';
 
+import { C } from '@/lib/theme';
 const DAY_NAMES = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const CHART_HEIGHT = 170;
 
@@ -57,36 +58,36 @@ export default function NutritionWeek() {
   const nav = (delta: number) => setWeekStart(shiftDay(weekStart, delta * 7));
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Weekly summary" />
       <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>
         <View className="flex-row items-center justify-between mb-5">
-          <TouchableOpacity onPress={() => nav(-1)} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center">
-            <Ionicons name="chevron-back" size={20} color="#F1F5FB" />
+          <TouchableOpacity onPress={() => nav(-1)} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center">
+            <Ionicons name="chevron-back" size={20} color={C.text} />
           </TouchableOpacity>
           <View className="items-center">
-            <Text className="text-[#F1F5FB] text-lg font-bold">
+            <Text className="text-th-text text-lg font-bold">
               {shortDate(weekStart)} – {shortDate(weekEnd)}
             </Text>
-            {weekStart === thisMonday ? <Text className="text-[#8CB5EC] text-xs mt-0.5">This week</Text> : null}
+            {weekStart === thisMonday ? <Text className="text-th-accent text-xs mt-0.5">This week</Text> : null}
           </View>
           <TouchableOpacity
             onPress={() => nav(1)}
             disabled={weekStart >= thisMonday}
             activeOpacity={0.8}
-            className={`w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center ${weekStart >= thisMonday ? 'opacity-30' : ''}`}
+            className={`w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center ${weekStart >= thisMonday ? 'opacity-30' : ''}`}
           >
-            <Ionicons name="chevron-forward" size={20} color="#F1F5FB" />
+            <Ionicons name="chevron-forward" size={20} color={C.text} />
           </TouchableOpacity>
         </View>
 
-        {!ready && !error ? <ActivityIndicator color="#8CB5EC" className="mt-10" /> : null}
-        {error ? <Text className="text-[#F2A0A0] text-center mt-6">{error}</Text> : null}
+        {!ready && !error ? <ActivityIndicator color={C.accent} className="mt-10" /> : null}
+        {error ? <Text className="text-th-red text-center mt-6">{error}</Text> : null}
 
         {ready && goal ? (
           <>
-            <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-4">
-              <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-4">CALORIES PER DAY</Text>
+            <View className="bg-th-card border border-th-line rounded-3xl p-4 mb-4">
+              <Text className="text-th-muted text-xs font-bold tracking-widest mb-4">CALORIES PER DAY</Text>
               <View style={{ height: CHART_HEIGHT + 22 }}>
                 <View style={{ height: CHART_HEIGHT }} className="flex-row items-end">
                   {days.map((d) => {
@@ -94,31 +95,31 @@ export default function NutritionWeek() {
                     const over = d.kcal > goal.calories * 1.1;
                     return (
                       <TouchableOpacity key={d.date} onPress={() => openDay(d.date)} activeOpacity={0.7} className="flex-1 items-center justify-end" style={{ height: CHART_HEIGHT }}>
-                        {d.logged ? <Text className="text-[#91A5C0] text-[10px] mb-1">{fmtKcal(d.kcal)}</Text> : null}
-                        <View style={{ width: '62%', height, borderRadius: 8, backgroundColor: d.logged ? (over ? MACRO_COLORS.over : MACRO_COLORS.kcal) : '#263B55' }} />
+                        {d.logged ? <Text className="text-th-muted text-[10px] mb-1">{fmtKcal(d.kcal)}</Text> : null}
+                        <View style={{ width: '62%', height, borderRadius: 8, backgroundColor: d.logged ? (over ? MACRO_COLORS.over : MACRO_COLORS.kcal) : C.line }} />
                       </TouchableOpacity>
                     );
                   })}
                 </View>
                 {/* the goal line */}
-                <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (goal.calories / top) * CHART_HEIGHT, height: 1, backgroundColor: '#5BD6A0', opacity: 0.7 }} />
+                <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 22 + (goal.calories / top) * CHART_HEIGHT, height: 1, backgroundColor: C.green, opacity: 0.7 }} />
                 <View className="flex-row" style={{ height: 22, paddingTop: 6 }}>
                   {days.map((d) => (
-                    <Text key={d.date} className={`flex-1 text-center text-xs ${d.date === today ? 'text-[#8CB5EC] font-bold' : 'text-[#7186A1]'}`}>
+                    <Text key={d.date} className={`flex-1 text-center text-xs ${d.date === today ? 'text-th-accent font-bold' : 'text-th-dim'}`}>
                       {d.name}
                     </Text>
                   ))}
                 </View>
               </View>
-              <Text className="text-[#5BD6A0] text-xs mt-3">Green line: your goal, {fmtKcal(goal.calories)} kcal. Tap a day to open it.</Text>
+              <Text className="text-th-green text-xs mt-3">Green line: your goal, {fmtKcal(goal.calories)} kcal. Tap a day to open it.</Text>
             </View>
 
             {logged.length === 0 ? (
-              <Text className="text-[#7186A1] text-center mt-4">Nothing logged this week.</Text>
+              <Text className="text-th-dim text-center mt-4">Nothing logged this week.</Text>
             ) : (
-              <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-5">
-                <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-1">DAILY AVERAGE</Text>
-                <Text className="text-[#7186A1] text-xs mb-4">
+              <View className="bg-th-card border border-th-line rounded-3xl p-5">
+                <Text className="text-th-muted text-xs font-bold tracking-widest mb-1">DAILY AVERAGE</Text>
+                <Text className="text-th-dim text-xs mb-4">
                   Over the {logged.length} {logged.length === 1 ? 'day' : 'days'} you logged · {onTarget} within 10% of your calorie goal
                 </Text>
                 {[
@@ -129,13 +130,13 @@ export default function NutritionWeek() {
                 ].map((row) => (
                   <View key={row.label} className="mb-3">
                     <View className="flex-row justify-between mb-1.5">
-                      <Text className="text-[#DCE6F4] font-semibold">{row.label}</Text>
-                      <Text className="text-[#91A5C0]">
-                        <Text className="text-[#F1F5FB] font-bold">{row.unit === 'kcal' ? fmtKcal(row.value) : fmtG(row.value)}</Text>
+                      <Text className="text-th-text2 font-semibold">{row.label}</Text>
+                      <Text className="text-th-muted">
+                        <Text className="text-th-text font-bold">{row.unit === 'kcal' ? fmtKcal(row.value) : fmtG(row.value)}</Text>
                         {` / ${row.unit === 'kcal' ? fmtKcal(row.goal) : row.goal} ${row.unit}`}
                       </Text>
                     </View>
-                    <View style={{ height: 6, borderRadius: 6 }} className="bg-[#0B1422] overflow-hidden">
+                    <View style={{ height: 6, borderRadius: 6 }} className="bg-th-bg overflow-hidden">
                       <View style={{ width: `${Math.min(1, row.value / row.goal) * 100}%`, height: 6, borderRadius: 6, backgroundColor: row.color }} />
                     </View>
                   </View>

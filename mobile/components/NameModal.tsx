@@ -3,6 +3,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, ScrollView, T
 import { Text, TextInput } from '@/components/ui/Text';
 import { DEFAULT_ICON, IconPicker } from '@/components/IconPicker';
 
+import { C } from '@/lib/theme';
 type Props = {
   visible: boolean;
   title: string;
@@ -67,56 +68,56 @@ export function NameModal({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         className="flex-1 bg-black/60 justify-center px-5"
       >
-        <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-5" style={{ maxHeight: '88%' }}>
+        <View className="bg-th-card border border-th-line rounded-3xl p-5" style={{ maxHeight: '88%' }}>
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <Text className="text-[#F1F5FB] text-xl font-bold">{title}</Text>
+            <Text className="text-th-text text-xl font-bold">{title}</Text>
 
-            <Text className="text-[#91A5C0] text-xs mt-5 mb-2">NAME</Text>
+            <Text className="text-th-muted text-xs mt-5 mb-2">NAME</Text>
             <TextInput
               value={name}
               onChangeText={setName}
               placeholder="Program name"
-              placeholderTextColor="#7186A1"
+              placeholderTextColor={C.dim}
               maxLength={150}
               autoFocus
-              className="h-12 bg-[#0B1422] border border-[#263B55] rounded-xl px-4 text-[#F1F5FB]"
+              className="h-12 bg-th-bg border border-th-line rounded-xl px-4 text-th-text"
             />
 
-            <Text className="text-[#91A5C0] text-xs mt-4 mb-2">DESCRIPTION (OPTIONAL)</Text>
+            <Text className="text-th-muted text-xs mt-4 mb-2">DESCRIPTION (OPTIONAL)</Text>
             <TextInput
               value={description}
               onChangeText={setDescription}
               placeholder="What is this program for?"
-              placeholderTextColor="#7186A1"
+              placeholderTextColor={C.dim}
               maxLength={1000}
               multiline
-              className="min-h-[72px] bg-[#0B1422] border border-[#263B55] rounded-xl px-4 py-3 text-[#F1F5FB]"
+              className="min-h-[72px] bg-th-bg border border-th-line rounded-xl px-4 py-3 text-th-text"
               style={{ textAlignVertical: 'top' }}
             />
 
             {withIcon && (
               <>
-                <Text className="text-[#91A5C0] text-xs mt-4 mb-2">ICON</Text>
+                <Text className="text-th-muted text-xs mt-4 mb-2">ICON</Text>
                 <IconPicker value={icon} onChange={setIcon} />
               </>
             )}
 
-            {error && <Text className="text-[#F2A0A0] text-xs mt-3">{error}</Text>}
+            {error && <Text className="text-th-red text-xs mt-3">{error}</Text>}
 
             <View className="flex-row gap-3 mt-5">
               <TouchableOpacity
                 onPress={onClose}
                 disabled={saving}
-                className="flex-1 h-12 rounded-xl border border-[#263B55] items-center justify-center"
+                className="flex-1 h-12 rounded-xl border border-th-line items-center justify-center"
               >
-                <Text className="text-[#DCE6F4] font-semibold">Cancel</Text>
+                <Text className="text-th-text2 font-semibold">Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={submit}
                 disabled={saving}
-                className="flex-1 h-12 rounded-xl bg-[#719AD1] items-center justify-center"
+                className="flex-1 h-12 rounded-xl bg-th-primary items-center justify-center"
               >
-                {saving ? <ActivityIndicator color="#0B1422" /> : <Text className="text-[#0B1422] font-bold">{submitLabel}</Text>}
+                {saving ? <ActivityIndicator color={C.ink} /> : <Text className="text-th-ink font-bold">{submitLabel}</Text>}
               </TouchableOpacity>
             </View>
           </ScrollView>

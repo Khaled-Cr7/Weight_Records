@@ -15,8 +15,10 @@ import type { ProgramDetail } from '@/services/types/program';
 
 import { showAlert } from '@/components/ui/Dialog';
 import { AddExistingRoutineSheet } from '@/components/RoutineCopySheets';
+import { C } from '@/lib/theme';
 const MAX_THUMBS = 4;
-const ACCENTS = ['#719AD1', '#8CB5EC', '#5E86BD', '#A3C4F0']; // one per routine card, repeating
+// One accent per routine card, repeating (read when drawn, so it follows the theme)
+const accents = () => [C.primary, C.accent, C.accent3, C.accent2];
 
 export default function ProgramScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -123,10 +125,10 @@ export default function ProgramScreen() {
 
   if (status === 'loading') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#8CB5EC" />
+          <ActivityIndicator color={C.accent} />
         </View>
       </SafeAreaView>
     );
@@ -134,16 +136,16 @@ export default function ProgramScreen() {
 
   if (status === 'error' || !program) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-[#91A5C0] text-center">Couldn't load this program.</Text>
-          {loadError ? <Text className="text-[#F2A0A0] text-xs text-center mt-2">{loadError}</Text> : null}
+          <Text className="text-th-muted text-center">Couldn't load this program.</Text>
+          {loadError ? <Text className="text-th-red text-xs text-center mt-2">{loadError}</Text> : null}
           <TouchableOpacity
             onPress={retry}
-            className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4"
+            className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4"
           >
-            <Text className="text-[#0B1422] font-bold">Try again</Text>
+            <Text className="text-th-ink font-bold">Try again</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -155,7 +157,7 @@ export default function ProgramScreen() {
   const setTotal = program.routines.reduce((sum, routine) => sum + countSets(routine), 0);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader right={isOwner ? <ShareButton kind="PROGRAM" id={program.id} name={program.name} /> : undefined} />
 
       <ScrollView
@@ -164,9 +166,9 @@ export default function ProgramScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Hero */}
-        <View className="rounded-3xl overflow-hidden border border-[#344C66]" style={{ minHeight: 190 }}>
+        <View className="rounded-3xl overflow-hidden border border-th-line2" style={{ minHeight: 190 }}>
           <LinearGradient
-            colors={['#142238', '#192C46', '#2A4A78']}
+            colors={[C.card, C.card2, C.progend]}
             locations={[0, 0.5, 1]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
@@ -192,12 +194,12 @@ export default function ProgramScreen() {
           />
 
           <View className="p-5" style={{ width: '66%' }}>
-            <Text className="text-[#8CB5EC] text-xs font-bold tracking-widest">
+            <Text className="text-th-accent text-xs font-bold tracking-widest">
               {program.isReadyMade ? 'READY-MADE PROGRAM' : 'MY PROGRAM'}
             </Text>
-            <Text className="text-[#F1F5FB] text-3xl font-bold mt-2">{program.name}</Text>
+            <Text className="text-th-text text-3xl font-bold mt-2">{program.name}</Text>
             {program.description ? (
-              <Text className="text-[#91A5C0] text-sm mt-2 leading-5">{program.description}</Text>
+              <Text className="text-th-muted text-sm mt-2 leading-5">{program.description}</Text>
             ) : null}
           </View>
 
@@ -208,8 +210,8 @@ export default function ProgramScreen() {
               { value: setTotal, label: 'SETS' },
             ].map((stat) => (
               <View key={stat.label} className="mr-6">
-                <Text className="text-[#F1F5FB] text-2xl font-bold">{stat.value}</Text>
-                <Text className="text-[#8CB5EC] text-[10px] font-bold tracking-widest mt-0.5">{stat.label}</Text>
+                <Text className="text-th-text text-2xl font-bold">{stat.value}</Text>
+                <Text className="text-th-accent text-[10px] font-bold tracking-widest mt-0.5">{stat.label}</Text>
               </View>
             ))}
           </View>
@@ -221,13 +223,13 @@ export default function ProgramScreen() {
             <TouchableOpacity
               onPress={() => router.push({ pathname: '/programs/[id]', params: { id: program.myCopyId! } } as any)}
               activeOpacity={0.85}
-              className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-4"
+              className="bg-th-primary h-12 rounded-xl flex-row items-center justify-center gap-2 mt-4"
             >
-              <Ionicons name="checkmark-circle" size={20} color="#0B1422" />
-              <Text className="text-[#0B1422] font-bold">In your programs · Open</Text>
+              <Ionicons name="checkmark-circle" size={20} color={C.ink} />
+              <Text className="text-th-ink font-bold">In your programs · Open</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={addToMyPrograms} disabled={busy} className="items-center py-3">
-              {busy ? <ActivityIndicator color="#8CB5EC" /> : <Text className="text-[#8CB5EC] font-semibold">Add another copy</Text>}
+              {busy ? <ActivityIndicator color={C.accent} /> : <Text className="text-th-accent font-semibold">Add another copy</Text>}
             </TouchableOpacity>
           </>
         ) : null}
@@ -238,14 +240,14 @@ export default function ProgramScreen() {
             onPress={addToMyPrograms}
             disabled={busy}
             activeOpacity={0.85}
-            className="bg-[#719AD1] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-4"
+            className="bg-th-primary h-12 rounded-xl flex-row items-center justify-center gap-2 mt-4"
           >
             {busy ? (
-              <ActivityIndicator color="#0B1422" />
+              <ActivityIndicator color={C.ink} />
             ) : (
               <>
-                <Ionicons name="add-circle-outline" size={20} color="#0B1422" />
-                <Text className="text-[#0B1422] font-bold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Add to my programs</Text>
+                <Ionicons name="add-circle-outline" size={20} color={C.ink} />
+                <Text className="text-th-ink font-bold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Add to my programs</Text>
               </>
             )}
           </TouchableOpacity>
@@ -258,10 +260,10 @@ export default function ProgramScreen() {
               onPress={() => setEditing(true)}
               disabled={busy}
               activeOpacity={0.85}
-              className="flex-1 h-11 rounded-xl bg-[#142238] border border-[#263B55] justify-center"
+              className="flex-1 h-11 rounded-xl bg-th-card border border-th-line justify-center"
             >
-              <Text className="text-[#DCE6F4] font-semibold text-center">
-                <Ionicons name="create-outline" size={16} color="#8CB5EC" />
+              <Text className="text-th-text2 font-semibold text-center">
+                <Ionicons name="create-outline" size={16} color={C.accent} />
                 {'  Edit details'}
               </Text>
             </TouchableOpacity>
@@ -269,23 +271,23 @@ export default function ProgramScreen() {
               onPress={confirmDelete}
               disabled={busy}
               activeOpacity={0.85}
-              className="flex-1 h-11 rounded-xl bg-[#142238] border border-[#263B55] justify-center"
+              className="flex-1 h-11 rounded-xl bg-th-card border border-th-line justify-center"
             >
-              <Text className="text-[#F2A0A0] font-semibold text-center">
-                <Ionicons name="trash-outline" size={16} color="#F2A0A0" />
+              <Text className="text-th-red font-semibold text-center">
+                <Ionicons name="trash-outline" size={16} color={C.red} />
                 {'  Delete'}
               </Text>
             </TouchableOpacity>
           </View>
         )}
 
-        {actionError && <Text className="text-[#F2A0A0] text-xs text-center mt-3">{actionError}</Text>}
+        {actionError && <Text className="text-th-red text-xs text-center mt-3">{actionError}</Text>}
 
         {/* Routines */}
         <View className="mt-8 mb-4 flex-row items-end justify-between">
           <View className="flex-1 pr-3">
-            <Text className="text-[#F1F5FB] text-xl font-bold">Routines</Text>
-            <Text className="text-[#91A5C0] text-sm mt-1">Start any routine on any day, in any order.</Text>
+            <Text className="text-th-text text-xl font-bold">Routines</Text>
+            <Text className="text-th-muted text-sm mt-1">Start any routine on any day, in any order.</Text>
           </View>
 
           {isOwner && program.routines.length > 1 && (
@@ -294,19 +296,19 @@ export default function ProgramScreen() {
               hitSlop={8}
               style={{ width: 84 }}
             >
-              <Text className="text-[#8CB5EC] font-semibold text-right">{reordering ? 'Done' : 'Reorder'}</Text>
+              <Text className="text-th-accent font-semibold text-right">{reordering ? 'Done' : 'Reorder'}</Text>
             </TouchableOpacity>
           )}
         </View>
 
         {program.routines.length === 0 && (
-          <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4">
-            <Text className="text-[#91A5C0] text-sm">This program has no routines yet.</Text>
+          <View className="bg-th-card border border-th-line rounded-2xl p-4">
+            <Text className="text-th-muted text-sm">This program has no routines yet.</Text>
           </View>
         )}
 
         {program.routines.map((routine, index) => {
-          const accent = ACCENTS[index % ACCENTS.length];
+          const accent = accents()[index % 4];
           const thumbs = routine.exercises.slice(0, MAX_THUMBS);
           const extra = routine.exercises.length - thumbs.length;
           const muscles = topMuscles(routine);
@@ -318,10 +320,10 @@ export default function ProgramScreen() {
                 if (!reordering) router.push({ pathname: '/routines/[id]', params: { id: routine.id } } as any);
               }}
               activeOpacity={reordering ? 1 : 0.85}
-              className="rounded-3xl overflow-hidden border border-[#263B55] mb-3"
+              className="rounded-3xl overflow-hidden border border-th-line mb-3"
             >
               <LinearGradient
-                colors={['#142238', '#142238', `${accent}40`]}
+                colors={[C.card, C.card, `${accent}40`]}
                 locations={[0, 0.5, 1]}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
@@ -345,14 +347,14 @@ export default function ProgramScreen() {
 
               <View className="p-4">
                 <View style={{ paddingRight: 70 }}>
-                  <Text className="text-[#F1F5FB] font-bold text-xl" numberOfLines={2}>
+                  <Text className="text-th-text font-bold text-xl" numberOfLines={2}>
                     {routine.name}
                   </Text>
-                  <Text className="text-[#91A5C0] text-xs mt-1">
+                  <Text className="text-th-muted text-xs mt-1">
                     {plural(routine.exercises.length, 'exercise')} · {plural(countSets(routine), 'set')}
                   </Text>
                   {routine.description ? (
-                    <Text className="text-[#DCE6F4] text-xs mt-2 leading-4" numberOfLines={2}>
+                    <Text className="text-th-text2 text-xs mt-2 leading-4" numberOfLines={2}>
                       {routine.description}
                     </Text>
                   ) : null}
@@ -362,7 +364,7 @@ export default function ProgramScreen() {
                   <View className="flex-row flex-wrap gap-2 mt-3">
                     {muscles.map((muscle) => (
                       <View key={muscle} className="rounded-full px-3 py-1" style={{ backgroundColor: `${accent}33` }}>
-                        <Text className="text-[#DCE6F4] text-xs capitalize">{`${muscle}\u00A0`}</Text>
+                        <Text className="text-th-text2 text-xs capitalize">{`${muscle}\u00A0`}</Text>
                       </View>
                     ))}
                   </View>
@@ -376,21 +378,21 @@ export default function ProgramScreen() {
                         <Image
                           key={item.id}
                           source={{ uri: item.exercise.image }}
-                          className="w-11 h-11 rounded-full bg-[#263B55] border-2 border-[#142238] -ml-3"
+                          className="w-11 h-11 rounded-full bg-th-line border-2 border-th-card -ml-3"
                           resizeMode="cover"
                         />
                       ) : (
                         <View
                           key={item.id}
-                          className="w-11 h-11 rounded-full bg-[#263B55] border-2 border-[#142238] -ml-3 items-center justify-center"
+                          className="w-11 h-11 rounded-full bg-th-line border-2 border-th-card -ml-3 items-center justify-center"
                         >
-                          <Ionicons name="barbell-outline" size={16} color="#8CB5EC" />
+                          <Ionicons name="barbell-outline" size={16} color={C.accent} />
                         </View>
                       )
                     )}
                     {extra > 0 && (
-                      <View className="w-11 h-11 rounded-full bg-[#263B55] border-2 border-[#142238] -ml-3 items-center justify-center">
-                        <Text className="text-[#DCE6F4] text-xs font-bold">{`+${extra}`}</Text>
+                      <View className="w-11 h-11 rounded-full bg-th-line border-2 border-th-card -ml-3 items-center justify-center">
+                        <Text className="text-th-text2 text-xs font-bold">{`+${extra}`}</Text>
                       </View>
                     )}
                   </View>
@@ -398,19 +400,19 @@ export default function ProgramScreen() {
                   {reordering ? (
                     <View className="flex-row">
                       <TouchableOpacity onPress={() => moveRoutine(index, -1)} hitSlop={8} className="p-1.5">
-                        <Ionicons name="arrow-up-circle" size={30} color={index === 0 ? '#344C66' : '#8CB5EC'} />
+                        <Ionicons name="arrow-up-circle" size={30} color={index === 0 ? C.line2 : C.accent} />
                       </TouchableOpacity>
                       <TouchableOpacity onPress={() => moveRoutine(index, 1)} hitSlop={8} className="p-1.5">
                         <Ionicons
                           name="arrow-down-circle"
                           size={30}
-                          color={index === program.routines.length - 1 ? '#344C66' : '#8CB5EC'}
+                          color={index === program.routines.length - 1 ? C.line2 : C.accent}
                         />
                       </TouchableOpacity>
                     </View>
                   ) : (
                     <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: `${accent}33` }}>
-                      <Ionicons name="arrow-forward" size={18} color="#DCE6F4" />
+                      <Ionicons name="arrow-forward" size={18} color={C.text2} />
                     </View>
                   )}
                 </View>
@@ -425,18 +427,18 @@ export default function ProgramScreen() {
             <TouchableOpacity
               onPress={() => router.push({ pathname: '/routine-editor', params: { programId: program.id } } as any)}
               activeOpacity={0.85}
-              className="flex-1 h-12 rounded-xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2"
+              className="flex-1 h-12 rounded-xl border border-dashed border-th-line2 flex-row items-center justify-center gap-2"
             >
-              <Ionicons name="add-circle-outline" size={20} color="#8CB5EC" />
-              <Text className="text-[#8CB5EC] font-bold">New routine</Text>
+              <Ionicons name="add-circle-outline" size={20} color={C.accent} />
+              <Text className="text-th-accent font-bold">New routine</Text>
             </TouchableOpacity>
             <TouchableOpacity
               onPress={() => setAddingExisting(true)}
               activeOpacity={0.85}
-              className="flex-1 h-12 rounded-xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2"
+              className="flex-1 h-12 rounded-xl border border-dashed border-th-line2 flex-row items-center justify-center gap-2"
             >
-              <Ionicons name="copy-outline" size={18} color="#8CB5EC" />
-              <Text className="text-[#8CB5EC] font-bold">Add existing</Text>
+              <Ionicons name="copy-outline" size={18} color={C.accent} />
+              <Text className="text-th-accent font-bold">Add existing</Text>
             </TouchableOpacity>
           </View>
         )}

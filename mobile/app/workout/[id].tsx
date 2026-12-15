@@ -16,6 +16,7 @@ import type { SetType } from '@/services/types/program';
 import type { Workout, WorkoutExercise, WorkoutSet } from '@/services/types/workout';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const TICK_W = 52;
 const SET_TYPE_ORDER: SetType[] = ['NORMAL', 'WARMUP', 'DROP'];
 
@@ -99,12 +100,12 @@ function TickButton({ done, onPress }: { done: boolean; onPress: () => void }) {
           borderRadius: 16,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: done ? '#5BD6A0' : 'transparent',
+          backgroundColor: done ? C.green : 'transparent',
           borderWidth: 2,
-          borderColor: done ? '#5BD6A0' : '#344C66',
+          borderColor: done ? C.green : C.line2,
         }}
       >
-        <Ionicons name="checkmark" size={26} color={done ? '#06251A' : '#506680'} />
+        <Ionicons name="checkmark" size={26} color={done ? C.ink : C.faint} />
       </TouchableOpacity>
     </Animated.View>
   );
@@ -125,10 +126,10 @@ function Chip({
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.7}
-      className={`h-10 px-3 rounded-xl flex-row items-center border ${active ? 'bg-[#1D3558] border-[#2F5185]' : 'bg-[#0B1422] border-[#263B55]'}`}
+      className={`h-10 px-3 rounded-xl flex-row items-center border ${active ? 'bg-th-sel border-th-selline' : 'bg-th-bg border-th-line'}`}
     >
-      <Ionicons name={icon} size={16} color="#8CB5EC" />
-      <Text className="text-[#DCE6F4] text-xs font-semibold ml-1.5">{label}</Text>
+      <Ionicons name={icon} size={16} color={C.accent} />
+      <Text className="text-th-text2 text-xs font-semibold ml-1.5">{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -706,22 +707,22 @@ export default function WorkoutScreen() {
   // ---- Screens for loading and errors ----
   if (status === 'loading') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422] items-center justify-center">
-        <ActivityIndicator color="#8CB5EC" />
+      <SafeAreaView className="flex-1 bg-th-bg items-center justify-center">
+        <ActivityIndicator color={C.accent} />
       </SafeAreaView>
     );
   }
 
   if (status === 'error' || !workout) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422] items-center justify-center px-8">
-        <Text className="text-[#91A5C0] text-center">Couldn't load this workout.</Text>
-        {loadError ? <Text className="text-[#F2A0A0] text-xs text-center mt-2">{loadError}</Text> : null}
-        <TouchableOpacity onPress={load} className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4">
-          <Text className="text-[#0B1422] font-bold">Try again</Text>
+      <SafeAreaView className="flex-1 bg-th-bg items-center justify-center px-8">
+        <Text className="text-th-muted text-center">Couldn't load this workout.</Text>
+        {loadError ? <Text className="text-th-red text-xs text-center mt-2">{loadError}</Text> : null}
+        <TouchableOpacity onPress={load} className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4">
+          <Text className="text-th-ink font-bold">Try again</Text>
         </TouchableOpacity>
         <TouchableOpacity onPress={() => router.back()} className="mt-4">
-          <Text className="text-[#8CB5EC] font-semibold">Go back</Text>
+          <Text className="text-th-accent font-semibold">Go back</Text>
         </TouchableOpacity>
       </SafeAreaView>
     );
@@ -732,12 +733,12 @@ export default function WorkoutScreen() {
   const restSheetExercise = timerSheet?.kind === 'rest' ? workout.exercises.find((item) => item.id === timerSheet.exerciseId) : undefined;
 
   return (
-    <View className="flex-1 bg-[#0B1422]">
+    <View className="flex-1 bg-th-bg">
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         {/* Header: stays on screen while you scroll */}
         <View
           style={{ paddingTop: insets.top + 8, shadowColor: '#000', elevation: 6 }}
-          className="bg-[#18294A] border-b border-[#2F4A74] px-5 pb-4"
+          className="bg-th-sel2 border-b border-th-line4 px-5 pb-4"
         >
           <View className="flex-row items-center">
             <TouchableOpacity
@@ -746,9 +747,9 @@ export default function WorkoutScreen() {
                 router.replace('/(tabs)/training' as any);
               }}
               activeOpacity={0.8}
-              className="w-11 h-11 rounded-full bg-[#0F1B2E] border border-[#2F4A74] items-center justify-center"
+              className="w-11 h-11 rounded-full bg-th-well border border-th-line4 items-center justify-center"
             >
-              <Ionicons name="arrow-back" size={22} color="#F1F5FB" />
+              <Ionicons name="arrow-back" size={22} color={C.text} />
             </TouchableOpacity>
 
             <TextInput
@@ -756,31 +757,31 @@ export default function WorkoutScreen() {
               onChangeText={setNameText}
               onBlur={saveName}
               placeholder="Workout name"
-              placeholderTextColor="#506680"
+              placeholderTextColor={C.faint}
               maxLength={150}
               numberOfLines={1}
-              className="flex-1 mx-3 text-[#F1F5FB] text-lg font-bold"
+              className="flex-1 mx-3 text-th-text text-lg font-bold"
               style={{ padding: 0, height: 44 }}
             />
 
-            <TouchableOpacity onPress={openFinish} activeOpacity={0.85} className="bg-[#719AD1] h-11 px-5 rounded-xl items-center justify-center">
-              <Text className="text-[#0B1422] font-bold">Finish</Text>
+            <TouchableOpacity onPress={openFinish} activeOpacity={0.85} className="bg-th-primary h-11 px-5 rounded-xl items-center justify-center">
+              <Text className="text-th-ink font-bold">Finish</Text>
             </TouchableOpacity>
           </View>
 
           <View className="flex-row items-center mt-3 gap-2">
-            <View className="h-10 px-4 rounded-xl bg-[#0F1B2E] border border-[#2F4A74] flex-row items-center">
-              <Ionicons name="time-outline" size={16} color="#8CB5EC" />
-              <Text className="text-[#8CB5EC] font-bold ml-2">{formatClock(elapsed)}</Text>
+            <View className="h-10 px-4 rounded-xl bg-th-well border border-th-line4 flex-row items-center">
+              <Ionicons name="time-outline" size={16} color={C.accent} />
+              <Text className="text-th-accent font-bold ml-2">{formatClock(elapsed)}</Text>
             </View>
 
             <TouchableOpacity
               onPress={() => setTimerSheet({ kind: 'custom' })}
               activeOpacity={0.8}
-              className="h-10 px-4 rounded-xl bg-[#0F1B2E] border border-[#2F4A74] flex-row items-center"
+              className="h-10 px-4 rounded-xl bg-th-well border border-th-line4 flex-row items-center"
             >
-              <Ionicons name="timer-outline" size={16} color="#8CB5EC" />
-              <Text className="text-[#DCE6F4] font-semibold ml-2">Timer</Text>
+              <Ionicons name="timer-outline" size={16} color={C.accent} />
+              <Text className="text-th-text2 font-semibold ml-2">Timer</Text>
             </TouchableOpacity>
 
             <View className="flex-1" />
@@ -788,23 +789,23 @@ export default function WorkoutScreen() {
             <TouchableOpacity
               onPress={confirmDiscard}
               activeOpacity={0.8}
-              className="h-10 px-4 rounded-xl bg-[#0F1B2E] border border-[#4A2A33] flex-row items-center"
+              className="h-10 px-4 rounded-xl bg-th-well border border-th-redbg flex-row items-center"
             >
-              <Ionicons name="trash-outline" size={16} color="#F2A0A0" />
-              <Text className="text-[#F2A0A0] font-semibold ml-2">Discard</Text>
+              <Ionicons name="trash-outline" size={16} color={C.red} />
+              <Text className="text-th-red font-semibold ml-2">Discard</Text>
             </TouchableOpacity>
           </View>
 
           {/* How far through the workout */}
           {allSets.length > 0 ? (
             <View className="flex-row items-center mt-3">
-              <View className="flex-1 h-1.5 rounded-full bg-[#0F1B2E] overflow-hidden">
+              <View className="flex-1 h-1.5 rounded-full bg-th-well overflow-hidden">
                 <View
                   style={{ width: `${(doneSets / allSets.length) * 100}%` }}
-                  className={`h-full rounded-full ${doneSets === allSets.length ? 'bg-[#5BD6A0]' : 'bg-[#719AD1]'}`}
+                  className={`h-full rounded-full ${doneSets === allSets.length ? 'bg-th-green' : 'bg-th-primary'}`}
                 />
               </View>
-              <Text className="text-[#91A5C0] text-xs font-semibold ml-3">
+              <Text className="text-th-muted text-xs font-semibold ml-3">
                 {doneSets}/{allSets.length} sets
               </Text>
             </View>
@@ -819,26 +820,26 @@ export default function WorkoutScreen() {
           showsVerticalScrollIndicator={false}
         >
           {/* Note */}
-          <View className="flex-row items-start bg-[#142238] border border-[#263B55] rounded-2xl px-3 py-2">
-            <Ionicons name="create-outline" size={18} color="#7186A1" style={{ marginTop: 4 }} />
+          <View className="flex-row items-start bg-th-card border border-th-line rounded-2xl px-3 py-2">
+            <Ionicons name="create-outline" size={18} color={C.dim} style={{ marginTop: 4 }} />
             <TextInput
               value={notesText}
               onChangeText={setNotesText}
               onBlur={saveNotes}
               placeholder="Add a note about this workout..."
-              placeholderTextColor="#506680"
+              placeholderTextColor={C.faint}
               multiline
               maxLength={2000}
-              className="flex-1 ml-2 text-[#DCE6F4] text-sm"
+              className="flex-1 ml-2 text-th-text2 text-sm"
               style={{ padding: 0, minHeight: 28, maxHeight: 90 }}
             />
           </View>
 
-          {error && <Text className="text-[#F2A0A0] text-sm mt-3">{error}</Text>}
+          {error && <Text className="text-th-red text-sm mt-3">{error}</Text>}
 
           {workout.exercises.length === 0 && (
-            <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4 mt-4">
-              <Text className="text-[#91A5C0] text-sm">This workout is empty. Add your first exercise below.</Text>
+            <View className="bg-th-card border border-th-line rounded-2xl p-4 mt-4">
+              <Text className="text-th-muted text-sm">This workout is empty. Add your first exercise below.</Text>
             </View>
           )}
 
@@ -848,7 +849,7 @@ export default function WorkoutScreen() {
             const applyOpen = applyFor === exercise.id;
 
             return (
-              <View key={exercise.id} className="bg-[#142238] border border-[#263B55] rounded-3xl p-3 mt-4">
+              <View key={exercise.id} className="bg-th-card border border-th-line rounded-3xl p-3 mt-4">
                 {/* Exercise header: tap the picture or name to see how it is done */}
                 <View className="flex-row items-center">
                   <TouchableOpacity
@@ -857,14 +858,14 @@ export default function WorkoutScreen() {
                     className="flex-1 flex-row items-center"
                   >
                     {exercise.exercise.image ? (
-                      <Image source={{ uri: exercise.exercise.image }} className="w-14 h-14 rounded-xl bg-[#263B55]" resizeMode="cover" />
+                      <Image source={{ uri: exercise.exercise.image }} className="w-14 h-14 rounded-xl bg-th-line" resizeMode="cover" />
                     ) : (
-                      <View className="w-14 h-14 rounded-xl bg-[#263B55] items-center justify-center">
-                        <Ionicons name="barbell-outline" size={20} color="#8CB5EC" />
+                      <View className="w-14 h-14 rounded-xl bg-th-line items-center justify-center">
+                        <Ionicons name="barbell-outline" size={20} color={C.accent} />
                       </View>
                     )}
                     <View className="flex-1 mx-3">
-                      <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={2}>
+                      <Text className="text-th-text font-bold text-base" numberOfLines={2}>
                         {exercise.exercise.name}
                       </Text>
                       {(() => {
@@ -872,11 +873,11 @@ export default function WorkoutScreen() {
                         const all = exercise.sets.length;
                         return all > 0 && done === all ? (
                           <View className="flex-row items-center mt-0.5">
-                            <Ionicons name="checkmark-circle" size={13} color="#5BD6A0" />
-                            <Text className="text-[#5BD6A0] text-xs font-semibold ml-1">All {all} sets done</Text>
+                            <Ionicons name="checkmark-circle" size={13} color={C.green} />
+                            <Text className="text-th-green text-xs font-semibold ml-1">All {all} sets done</Text>
                           </View>
                         ) : (
-                          <Text className="text-[#7186A1] text-xs mt-0.5">
+                          <Text className="text-th-dim text-xs mt-0.5">
                             {done}/{all} sets · tap to see how it's done
                           </Text>
                         );
@@ -885,7 +886,7 @@ export default function WorkoutScreen() {
                   </TouchableOpacity>
 
                   <TouchableOpacity onPress={() => confirmRemoveExercise(exercise)} hitSlop={8} className="w-10 h-10 items-center justify-center">
-                    <Ionicons name="trash-outline" size={20} color="#F2A0A0" />
+                    <Ionicons name="trash-outline" size={20} color={C.red} />
                   </TouchableOpacity>
                 </View>
 
@@ -909,10 +910,10 @@ export default function WorkoutScreen() {
 
                 {/* Apply to all */}
                 {applyOpen && (
-                  <View className="bg-[#0F1B2E] border border-[#263B55] rounded-2xl p-3 mt-3">
-                    <Text className="text-[#F1F5FB] font-bold">Apply to all unticked sets</Text>
+                  <View className="bg-th-well border border-th-line rounded-2xl p-3 mt-3">
+                    <Text className="text-th-text font-bold">Apply to all unticked sets</Text>
 
-                    <View className="flex-row bg-[#0B1422] rounded-xl p-1 mt-3">
+                    <View className="flex-row bg-th-bg rounded-xl p-1 mt-3">
                       {([
                         ['reps', 'Reps done'],
                         ['fixed', 'Make fixed'],
@@ -921,14 +922,14 @@ export default function WorkoutScreen() {
                         <TouchableOpacity
                           key={mode}
                           onPress={() => setApplyForm((previous) => ({ ...previous, mode }))}
-                          className={`flex-1 h-10 rounded-lg items-center justify-center ${applyForm.mode === mode ? 'bg-[#1D3558]' : ''}`}
+                          className={`flex-1 h-10 rounded-lg items-center justify-center ${applyForm.mode === mode ? 'bg-th-sel' : ''}`}
                         >
-                          <Text className={`text-xs font-bold ${applyForm.mode === mode ? 'text-[#8CB5EC]' : 'text-[#7186A1]'}`}>{label}</Text>
+                          <Text className={`text-xs font-bold ${applyForm.mode === mode ? 'text-th-accent' : 'text-th-dim'}`}>{label}</Text>
                         </TouchableOpacity>
                       ))}
                     </View>
 
-                    <Text className="text-[#91A5C0] text-xs mt-2 leading-4">
+                    <Text className="text-th-muted text-xs mt-2 leading-4">
                       {applyForm.mode === 'reps'
                         ? 'Writes the reps you did in every set. Sets keep their type (fixed or range).'
                         : applyForm.mode === 'fixed'
@@ -942,10 +943,10 @@ export default function WorkoutScreen() {
                           value={applyForm.weight}
                           onChangeText={(text) => setApplyForm((previous) => ({ ...previous, weight: text }))}
                           placeholder={`Weight (${unitLabel()})`}
-                          placeholderTextColor="#506680"
+                          placeholderTextColor={C.faint}
                           keyboardType="decimal-pad"
                           maxLength={6}
-                          className="flex-1 h-12 bg-[#0B1422] border border-[#263B55] rounded-xl text-[#F1F5FB] font-semibold"
+                          className="flex-1 h-12 bg-th-bg border border-th-line rounded-xl text-th-text font-semibold"
                           style={{ padding: 0, textAlign: 'center', fontSize: 15 }}
                         />
                       )}
@@ -954,10 +955,10 @@ export default function WorkoutScreen() {
                           value={applyForm.reps}
                           onChangeText={(text) => setApplyForm((previous) => ({ ...previous, reps: text }))}
                           placeholder={applyForm.mode === 'fixed' ? 'Reps (optional)' : 'Reps done'}
-                          placeholderTextColor="#506680"
+                          placeholderTextColor={C.faint}
                           keyboardType="number-pad"
                           maxLength={3}
-                          className="flex-1 h-12 bg-[#0B1422] border border-[#263B55] rounded-xl text-[#F1F5FB] font-semibold"
+                          className="flex-1 h-12 bg-th-bg border border-th-line rounded-xl text-th-text font-semibold"
                           style={{ padding: 0, textAlign: 'center', fontSize: 15 }}
                         />
                       ) : (
@@ -966,20 +967,20 @@ export default function WorkoutScreen() {
                             value={applyForm.min}
                             onChangeText={(text) => setApplyForm((previous) => ({ ...previous, min: text }))}
                             placeholder="Min"
-                            placeholderTextColor="#506680"
+                            placeholderTextColor={C.faint}
                             keyboardType="number-pad"
                             maxLength={3}
-                            className="flex-1 h-12 bg-[#0B1422] border border-[#263B55] rounded-xl text-[#F1F5FB] font-semibold"
+                            className="flex-1 h-12 bg-th-bg border border-th-line rounded-xl text-th-text font-semibold"
                             style={{ padding: 0, textAlign: 'center', fontSize: 15 }}
                           />
                           <TextInput
                             value={applyForm.max}
                             onChangeText={(text) => setApplyForm((previous) => ({ ...previous, max: text }))}
                             placeholder="Max"
-                            placeholderTextColor="#506680"
+                            placeholderTextColor={C.faint}
                             keyboardType="number-pad"
                             maxLength={3}
-                            className="flex-1 h-12 bg-[#0B1422] border border-[#263B55] rounded-xl text-[#F1F5FB] font-semibold"
+                            className="flex-1 h-12 bg-th-bg border border-th-line rounded-xl text-th-text font-semibold"
                             style={{ padding: 0, textAlign: 'center', fontSize: 15 }}
                           />
                         </>
@@ -989,25 +990,25 @@ export default function WorkoutScreen() {
                     <TouchableOpacity
                       onPress={() => submitApply(exercise, showWeight)}
                       activeOpacity={0.85}
-                      className="bg-[#719AD1] h-12 rounded-xl items-center justify-center mt-3"
+                      className="bg-th-primary h-12 rounded-xl items-center justify-center mt-3"
                     >
-                      <Text className="text-[#0B1422] font-bold">Apply</Text>
+                      <Text className="text-th-ink font-bold">Apply</Text>
                     </TouchableOpacity>
                   </View>
                 )}
 
                 {/* Exercise note */}
-                <View className="flex-row items-start bg-[#0F1B2E] border border-[#1C2E47] rounded-xl px-3 py-2 mt-3">
-                  <Ionicons name="bulb-outline" size={16} color="#7186A1" style={{ marginTop: 3 }} />
+                <View className="flex-row items-start bg-th-well border border-th-raise rounded-xl px-3 py-2 mt-3">
+                  <Ionicons name="bulb-outline" size={16} color={C.dim} style={{ marginTop: 3 }} />
                   <TextInput
                     value={exerciseNotes[exercise.id] ?? exercise.notes ?? ''}
                     onChangeText={(text) => setExerciseNotes((previous) => ({ ...previous, [exercise.id]: text }))}
                     onBlur={() => saveExerciseNote(exercise)}
                     placeholder="Note for this exercise (a cue, a trick...)"
-                    placeholderTextColor="#506680"
+                    placeholderTextColor={C.faint}
                     multiline
                     maxLength={500}
-                    className="flex-1 ml-2 text-[#DCE6F4] text-sm"
+                    className="flex-1 ml-2 text-th-text2 text-sm"
                     style={{ padding: 0, minHeight: 22, maxHeight: 80 }}
                   />
                 </View>
@@ -1029,8 +1030,8 @@ export default function WorkoutScreen() {
                       key={set.id}
                       className="rounded-2xl p-2 mb-2 border"
                       style={{
-                        backgroundColor: set.isCompleted ? '#10291E' : '#0F1B2E',
-                        borderColor: set.isCompleted ? '#1F5A3E' : '#1C2E47',
+                        backgroundColor: set.isCompleted ? C.donebg : C.well,
+                        borderColor: set.isCompleted ? '#1F5A3E' : C.raise,
                       }}
                     >
                       {/* Badge, last time, options */}
@@ -1050,31 +1051,31 @@ export default function WorkoutScreen() {
                           onPress={() => copyLast(exercise, [set], showWeight)}
                           disabled={!set.previous || set.isCompleted}
                           activeOpacity={0.7}
-                          style={{ backgroundColor: '#14263F', borderColor: set.previous ? '#2F5185' : '#1C2E47', borderStyle: 'dashed', borderWidth: 1 }}
+                          style={{ backgroundColor: C.lastbg, borderColor: set.previous ? C.selline : C.raise, borderStyle: 'dashed', borderWidth: 1 }}
                           className="flex-1 h-9 rounded-xl flex-row items-center px-2"
                         >
-                          <View className="bg-[#2F5185] rounded-md px-1.5 py-0.5">
-                            <Text className="text-[#DCE6F4] text-[9px] font-bold tracking-widest">LAST</Text>
+                          <View className="bg-th-selline rounded-md px-1.5 py-0.5">
+                            <Text className="text-th-text2 text-[9px] font-bold tracking-widest">LAST</Text>
                           </View>
-                          <Text className="text-[#C9D8EE] text-xs font-semibold ml-2 flex-1" numberOfLines={1}>
+                          <Text className="text-th-text2 text-xs font-semibold ml-2 flex-1" numberOfLines={1}>
                             {previousText(set, showWeight)}
                           </Text>
-                          {set.previous && !set.isCompleted && <Ionicons name="return-down-forward-outline" size={15} color="#8CB5EC" />}
+                          {set.previous && !set.isCompleted && <Ionicons name="return-down-forward-outline" size={15} color={C.accent} />}
                         </TouchableOpacity>
 
                         <TouchableOpacity
                           onPress={() => openSheet(exercise, set)}
                           activeOpacity={0.7}
-                          className="w-9 h-9 rounded-xl bg-[#0B1422] border border-[#1C2E47] items-center justify-center"
+                          className="w-9 h-9 rounded-xl bg-th-bg border border-th-raise items-center justify-center"
                         >
-                          <Ionicons name="ellipsis-horizontal" size={18} color="#DCE6F4" />
+                          <Ionicons name="ellipsis-horizontal" size={18} color={C.text2} />
                         </TouchableOpacity>
                       </View>
 
                       {/* Titles for the boxes */}
                       <View className="flex-row items-center gap-2 mt-2">
-                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">{unitLabel().toUpperCase()}</Text>}
-                        <Text style={{ flex: 1 }} className="text-center text-[#7186A1] text-[10px] font-bold tracking-widest">
+                        {showWeight && <Text style={{ flex: 1 }} className="text-center text-th-dim text-[10px] font-bold tracking-widest">{unitLabel().toUpperCase()}</Text>}
+                        <Text style={{ flex: 1 }} className="text-center text-th-dim text-[10px] font-bold tracking-widest">
                           {rangeText ? `REPS  (${rangeText})` : 'REPS'}
                         </Text>
                         <View style={{ width: TICK_W }} />
@@ -1112,7 +1113,7 @@ export default function WorkoutScreen() {
                         <TickButton done={set.isCompleted} onPress={() => toggleComplete(exercise, set, showWeight)} />
                       </View>
 
-                      {message ? <Text className="text-[#F2A0A0] text-xs mt-2 ml-1">{message}</Text> : null}
+                      {message ? <Text className="text-th-red text-xs mt-2 ml-1">{message}</Text> : null}
                     </View>
                   );
                 })}
@@ -1120,10 +1121,10 @@ export default function WorkoutScreen() {
                 <TouchableOpacity
                   onPress={() => runWorkoutRequest(() => WorkoutService.addSet(workout.id, exercise.id), "Couldn't add the set")}
                   activeOpacity={0.8}
-                  className="h-12 rounded-xl bg-[#263B55] flex-row items-center justify-center gap-1 mt-1"
+                  className="h-12 rounded-xl bg-th-line flex-row items-center justify-center gap-1 mt-1"
                 >
-                  <Ionicons name="add" size={18} color="#DCE6F4" />
-                  <Text className="text-[#DCE6F4] text-sm font-semibold">Add set</Text>
+                  <Ionicons name="add" size={18} color={C.text2} />
+                  <Text className="text-th-text2 text-sm font-semibold">Add set</Text>
                 </TouchableOpacity>
               </View>
             );
@@ -1133,41 +1134,41 @@ export default function WorkoutScreen() {
           <TouchableOpacity
             onPress={() => router.push({ pathname: '/exercises', params: { pick: '1' } } as any)}
             activeOpacity={0.85}
-            className="h-14 rounded-2xl border border-dashed border-[#344C66] flex-row items-center justify-center gap-2 mt-5"
+            className="h-14 rounded-2xl border border-dashed border-th-line2 flex-row items-center justify-center gap-2 mt-5"
           >
-            <Ionicons name="add-circle-outline" size={22} color="#8CB5EC" />
-            <Text className="text-[#8CB5EC] font-bold">Add exercises</Text>
+            <Ionicons name="add-circle-outline" size={22} color={C.accent} />
+            <Text className="text-th-accent font-bold">Add exercises</Text>
           </TouchableOpacity>
         </ScrollView>
 
         {/* Rest timer */}
         {rest && restLeft > 0 && (
-          <View className="absolute left-5 right-5 bottom-8 bg-[#1D3558] border border-[#2F5185] rounded-2xl p-3">
+          <View className="absolute left-5 right-5 bottom-8 bg-th-sel border border-th-selline rounded-2xl p-3">
             <View className="flex-row items-center">
-              <Ionicons name="timer-outline" size={20} color="#8CB5EC" />
-              <Text className="text-[#F1F5FB] text-xl font-bold ml-2">{formatClock(restLeft)}</Text>
+              <Ionicons name="timer-outline" size={20} color={C.accent} />
+              <Text className="text-th-text text-xl font-bold ml-2">{formatClock(restLeft)}</Text>
 
               <View className="flex-1" />
 
               <TouchableOpacity
                 onPress={() => setRest((current) => (current ? { ...current, endsAt: Math.max(Date.now() + 1000, current.endsAt - 15000) } : current))}
-                className="h-10 px-3 rounded-lg bg-[#2F5185] items-center justify-center mr-2"
+                className="h-10 px-3 rounded-lg bg-th-selline items-center justify-center mr-2"
               >
-                <Text className="text-[#DCE6F4] text-xs font-bold">-15s</Text>
+                <Text className="text-th-text2 text-xs font-bold">-15s</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => setRest((current) => (current ? { ...current, endsAt: current.endsAt + 15000, total: current.total + 15 } : current))}
-                className="h-10 px-3 rounded-lg bg-[#2F5185] items-center justify-center mr-2"
+                className="h-10 px-3 rounded-lg bg-th-selline items-center justify-center mr-2"
               >
-                <Text className="text-[#DCE6F4] text-xs font-bold">+15s</Text>
+                <Text className="text-th-text2 text-xs font-bold">+15s</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => setRest(null)} className="h-10 px-4 rounded-lg bg-[#719AD1] items-center justify-center">
-                <Text className="text-[#0B1422] text-xs font-bold">Skip</Text>
+              <TouchableOpacity onPress={() => setRest(null)} className="h-10 px-4 rounded-lg bg-th-primary items-center justify-center">
+                <Text className="text-th-ink text-xs font-bold">Skip</Text>
               </TouchableOpacity>
             </View>
 
-            <View className="h-1.5 rounded-full bg-[#2F5185] mt-3 overflow-hidden">
-              <View className="h-full rounded-full bg-[#8CB5EC]" style={{ width: `${Math.min(100, (restLeft / Math.max(rest.total, 1)) * 100)}%` }} />
+            <View className="h-1.5 rounded-full bg-th-selline mt-3 overflow-hidden">
+              <View className="h-full rounded-full bg-th-accent" style={{ width: `${Math.min(100, (restLeft / Math.max(rest.total, 1)) * 100)}%` }} />
             </View>
           </View>
         )}
@@ -1232,17 +1233,17 @@ export default function WorkoutScreen() {
         <KeyboardAvoidingView behavior="padding" className="flex-1 justify-end">
           <TouchableOpacity activeOpacity={1} onPress={() => setSheet(null)} className="flex-1 bg-black/60" />
           {sheetSet && sheetExercise && (
-            <View style={{ paddingBottom: insets.bottom + 20 }} className="bg-[#142238] rounded-t-3xl px-5 pt-5 border-t border-[#263B55]">
+            <View style={{ paddingBottom: insets.bottom + 20 }} className="bg-th-card rounded-t-3xl px-5 pt-5 border-t border-th-line">
               <View className="flex-row items-center">
-                <Text className="text-[#F1F5FB] text-xl font-bold flex-1" numberOfLines={1}>
+                <Text className="text-th-text text-xl font-bold flex-1" numberOfLines={1}>
                   {sheetExercise.exercise.name}
                 </Text>
                 <TouchableOpacity onPress={() => setSheet(null)} hitSlop={10}>
-                  <Ionicons name="close" size={24} color="#91A5C0" />
+                  <Ionicons name="close" size={24} color={C.muted} />
                 </TouchableOpacity>
               </View>
 
-              <Text className="text-[#7186A1] text-[10px] font-bold tracking-widest mt-5">SET TYPE</Text>
+              <Text className="text-th-dim text-[10px] font-bold tracking-widest mt-5">SET TYPE</Text>
               <View className="flex-row gap-2 mt-2">
                 {SET_TYPE_ORDER.map((type) => {
                   const style = SET_STYLE[type];
@@ -1252,10 +1253,10 @@ export default function WorkoutScreen() {
                       key={type}
                       onPress={() => changeType(sheetSet, type)}
                       activeOpacity={0.8}
-                      style={{ backgroundColor: selected ? style.bg : '#0B1422', borderColor: selected ? style.border : '#263B55', borderWidth: 1 }}
+                      style={{ backgroundColor: selected ? style.bg : C.bg, borderColor: selected ? style.border : C.line, borderWidth: 1 }}
                       className="flex-1 h-12 rounded-xl items-center justify-center"
                     >
-                      <Text style={{ color: selected ? style.text : '#91A5C0' }} className="font-bold text-xs">
+                      <Text style={{ color: selected ? style.text : C.muted }} className="font-bold text-xs">
                         {type === 'NORMAL' ? 'Working' : type === 'WARMUP' ? 'Warm-up' : 'Drop'}
                       </Text>
                     </TouchableOpacity>
@@ -1263,21 +1264,21 @@ export default function WorkoutScreen() {
                 })}
               </View>
 
-              <Text className="text-[#7186A1] text-[10px] font-bold tracking-widest mt-5">REPS</Text>
+              <Text className="text-th-dim text-[10px] font-bold tracking-widest mt-5">REPS</Text>
               <View className="flex-row gap-2 mt-2">
                 <TouchableOpacity
                   onPress={chooseFixed}
                   activeOpacity={0.8}
-                  className={`flex-1 h-12 rounded-xl items-center justify-center border ${sheetMode === 'REPS' ? 'bg-[#1D3558] border-[#2F5185]' : 'bg-[#0B1422] border-[#263B55]'}`}
+                  className={`flex-1 h-12 rounded-xl items-center justify-center border ${sheetMode === 'REPS' ? 'bg-th-sel border-th-selline' : 'bg-th-bg border-th-line'}`}
                 >
-                  <Text className={`font-bold text-xs ${sheetMode === 'REPS' ? 'text-[#8CB5EC]' : 'text-[#91A5C0]'}`}>Fixed reps</Text>
+                  <Text className={`font-bold text-xs ${sheetMode === 'REPS' ? 'text-th-accent' : 'text-th-muted'}`}>Fixed reps</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => setSheetMode('RANGE')}
                   activeOpacity={0.8}
-                  className={`flex-1 h-12 rounded-xl items-center justify-center border ${sheetMode === 'RANGE' ? 'bg-[#1D3558] border-[#2F5185]' : 'bg-[#0B1422] border-[#263B55]'}`}
+                  className={`flex-1 h-12 rounded-xl items-center justify-center border ${sheetMode === 'RANGE' ? 'bg-th-sel border-th-selline' : 'bg-th-bg border-th-line'}`}
                 >
-                  <Text className={`font-bold text-xs ${sheetMode === 'RANGE' ? 'text-[#8CB5EC]' : 'text-[#91A5C0]'}`}>Rep range</Text>
+                  <Text className={`font-bold text-xs ${sheetMode === 'RANGE' ? 'text-th-accent' : 'text-th-muted'}`}>Rep range</Text>
                 </TouchableOpacity>
               </View>
 
@@ -1287,26 +1288,26 @@ export default function WorkoutScreen() {
                     <View style={{ flex: 1 }}>
                       <StepperInput value={rangeMin} placeholder="Min" maxLength={3} onChangeText={setRangeMin} onMinus={() => stepRange('min', -1)} onPlus={() => stepRange('min', 1)} />
                     </View>
-                    <Text className="text-[#7186A1] font-bold">to</Text>
+                    <Text className="text-th-dim font-bold">to</Text>
                     <View style={{ flex: 1 }}>
                       <StepperInput value={rangeMax} placeholder="Max" maxLength={3} onChangeText={setRangeMax} onMinus={() => stepRange('max', -1)} onPlus={() => stepRange('max', 1)} />
                     </View>
                   </View>
-                  <TouchableOpacity onPress={saveRange} activeOpacity={0.85} className="bg-[#719AD1] h-12 rounded-xl items-center justify-center mt-3">
-                    <Text className="text-[#0B1422] font-bold">Save range</Text>
+                  <TouchableOpacity onPress={saveRange} activeOpacity={0.85} className="bg-th-primary h-12 rounded-xl items-center justify-center mt-3">
+                    <Text className="text-th-ink font-bold">Save range</Text>
                   </TouchableOpacity>
                 </View>
               )}
 
-              {sheetError && <Text className="text-[#F2A0A0] text-xs mt-3">{sheetError}</Text>}
+              {sheetError && <Text className="text-th-red text-xs mt-3">{sheetError}</Text>}
 
               <TouchableOpacity
                 onPress={() => deleteSet(sheetSet)}
                 activeOpacity={0.85}
-                className="h-12 rounded-xl border border-[#4A2A33] flex-row items-center justify-center gap-2 mt-6"
+                className="h-12 rounded-xl border border-th-redbg flex-row items-center justify-center gap-2 mt-6"
               >
-                <Ionicons name="trash-outline" size={18} color="#F2A0A0" />
-                <Text className="text-[#F2A0A0] font-semibold">Delete this set</Text>
+                <Ionicons name="trash-outline" size={18} color={C.red} />
+                <Text className="text-th-red font-semibold">Delete this set</Text>
               </TouchableOpacity>
             </View>
           )}
@@ -1316,9 +1317,9 @@ export default function WorkoutScreen() {
       {/* Finish pop-up */}
       <Modal visible={finishing} transparent animationType="fade" onRequestClose={() => setFinishing(false)}>
         <View className="flex-1 bg-black/60 justify-center px-6">
-          <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-5">
-            <Text className="text-[#F1F5FB] text-xl font-bold">Finish workout?</Text>
-            <Text className="text-[#91A5C0] text-sm mt-2 leading-5">
+          <View className="bg-th-card border border-th-line rounded-3xl p-5">
+            <Text className="text-th-text text-xl font-bold">Finish workout?</Text>
+            <Text className="text-th-muted text-sm mt-2 leading-5">
               {`${completedCount} ${completedCount === 1 ? 'set' : 'sets'} completed.`}
               {incompleteCount > 0
                 ? ` ${incompleteCount} unfinished ${incompleteCount === 1 ? 'set' : 'sets'} won't be saved in the workout.`
@@ -1327,17 +1328,17 @@ export default function WorkoutScreen() {
 
             {workout.sourceRoutineId && (
               <TouchableOpacity onPress={() => setUpdateRoutine((current) => !current)} activeOpacity={0.8} className="flex-row items-center mt-5">
-                <Ionicons name={updateRoutine ? 'checkbox' : 'square-outline'} size={24} color={updateRoutine ? '#719AD1' : '#7186A1'} />
-                <Text className="text-[#DCE6F4] text-sm ml-3 flex-1 leading-5">Update my routine with these weights and reps</Text>
+                <Ionicons name={updateRoutine ? 'checkbox' : 'square-outline'} size={24} color={updateRoutine ? C.primary : C.dim} />
+                <Text className="text-th-text2 text-sm ml-3 flex-1 leading-5">Update my routine with these weights and reps</Text>
               </TouchableOpacity>
             )}
 
             <View className="flex-row gap-3 mt-6">
-              <TouchableOpacity onPress={() => setFinishing(false)} disabled={busy} className="flex-1 h-12 rounded-xl border border-[#263B55] items-center justify-center">
-                <Text className="text-[#DCE6F4] font-semibold">Keep training</Text>
+              <TouchableOpacity onPress={() => setFinishing(false)} disabled={busy} className="flex-1 h-12 rounded-xl border border-th-line items-center justify-center">
+                <Text className="text-th-text2 font-semibold">Keep training</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={finish} disabled={busy} className="flex-1 h-12 rounded-xl bg-[#719AD1] items-center justify-center">
-                {busy ? <ActivityIndicator color="#0B1422" /> : <Text className="text-[#0B1422] font-bold">Finish</Text>}
+              <TouchableOpacity onPress={finish} disabled={busy} className="flex-1 h-12 rounded-xl bg-th-primary items-center justify-center">
+                {busy ? <ActivityIndicator color={C.ink} /> : <Text className="text-th-ink font-bold">Finish</Text>}
               </TouchableOpacity>
             </View>
           </View>

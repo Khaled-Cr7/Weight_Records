@@ -5,30 +5,30 @@ import { Ionicons } from '@expo/vector-icons';
 import { Avatar } from '@/components/Avatar';
 import type { LeaderboardRow, StreakInfo } from '@/services/types/challenge';
 
+import { C } from '@/lib/theme';
 const DAY_MS = 24 * 3600 * 1000;
 const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-const GREEN = '#5BD6A0';
 const ORANGE = '#F08A3C';
 
 function Cell({ state, label }: { state: 'trained' | 'today' | 'rest' | 'future'; label: number }) {
   const base = { width: 34, height: 34, borderRadius: 11 };
   if (state === 'trained') {
     return (
-      <View style={{ ...base, backgroundColor: GREEN }} className="items-center justify-center">
-        <Ionicons name="checkmark" size={18} color="#0B1422" />
+      <View style={{ ...base, backgroundColor: C.green }} className="items-center justify-center">
+        <Ionicons name="checkmark" size={18} color={C.ink} />
       </View>
     );
   }
   if (state === 'today') {
     return (
       <View style={{ ...base, borderWidth: 2, borderColor: ORANGE }} className="items-center justify-center">
-        <Text className="text-[#FFB066] text-xs font-bold">{label}</Text>
+        <Text className="text-th-orange text-xs font-bold">{label}</Text>
       </View>
     );
   }
   return (
-    <View style={{ ...base, backgroundColor: state === 'rest' ? '#142238' : 'transparent', borderWidth: state === 'future' ? 1 : 0, borderColor: '#1E3047' }} className="items-center justify-center">
-      <Text style={{ color: state === 'rest' ? '#566C88' : '#344C66' }} className="text-xs">
+    <View style={{ ...base, backgroundColor: state === 'rest' ? C.card : 'transparent', borderWidth: state === 'future' ? 1 : 0, borderColor: C.raise2 }} className="items-center justify-center">
+      <Text style={{ color: state === 'rest' ? C.faint2 : C.line2 }} className="text-xs">
         {label}
       </Text>
     </View>
@@ -60,11 +60,11 @@ export function StreakCalendar({
   const who = rows.find((r) => r.user.id === member.userId);
 
   return (
-    <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-5">
+    <View className="bg-th-card border border-th-line rounded-3xl p-4 mb-5">
       <View className="flex-row items-center">
-        <Ionicons name="calendar-outline" size={18} color="#FFA95C" />
-        <Text className="text-[#F1F5FB] font-bold text-base ml-2 flex-1">Training calendar</Text>
-        <Text className="text-[#91A5C0] text-xs">
+        <Ionicons name="calendar-outline" size={18} color={C.orange} />
+        <Text className="text-th-text font-bold text-base ml-2 flex-1">Training calendar</Text>
+        <Text className="text-th-muted text-xs">
           {streak.perWeek} train · {7 - streak.perWeek} rest
         </Text>
       </View>
@@ -80,7 +80,7 @@ export function StreakCalendar({
                 <View style={{ borderWidth: 2, borderColor: on ? ORANGE : 'transparent', borderRadius: 30, padding: 2, opacity: m.outWeek !== null ? 0.45 : 1 }}>
                   <Avatar user={row.user} size={38} />
                 </View>
-                <Text className={`text-[10px] mt-1 ${on ? 'text-[#FFB066] font-bold' : 'text-[#91A5C0]'}`} numberOfLines={1} style={{ maxWidth: 56 }}>
+                <Text className={`text-[10px] mt-1 ${on ? 'text-th-orange font-bold' : 'text-th-muted'}`} numberOfLines={1} style={{ maxWidth: 56 }}>
                   {m.userId === meId ? 'You' : row.user.displayName || row.user.username}
                 </Text>
               </TouchableOpacity>
@@ -92,9 +92,9 @@ export function StreakCalendar({
       {streak.lives > 0 ? (
         <View className="flex-row items-center mt-3">
           {Array.from({ length: streak.lives }, (_, i) => (
-            <Ionicons key={i} name={member.outWeek === null && i < livesLeft ? 'heart' : 'heart-dislike-outline'} size={20} color={member.outWeek === null && i < livesLeft ? '#F26D85' : '#566C88'} style={{ marginRight: 4 }} />
+            <Ionicons key={i} name={member.outWeek === null && i < livesLeft ? 'heart' : 'heart-dislike-outline'} size={20} color={member.outWeek === null && i < livesLeft ? '#F26D85' : C.faint2} style={{ marginRight: 4 }} />
           ))}
-          <Text className="text-[#91A5C0] text-xs ml-1">
+          <Text className="text-th-muted text-xs ml-1">
             {member.outWeek !== null ? `${who?.user.displayName ?? 'Out'} is out` : `${livesLeft} ${livesLeft === 1 ? 'life' : 'lives'} left`}
           </Text>
         </View>
@@ -104,7 +104,7 @@ export function StreakCalendar({
         <View style={{ width: 30 }} />
         <View className="flex-row flex-1 justify-between">
           {letters.map((letter, i) => (
-            <Text key={i} style={{ width: 34 }} className="text-[#566C88] text-[11px] font-semibold text-center">
+            <Text key={i} style={{ width: 34 }} className="text-th-faint2 text-[11px] font-semibold text-center">
               {letter}
             </Text>
           ))}
@@ -117,16 +117,16 @@ export function StreakCalendar({
         const result = member.weekResults[w];
         const current = streak.currentWeek === w;
         let chip: { text: string; fg: string; bg: string };
-        if (result === 'hit') chip = { text: `${count}/${streak.perWeek}`, fg: GREEN, bg: '#12372D' };
-        else if (result === 'miss') chip = { text: `${count}/${streak.perWeek}`, fg: '#F2A0A0', bg: '#3A1F27' };
-        else if (result === 'out') chip = { text: 'OUT', fg: '#F2A0A0', bg: '#3A1F27' };
-        else if (result === 'excused') chip = { text: '-', fg: '#91A5C0', bg: '#192C46' };
-        else if (current) chip = { text: `${count}/${streak.perWeek}`, fg: '#FFB066', bg: '#3A2A14' };
-        else chip = { text: '', fg: '#566C88', bg: 'transparent' };
+        if (result === 'hit') chip = { text: `${count}/${streak.perWeek}`, fg: C.green, bg: C.greenbg };
+        else if (result === 'miss') chip = { text: `${count}/${streak.perWeek}`, fg: C.red, bg: C.redbg2 };
+        else if (result === 'out') chip = { text: 'OUT', fg: C.red, bg: C.redbg2 };
+        else if (result === 'excused') chip = { text: '-', fg: C.muted, bg: C.card2 };
+        else if (current) chip = { text: `${count}/${streak.perWeek}`, fg: C.orange, bg: C.amberbg2 };
+        else chip = { text: '', fg: C.faint2, bg: 'transparent' };
 
         return (
           <View key={w} className="flex-row items-center mt-2">
-            <Text style={{ width: 30 }} className={`text-xs font-bold ${current ? 'text-[#FFB066]' : 'text-[#566C88]'}`}>
+            <Text style={{ width: 30 }} className={`text-xs font-bold ${current ? 'text-th-orange' : 'text-th-faint2'}`}>
               W{w + 1}
             </Text>
             <View className="flex-row flex-1 justify-between">
@@ -151,12 +151,12 @@ export function StreakCalendar({
       })}
 
       <View className="flex-row items-center mt-4">
-        <View style={{ width: 14, height: 14, borderRadius: 5, backgroundColor: GREEN }} />
-        <Text className="text-[#91A5C0] text-[11px] ml-1.5 mr-4">Trained</Text>
-        <View style={{ width: 14, height: 14, borderRadius: 5, backgroundColor: '#142238', borderWidth: 1, borderColor: '#263B55' }} />
-        <Text className="text-[#91A5C0] text-[11px] ml-1.5 mr-4">Rest</Text>
+        <View style={{ width: 14, height: 14, borderRadius: 5, backgroundColor: C.green }} />
+        <Text className="text-th-muted text-[11px] ml-1.5 mr-4">Trained</Text>
+        <View style={{ width: 14, height: 14, borderRadius: 5, backgroundColor: C.card, borderWidth: 1, borderColor: C.line }} />
+        <Text className="text-th-muted text-[11px] ml-1.5 mr-4">Rest</Text>
         <View style={{ width: 14, height: 14, borderRadius: 5, borderWidth: 2, borderColor: ORANGE }} />
-        <Text className="text-[#91A5C0] text-[11px] ml-1.5">Today</Text>
+        <Text className="text-th-muted text-[11px] ml-1.5">Today</Text>
       </View>
     </View>
   );

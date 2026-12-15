@@ -13,6 +13,7 @@ import type { Exercise } from '@/services/types/exercise';
 import type { RoutineSet } from '@/services/types/program';
 
 import { ImageViewer } from '@/components/ImageViewer';
+import { C } from '@/lib/theme';
 export default function ExerciseDetail() {
   const { id, setsJson } = useLocalSearchParams<{ id: string; setsJson?: string }>();
   const router = useRouter();
@@ -66,10 +67,10 @@ export default function ExerciseDetail() {
 
   if (status === 'loading') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#8CB5EC" />
+          <ActivityIndicator color={C.accent} />
         </View>
       </SafeAreaView>
     );
@@ -77,15 +78,15 @@ export default function ExerciseDetail() {
 
   if (status === 'error' || !exercise) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-[#91A5C0] text-center">Couldn't load this exercise.</Text>
+          <Text className="text-th-muted text-center">Couldn't load this exercise.</Text>
           <TouchableOpacity
             onPress={load}
-            className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4"
+            className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4"
           >
-            <Text className="text-[#0B1422] font-bold">Try again</Text>
+            <Text className="text-th-ink font-bold">Try again</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -100,15 +101,15 @@ export default function ExerciseDetail() {
   ].filter((fact) => fact.value);
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader
         right={
           <TouchableOpacity
             onPress={() => router.push({ pathname: '/send-to', params: { mode: 'exercise', exerciseId: exercise.id, name: exercise.name } } as any)}
             activeOpacity={0.8}
-            className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
+            className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center"
           >
-            <Ionicons name="paper-plane-outline" size={18} color="#8CB5EC" />
+            <Ionicons name="paper-plane-outline" size={18} color={C.accent} />
           </TouchableOpacity>
         }
       />
@@ -118,14 +119,14 @@ export default function ExerciseDetail() {
         contentContainerClassName="px-5 pt-5 pb-16"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-[#F1F5FB] text-3xl font-bold">{exercise.name}</Text>
+        <Text className="text-th-text text-3xl font-bold">{exercise.name}</Text>
 
         {/* Images: swipe sideways when there is more than one */}
         {exercise.images.length > 0 && (
           <View className="mt-5">
             <View
               style={{ width: imageWidth }}
-              className="rounded-2xl overflow-hidden bg-[#142238] border border-[#263B55]"
+              className="rounded-2xl overflow-hidden bg-th-card border border-th-line"
             >
               <ScrollView
                 horizontal
@@ -142,14 +143,14 @@ export default function ExerciseDetail() {
             </View>
 
             {viewing !== null ? <ImageViewer images={exercise.images} start={viewing} title={exercise.name} onClose={() => setViewing(null)} /> : null}
-            <Text className="text-[#7186A1] text-xs text-center mt-2">Tap the picture to see it full screen</Text>
+            <Text className="text-th-dim text-xs text-center mt-2">Tap the picture to see it full screen</Text>
 
             {exercise.images.length > 1 && (
               <View className="flex-row justify-center gap-2 mt-3">
                 {exercise.images.map((uri, i) => (
                   <View
                     key={uri}
-                    className={`w-2 h-2 rounded-full ${i === imageIndex ? 'bg-[#8CB5EC]' : 'bg-[#263B55]'}`}
+                    className={`w-2 h-2 rounded-full ${i === imageIndex ? 'bg-th-accent' : 'bg-th-line'}`}
                   />
                 ))}
               </View>
@@ -161,9 +162,9 @@ export default function ExerciseDetail() {
         {facts.length > 0 && (
           <View className="flex-row flex-wrap gap-2 mt-5">
             {facts.map((fact) => (
-              <View key={fact.label} className="bg-[#142238] border border-[#263B55] rounded-xl px-4 py-2">
-                <Text className="text-[#7186A1] text-[10px]">{fact.label}</Text>
-                <Text className="text-[#F1F5FB] font-bold capitalize mt-0.5">{`${fact.value} `}</Text>
+              <View key={fact.label} className="bg-th-card border border-th-line rounded-xl px-4 py-2">
+                <Text className="text-th-dim text-[10px]">{fact.label}</Text>
+                <Text className="text-th-text font-bold capitalize mt-0.5">{`${fact.value} `}</Text>
               </View>
             ))}
           </View>
@@ -171,8 +172,8 @@ export default function ExerciseDetail() {
 
         {/* From the routine (only when opened from one): one row per set */}
         {routineSets.length > 0 && (
-          <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mt-5">
-            <Text className="text-[#8CB5EC] text-xs font-bold tracking-widest mb-3">IN THIS ROUTINE</Text>
+          <View className="bg-th-card border border-th-line rounded-3xl p-4 mt-5">
+            <Text className="text-th-accent text-xs font-bold tracking-widest mb-3">IN THIS ROUTINE</Text>
 
             {routineSets.map((set, index) => {
               const style = SET_STYLE[set.setType];
@@ -197,10 +198,10 @@ export default function ExerciseDetail() {
                     <Text style={{ color: style.text }} className="text-xs font-semibold">
                       {style.label}
                     </Text>
-                    <Text className="text-[#F1F5FB] text-lg font-bold mt-0.5">{`${repsText(set)} reps`}</Text>
+                    <Text className="text-th-text text-lg font-bold mt-0.5">{`${repsText(set)} reps`}</Text>
                   </View>
 
-                  <Text className="text-[#DCE6F4] font-semibold">{weightText(set)}</Text>
+                  <Text className="text-th-text2 font-semibold">{weightText(set)}</Text>
                 </View>
               );
             })}
@@ -212,11 +213,11 @@ export default function ExerciseDetail() {
         {/* Primary muscles */}
         {exercise.primaryMuscles.length > 0 && (
           <View className="mt-8">
-            <Text className="text-[#F1F5FB] text-xl font-bold mb-3">Primary Muscles</Text>
+            <Text className="text-th-text text-xl font-bold mb-3">Primary Muscles</Text>
             <View className="flex-row flex-wrap gap-2">
               {exercise.primaryMuscles.map((muscle) => (
-                <View key={muscle} className="bg-[#719AD1] rounded-full px-4 py-2">
-                  <Text className="text-[#0B1422] font-semibold capitalize">{`${muscle} `}</Text>
+                <View key={muscle} className="bg-th-primary rounded-full px-4 py-2">
+                  <Text className="text-th-ink font-semibold capitalize">{`${muscle} `}</Text>
                 </View>
               ))}
             </View>
@@ -226,11 +227,11 @@ export default function ExerciseDetail() {
         {/* Secondary muscles */}
         {exercise.secondaryMuscles.length > 0 && (
           <View className="mt-6">
-            <Text className="text-[#F1F5FB] text-xl font-bold mb-3">Secondary Muscles</Text>
+            <Text className="text-th-text text-xl font-bold mb-3">Secondary Muscles</Text>
             <View className="flex-row flex-wrap gap-2">
               {exercise.secondaryMuscles.map((muscle) => (
-                <View key={muscle} className="bg-[#263B55] rounded-full px-4 py-2">
-                  <Text className="text-[#DCE6F4] capitalize">{`${muscle} `}</Text>
+                <View key={muscle} className="bg-th-line rounded-full px-4 py-2">
+                  <Text className="text-th-text2 capitalize">{`${muscle} `}</Text>
                 </View>
               ))}
             </View>
@@ -240,13 +241,13 @@ export default function ExerciseDetail() {
         {/* Instructions */}
         {exercise.instructions.length > 0 && (
           <View className="mt-8">
-            <Text className="text-[#F1F5FB] text-xl font-bold mb-4">How to Perform</Text>
+            <Text className="text-th-text text-xl font-bold mb-4">How to Perform</Text>
             {exercise.instructions.map((instruction, i) => (
               <View key={i} className="flex-row mb-4">
-                <View className="w-7 h-7 rounded-full bg-[#263B55] items-center justify-center mr-3">
-                  <Text className="text-[#8CB5EC] font-bold text-xs">{i + 1}</Text>
+                <View className="w-7 h-7 rounded-full bg-th-line items-center justify-center mr-3">
+                  <Text className="text-th-accent font-bold text-xs">{i + 1}</Text>
                 </View>
-                <Text className="flex-1 text-[#C5D1E3] leading-6">{instruction}</Text>
+                <Text className="flex-1 text-th-text2 leading-6">{instruction}</Text>
               </View>
             ))}
           </View>

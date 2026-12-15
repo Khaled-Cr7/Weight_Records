@@ -68,25 +68,25 @@ export default function ChangeEmailScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScreenHeader title="Change email" onBack={step === 'code' ? () => setStep('form') : undefined} />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }} keyboardShouldPersistTaps="handled">
           {step === 'form' ? (
             <>
-              <Text className="text-[#91A5C0]">
-                Your email now: <Text className="text-[#F1F5FB] font-semibold">{user?.email}</Text>
+              <Text className="text-th-muted">
+                Your email now: <Text className="text-th-text font-semibold">{user?.email}</Text>
                 {'\n'}We will send a code to the new address to check it is yours.
               </Text>
               <CustomInput label="New email" placeholder="you@example.com" value={email} onChangeText={setEmail} keyboardType="email-address" />
               <CustomInput label="Password" placeholder="Your password" value={password} onChangeText={setPassword} secureTextEntery />
-              {error ? <Text className="text-[#F2A0A0]">{error}</Text> : null}
+              {error ? <Text className="text-th-red">{error}</Text> : null}
               <CustomButton title="Send code" onPress={send} isLoading={busy} />
             </>
           ) : (
             <>
-              <Text className="text-[#91A5C0]">
-                Enter the 6-digit code we sent to <Text className="text-[#F1F5FB] font-semibold">{email.trim().toLowerCase()}</Text>.
+              <Text className="text-th-muted">
+                Enter the 6-digit code we sent to <Text className="text-th-text font-semibold">{email.trim().toLowerCase()}</Text>.
               </Text>
               <CodeInput
                 value={code}
@@ -96,10 +96,10 @@ export default function ChangeEmailScreen() {
                   if (value.length === 6) void confirm(value);
                 }}
               />
-              {error ? <Text className="text-[#F2A0A0]">{error}</Text> : null}
+              {error ? <Text className="text-th-red">{error}</Text> : null}
               <CustomButton title="Confirm" onPress={() => confirm(code)} isLoading={busy} />
               <TouchableOpacity onPress={send} disabled={wait > 0 || busy} className="items-center py-2">
-                <Text className={wait > 0 ? 'text-[#7186A1]' : 'text-[#8CB5EC] font-semibold'}>
+                <Text className={wait > 0 ? 'text-th-dim' : 'text-th-accent font-semibold'}>
                   {wait > 0 ? `Send a new code in ${wait}s` : 'Send a new code'}
                 </Text>
               </TouchableOpacity>

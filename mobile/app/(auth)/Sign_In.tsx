@@ -7,6 +7,7 @@ import { Link, router } from 'expo-router';
 import { GoogleButton } from '@/components/GoogleButton';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 const Sign_IN = () => {
   const signIn = useAuth((state) => state.signIn);
 
@@ -64,7 +65,7 @@ const Sign_IN = () => {
 
         <Link href={'/forgot-password' as any} asChild>
           <TouchableOpacity className="self-end -mt-2">
-            <Text className="text-sm font-semibold" style={{ color: '#8CB5EC' }}>
+            <Text className="text-sm font-semibold" style={{ color: C.accent }}>
               Forgot password?
             </Text>
           </TouchableOpacity>
@@ -72,7 +73,7 @@ const Sign_IN = () => {
       </View>
 
       {error !== '' && (
-        <Text className="text-[#F2A0A0] text-sm mt-4">{error}</Text>
+        <Text className="text-th-red text-sm mt-4">{error}</Text>
       )}
 
       <View className="mt-8">
@@ -84,17 +85,17 @@ const Sign_IN = () => {
       </View>
 
       <View className="flex-row items-center gap-4 my-8">
-        <View className="flex-1 h-px bg-[#263B55]" />
-        <Text className="text-[#7186A1] text-sm">
+        <View className="flex-1 h-px bg-th-line" />
+        <Text className="text-th-dim text-sm">
           or
         </Text>
-        <View className="flex-1 h-px bg-[#263B55]" />
+        <View className="flex-1 h-px bg-th-line" />
       </View>
 
       <GoogleButton />
 
       <View className="flex-row items-center justify-center mt-10 gap-1">
-        <Text className="text-[#91A5C0] text-sm">
+        <Text className="text-th-muted text-sm">
           Don't have an account?
         </Text>
 
@@ -102,7 +103,7 @@ const Sign_IN = () => {
           <TouchableOpacity>
             <Text
               className="font-bold text-sm"
-              style={{ color: '#8CB5EC' }}
+              style={{ color: C.accent }}
             >
               Sign Up
             </Text>

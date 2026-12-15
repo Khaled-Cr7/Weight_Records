@@ -16,6 +16,7 @@ import type { ExerciseStats } from '@/services/types/workout';
 import type { RangeSummary } from '@/services/types/nutrition';
 import { useAuth } from '@/store/auth';
 
+import { C } from '@/lib/theme';
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 type WeekMetric = 'workouts' | 'volume' | 'sets' | 'time';
 type LiftMetric = 'oneRm' | 'heaviest' | 'reps';
@@ -37,9 +38,9 @@ const oneRm = (kg: number, reps: number) => (reps === 1 ? kg : kg * (1 + reps / 
 
 function Card({ title, right, children }: { title: string; right?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-5 mt-4">
+    <View className="bg-th-card border border-th-line rounded-3xl p-5 mt-4">
       <View className="flex-row items-center justify-between mb-4">
-        <Text className="text-[#F1F5FB] text-lg font-bold">{title}</Text>
+        <Text className="text-th-text text-lg font-bold">{title}</Text>
         {right}
       </View>
       {children}
@@ -57,9 +58,9 @@ function Chips<T extends string | number>({ options, value, onChange }: { option
             key={String(option.key)}
             onPress={() => onChange(option.key)}
             activeOpacity={0.85}
-            className={`px-3.5 py-2 rounded-full border ${on ? 'bg-[#719AD1] border-[#719AD1]' : 'border-[#344C66]'}`}
+            className={`px-3.5 py-2 rounded-full border ${on ? 'bg-th-primary border-th-primary' : 'border-th-line2'}`}
           >
-            <Text className={`text-xs font-bold ${on ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`} numberOfLines={1}>
+            <Text className={`text-xs font-bold ${on ? 'text-th-ink' : 'text-th-text2'}`} numberOfLines={1}>
               {option.label}
             </Text>
           </TouchableOpacity>
@@ -71,12 +72,12 @@ function Chips<T extends string | number>({ options, value, onChange }: { option
 
 function Tile({ icon, value, label }: { icon: IconName; value: string; label: string }) {
   return (
-    <View className="w-[48%] bg-[#142238] border border-[#263B55] rounded-2xl p-4 mb-3">
-      <Ionicons name={icon} size={18} color="#8CB5EC" />
-      <Text className="text-[#F1F5FB] text-xl font-bold mt-2" numberOfLines={1} adjustsFontSizeToFit>
+    <View className="w-[48%] bg-th-card border border-th-line rounded-2xl p-4 mb-3">
+      <Ionicons name={icon} size={18} color={C.accent} />
+      <Text className="text-th-text text-xl font-bold mt-2" numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      <Text className="text-[#91A5C0] text-xs mt-0.5">{label}</Text>
+      <Text className="text-th-muted text-xs mt-0.5">{label}</Text>
     </View>
   );
 }
@@ -84,7 +85,7 @@ function Tile({ icon, value, label }: { icon: IconName; value: string; label: st
 function Empty({ text }: { text: string }) {
   return (
     <View className="items-center py-6">
-      <Text className="text-[#7186A1] text-center">{text}</Text>
+      <Text className="text-th-dim text-center">{text}</Text>
     </View>
   );
 }
@@ -231,27 +232,27 @@ export default function Progress() {
   const rangeLabel = RANGES.find((r) => r.weeks === weeks)?.label.toLowerCase() ?? `${weeks} weeks`;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-th-bg" edges={['top']}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 16, paddingBottom: 120 }}
         showsVerticalScrollIndicator={false}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor="#8CB5EC" colors={['#719AD1']} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={C.accent} colors={[C.primary]} />}
       >
-        <Text className="text-[#F1F5FB] text-3xl font-bold">Progress</Text>
-        <Text className="text-[#91A5C0] mt-1">
+        <Text className="text-th-text text-3xl font-bold">Progress</Text>
+        <Text className="text-th-muted mt-1">
           {totals?.since ? `Training since ${new Date(totals.since).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}` : 'Every rep counts.'}
         </Text>
 
         {failed && !data ? (
-          <TouchableOpacity onPress={refresh} className="bg-[#142238] border border-[#263B55] rounded-2xl p-4 mt-5 flex-row items-center">
-            <Ionicons name="cloud-offline-outline" size={20} color="#F2A0A0" />
-            <Text className="text-[#DCE6F4] ml-3 flex-1">Couldn't load your progress. Tap to try again.</Text>
+          <TouchableOpacity onPress={refresh} className="bg-th-card border border-th-line rounded-2xl p-4 mt-5 flex-row items-center">
+            <Ionicons name="cloud-offline-outline" size={20} color={C.red} />
+            <Text className="text-th-text2 ml-3 flex-1">Couldn't load your progress. Tap to try again.</Text>
           </TouchableOpacity>
         ) : null}
 
         {!data && !failed ? (
           <View className="py-20 items-center">
-            <ActivityIndicator color="#8CB5EC" />
+            <ActivityIndicator color={C.accent} />
           </View>
         ) : null}
 
@@ -266,12 +267,12 @@ export default function Progress() {
             </View>
 
             {data.totals.workouts === 0 ? (
-              <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-5 mt-1 items-center">
-                <Ionicons name="stats-chart-outline" size={32} color="#8CB5EC" />
-                <Text className="text-[#F1F5FB] font-bold text-base mt-3">Your charts start with your first workout</Text>
-                <Text className="text-[#91A5C0] text-center mt-1">Finish a workout and your weekly training, lifts and muscles show up here.</Text>
-                <TouchableOpacity onPress={() => router.push('/(tabs)/training')} activeOpacity={0.85} className="bg-[#719AD1] rounded-xl px-5 h-11 items-center justify-center mt-4">
-                  <Text className="text-[#0B1422] font-bold">Go to Train</Text>
+              <View className="bg-th-card border border-th-line rounded-3xl p-5 mt-1 items-center">
+                <Ionicons name="stats-chart-outline" size={32} color={C.accent} />
+                <Text className="text-th-text font-bold text-base mt-3">Your charts start with your first workout</Text>
+                <Text className="text-th-muted text-center mt-1">Finish a workout and your weekly training, lifts and muscles show up here.</Text>
+                <TouchableOpacity onPress={() => router.push('/(tabs)/training')} activeOpacity={0.85} className="bg-th-primary rounded-xl px-5 h-11 items-center justify-center mt-4">
+                  <Text className="text-th-ink font-bold">Go to Train</Text>
                 </TouchableOpacity>
               </View>
             ) : (
@@ -292,8 +293,8 @@ export default function Progress() {
                   <BarChart data={weekBars} format={weekFormat} goal={weekMetric === 'workouts' ? weeklyGoal : undefined} emptyText={`No workouts in the last ${rangeLabel}`} />
                   {weekMetric === 'workouts' ? (
                     <View className="flex-row items-center mt-3">
-                      <View style={{ width: 14, height: 0, borderTopWidth: 2, borderColor: '#5BD6A0', borderStyle: 'dashed' }} />
-                      <Text className="text-[#91A5C0] text-xs ml-2">Your weekly goal ({weeklyGoal})</Text>
+                      <View style={{ width: 14, height: 0, borderTopWidth: 2, borderColor: C.green, borderStyle: 'dashed' }} />
+                      <Text className="text-th-muted text-xs ml-2">Your weekly goal ({weeklyGoal})</Text>
                     </View>
                   ) : null}
                 </Card>
@@ -304,7 +305,7 @@ export default function Progress() {
                   right={
                     chosen ? (
                       <TouchableOpacity onPress={() => router.push({ pathname: '/exercises/[id]', params: { id: chosen } } as any)} hitSlop={8}>
-                        <Text className="text-[#8CB5EC] text-sm font-semibold">Details</Text>
+                        <Text className="text-th-accent text-sm font-semibold">Details</Text>
                       </TouchableOpacity>
                     ) : null
                   }
@@ -329,28 +330,28 @@ export default function Progress() {
                       />
                       {exercise === null ? (
                         <View className="h-40 items-center justify-center">
-                          <ActivityIndicator color="#8CB5EC" />
+                          <ActivityIndicator color={C.accent} />
                         </View>
                       ) : (
                         <>
                           <LineChart data={liftPoints} format={liftFormat} emptyText="No working sets for this yet" />
-                          {liftPoints.length === 1 ? <Text className="text-[#7186A1] text-xs mt-2">Do it again to see a trend.</Text> : null}
-                          <View className="flex-row mt-4 pt-4 border-t border-[#263B55]">
+                          {liftPoints.length === 1 ? <Text className="text-th-dim text-xs mt-2">Do it again to see a trend.</Text> : null}
+                          <View className="flex-row mt-4 pt-4 border-t border-th-line">
                             <View className="flex-1">
-                              <Text className="text-[#91A5C0] text-[10px] font-bold tracking-widest">HEAVIEST</Text>
-                              <Text className="text-[#F1F5FB] font-bold mt-1">
+                              <Text className="text-th-muted text-[10px] font-bold tracking-widest">HEAVIEST</Text>
+                              <Text className="text-th-text font-bold mt-1">
                                 {exercise.records.heaviest ? `${formatWeight(exercise.records.heaviest.weightKg ?? 0)} x ${exercise.records.heaviest.reps}` : '-'}
                               </Text>
                             </View>
                             <View className="flex-1">
-                              <Text className="text-[#91A5C0] text-[10px] font-bold tracking-widest">EST. 1RM</Text>
-                              <Text className="text-[#F1F5FB] font-bold mt-1">
+                              <Text className="text-th-muted text-[10px] font-bold tracking-widest">EST. 1RM</Text>
+                              <Text className="text-th-text font-bold mt-1">
                                 {exercise.records.estimatedOneRepMaxKg !== null ? formatWeight(exercise.records.estimatedOneRepMaxKg) : '-'}
                               </Text>
                             </View>
                             <View className="flex-1">
-                              <Text className="text-[#91A5C0] text-[10px] font-bold tracking-widest">SESSIONS</Text>
-                              <Text className="text-[#F1F5FB] font-bold mt-1">{exercise.totalSessions}</Text>
+                              <Text className="text-th-muted text-[10px] font-bold tracking-widest">SESSIONS</Text>
+                              <Text className="text-th-text font-bold mt-1">{exercise.totalSessions}</Text>
                             </View>
                           </View>
                         </>
@@ -360,18 +361,18 @@ export default function Progress() {
                 </Card>
 
                 {/* Muscles */}
-                <Card title="Muscles trained" right={<Text className="text-[#91A5C0] text-xs">last {rangeLabel}</Text>}>
+                <Card title="Muscles trained" right={<Text className="text-th-muted text-xs">last {rangeLabel}</Text>}>
                   {data.muscles.length === 0 ? (
                     <Empty text={`No working sets in the last ${rangeLabel}.`} />
                   ) : (
                     data.muscles.slice(0, 8).map((item) => (
                       <View key={item.muscle} className="mb-3">
                         <View className="flex-row justify-between mb-1.5">
-                          <Text className="text-[#DCE6F4] font-semibold capitalize">{item.muscle}</Text>
-                          <Text className="text-[#91A5C0] text-xs">{item.sets} sets</Text>
+                          <Text className="text-th-text2 font-semibold capitalize">{item.muscle}</Text>
+                          <Text className="text-th-muted text-xs">{item.sets} sets</Text>
                         </View>
-                        <View className="h-2 bg-[#0B1422] rounded-full overflow-hidden">
-                          <View style={{ width: `${(item.sets / maxMuscle) * 100}%` }} className="h-full bg-[#719AD1] rounded-full" />
+                        <View className="h-2 bg-th-bg rounded-full overflow-hidden">
+                          <View style={{ width: `${(item.sets / maxMuscle) * 100}%` }} className="h-full bg-th-primary rounded-full" />
                         </View>
                       </View>
                     ))
@@ -381,7 +382,7 @@ export default function Progress() {
             )}
 
             {/* Calories */}
-            <Card title="Calories" right={<Text className="text-[#91A5C0] text-xs">goal {nutrition ? fmtKcal(nutrition.goal.calories) : '-'} kcal</Text>}>
+            <Card title="Calories" right={<Text className="text-th-muted text-xs">goal {nutrition ? fmtKcal(nutrition.goal.calories) : '-'} kcal</Text>}>
               <Chips
                 options={[
                   { key: 7, label: '7 days' },
@@ -392,29 +393,29 @@ export default function Progress() {
               />
               <BarChart
                 data={nutritionBars}
-                color="#5BD6A0"
+                color={C.green}
                 dim="#24504A"
                 goal={nutrition?.goal.calories}
                 format={(value) => `${fmtKcal(value)} kcal`}
                 emptyText="Nothing logged in this time"
               />
-              <View className="flex-row mt-4 pt-4 border-t border-[#263B55]">
+              <View className="flex-row mt-4 pt-4 border-t border-th-line">
                 <View className="flex-1">
-                  <Text className="text-[#91A5C0] text-[10px] font-bold tracking-widest">AVG CALORIES</Text>
-                  <Text className="text-[#F1F5FB] font-bold mt-1">{logged.length ? `${fmtKcal(avgKcal)} kcal` : '-'}</Text>
+                  <Text className="text-th-muted text-[10px] font-bold tracking-widest">AVG CALORIES</Text>
+                  <Text className="text-th-text font-bold mt-1">{logged.length ? `${fmtKcal(avgKcal)} kcal` : '-'}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[#91A5C0] text-[10px] font-bold tracking-widest">AVG PROTEIN</Text>
-                  <Text className="text-[#F1F5FB] font-bold mt-1">{logged.length ? `${Math.round(avgProtein)} g` : '-'}</Text>
+                  <Text className="text-th-muted text-[10px] font-bold tracking-widest">AVG PROTEIN</Text>
+                  <Text className="text-th-text font-bold mt-1">{logged.length ? `${Math.round(avgProtein)} g` : '-'}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[#91A5C0] text-[10px] font-bold tracking-widest">DAYS LOGGED</Text>
-                  <Text className="text-[#F1F5FB] font-bold mt-1">
+                  <Text className="text-th-muted text-[10px] font-bold tracking-widest">DAYS LOGGED</Text>
+                  <Text className="text-th-text font-bold mt-1">
                     {logged.length}/{nutritionDays}
                   </Text>
                 </View>
               </View>
-              <Text className="text-[#7186A1] text-xs mt-3">Averages count only the days you logged food. The dashed line is your calorie goal.</Text>
+              <Text className="text-th-dim text-xs mt-3">Averages count only the days you logged food. The dashed line is your calorie goal.</Text>
             </Card>
           </>
         ) : null}

@@ -9,6 +9,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { FoodService } from '@/services/foodService';
 import { ApiError } from '@/lib/api';
 
+import { C } from '@/lib/theme';
 type State = { kind: 'scanning' } | { kind: 'looking' } | { kind: 'error'; message: string; notFound: boolean };
 
 export default function BarcodeScan() {
@@ -48,19 +49,19 @@ export default function BarcodeScan() {
 
   let body: React.ReactNode;
   if (!permission) {
-    body = <ActivityIndicator color="#8CB5EC" className="mt-10" />;
+    body = <ActivityIndicator color={C.accent} className="mt-10" />;
   } else if (!permission.granted) {
     body = (
       <View className="flex-1 items-center justify-center px-8">
-        <Ionicons name="camera-outline" size={48} color="#8CB5EC" />
-        <Text className="text-[#F1F5FB] text-xl font-bold mt-4 text-center">Camera access needed</Text>
-        <Text className="text-[#91A5C0] text-center mt-2">Repsy uses the camera only to read food barcodes. Nothing is recorded or saved.</Text>
+        <Ionicons name="camera-outline" size={48} color={C.accent} />
+        <Text className="text-th-text text-xl font-bold mt-4 text-center">Camera access needed</Text>
+        <Text className="text-th-muted text-center mt-2">Repsy uses the camera only to read food barcodes. Nothing is recorded or saved.</Text>
         <TouchableOpacity
           onPress={() => (permission.canAskAgain ? requestPermission() : Linking.openSettings())}
           activeOpacity={0.85}
-          className="mt-6 bg-[#719AD1] px-6 py-3.5 rounded-full"
+          className="mt-6 bg-th-primary px-6 py-3.5 rounded-full"
         >
-          <Text className="text-[#0B1422] font-bold">{permission.canAskAgain ? 'Allow camera' : 'Open settings'}</Text>
+          <Text className="text-th-ink font-bold">{permission.canAskAgain ? 'Allow camera' : 'Open settings'}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -76,7 +77,7 @@ export default function BarcodeScan() {
         />
 
         <View style={StyleSheet.absoluteFill} pointerEvents="none" className="items-center justify-center">
-          <View style={{ width: '78%', height: 150, borderWidth: 3, borderColor: '#8CB5EC', borderRadius: 20 }} />
+          <View style={{ width: '78%', height: 150, borderWidth: 3, borderColor: C.accent, borderRadius: 20 }} />
           <Text className="text-white font-semibold mt-5" style={{ textShadowColor: '#000', textShadowRadius: 6 }}>
             Point the camera at a barcode
           </Text>
@@ -87,23 +88,23 @@ export default function BarcodeScan() {
         </TouchableOpacity>
 
         {state.kind !== 'scanning' ? (
-          <View className="absolute left-4 right-4 bottom-4 bg-[#142238] border border-[#263B55] rounded-3xl p-5">
+          <View className="absolute left-4 right-4 bottom-4 bg-th-card border border-th-line rounded-3xl p-5">
             {state.kind === 'looking' ? (
               <View className="flex-row items-center">
-                <ActivityIndicator color="#8CB5EC" />
-                <Text className="text-[#F1F5FB] font-semibold ml-3">Looking up the product…</Text>
+                <ActivityIndicator color={C.accent} />
+                <Text className="text-th-text font-semibold ml-3">Looking up the product…</Text>
               </View>
             ) : (
               <>
-                <Text className="text-[#F1F5FB] font-bold text-base">{state.notFound ? 'Not in our data' : 'Could not look it up'}</Text>
-                <Text className="text-[#91A5C0] mt-1">{state.message}</Text>
+                <Text className="text-th-text font-bold text-base">{state.notFound ? 'Not in our data' : 'Could not look it up'}</Text>
+                <Text className="text-th-muted mt-1">{state.message}</Text>
                 <View className="flex-row mt-4">
-                  <TouchableOpacity onPress={scanAgain} activeOpacity={0.85} className="bg-[#719AD1] px-5 py-3 rounded-full">
-                    <Text className="text-[#0B1422] font-bold">Scan again</Text>
+                  <TouchableOpacity onPress={scanAgain} activeOpacity={0.85} className="bg-th-primary px-5 py-3 rounded-full">
+                    <Text className="text-th-ink font-bold">Scan again</Text>
                   </TouchableOpacity>
                   {state.notFound ? (
-                    <TouchableOpacity onPress={createFood} activeOpacity={0.85} className="bg-[#192C46] border border-[#344C66] px-5 py-3 rounded-full ml-2">
-                      <Text className="text-[#DCE6F4] font-bold">Create it yourself</Text>
+                    <TouchableOpacity onPress={createFood} activeOpacity={0.85} className="bg-th-card2 border border-th-line2 px-5 py-3 rounded-full ml-2">
+                      <Text className="text-th-text2 font-bold">Create it yourself</Text>
                     </TouchableOpacity>
                   ) : null}
                 </View>
@@ -116,7 +117,7 @@ export default function BarcodeScan() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Scan barcode" />
       {body}
     </SafeAreaView>

@@ -19,8 +19,9 @@ import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 function Panel({ children }: { children: React.ReactNode }) {
-  return <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mb-5">{children}</View>;
+  return <View className="bg-th-card border border-th-line rounded-3xl p-4 mb-5">{children}</View>;
 }
 
 export default function ChallengeScreen() {
@@ -68,10 +69,10 @@ export default function ChallengeScreen() {
 
   if (!challenge) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center px-8">
-          {error ? <Text className="text-[#F2A0A0] text-center">{error}</Text> : <ActivityIndicator color="#8CB5EC" />}
+          {error ? <Text className="text-th-red text-center">{error}</Text> : <ActivityIndicator color={C.accent} />}
         </View>
       </SafeAreaView>
     );
@@ -108,14 +109,14 @@ export default function ChallengeScreen() {
   const podiumRows = showPodium ? rows.slice(0, Math.min(3, scored.length)) : [];
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader />
       <ScrollView
         contentContainerStyle={{ padding: 20, paddingBottom: 60 }}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#8CB5EC"
+            tintColor={C.accent}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -135,33 +136,33 @@ export default function ChallengeScreen() {
         />
 
         {challenge.ended ? (
-          <LinearGradient colors={['#6B5214', '#2A2112']} style={{ borderRadius: 24, padding: 16, marginTop: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#8F6F1C' }}>
-            <Ionicons name={challenge.kind === 'TEAM_GOAL' && !challenge.team?.reached ? 'flag' : 'trophy'} size={34} color="#E6C65C" />
+          <LinearGradient colors={[C.amberhi, C.amberbg]} style={{ borderRadius: 24, padding: 16, marginTop: 16, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: '#8F6F1C' }}>
+            <Ionicons name={challenge.kind === 'TEAM_GOAL' && !challenge.team?.reached ? 'flag' : 'trophy'} size={34} color={C.gold} />
             <View className="ml-4 flex-1">
-              <Text className="text-[#F5E3A6] text-xl font-extrabold">{bannerTitle}</Text>
-              {bannerSub ? <Text className="text-[#D9C27A] text-sm mt-0.5">{bannerSub}</Text> : null}
+              <Text className="text-th-text text-xl font-extrabold">{bannerTitle}</Text>
+              {bannerSub ? <Text className="text-th-warmtext text-sm mt-0.5">{bannerSub}</Text> : null}
             </View>
           </LinearGradient>
         ) : null}
 
         {!joined && !challenge.ended ? (
-          <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-4 mt-4">
-            <Text className="text-[#F1F5FB] font-bold text-base">You're invited</Text>
-            <Text className="text-[#91A5C0] text-xs mt-1">{look.explain}</Text>
+          <View className="bg-th-card border border-th-line rounded-3xl p-4 mt-4">
+            <Text className="text-th-text font-bold text-base">You're invited</Text>
+            <Text className="text-th-muted text-xs mt-1">{look.explain}</Text>
             <View className="flex-row mt-3">
               <TouchableOpacity
                 onPress={() => run(() => ChallengeService.join(challenge.id))}
                 disabled={busy}
-                className={`flex-1 h-12 rounded-2xl bg-[#719AD1] items-center justify-center mr-2 ${busy ? 'opacity-50' : ''}`}
+                className={`flex-1 h-12 rounded-2xl bg-th-primary items-center justify-center mr-2 ${busy ? 'opacity-50' : ''}`}
               >
-                <Text className="text-[#0B1422] font-bold">Join</Text>
+                <Text className="text-th-ink font-bold">Join</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => run(() => ChallengeService.decline(challenge.id), true)}
                 disabled={busy}
-                className={`flex-1 h-12 rounded-2xl bg-[#192C46] border border-[#344C66] items-center justify-center ${busy ? 'opacity-50' : ''}`}
+                className={`flex-1 h-12 rounded-2xl bg-th-card2 border border-th-line2 items-center justify-center ${busy ? 'opacity-50' : ''}`}
               >
-                <Text className="text-[#DCE6F4] font-bold">Decline</Text>
+                <Text className="text-th-text2 font-bold">Decline</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -173,12 +174,12 @@ export default function ChallengeScreen() {
           {/* What is being chased */}
           {challenge.kind === 'FIRST_TO_LIFT' && cfg.targetValue !== null ? (
             <Panel>
-              <Text className="text-[#C29BFF] text-xs font-extrabold tracking-widest">THE LIFT</Text>
-              <Text className="text-[#F1F5FB] text-4xl font-black mt-2">
+              <Text className="text-th-purple text-xs font-extrabold tracking-widest">THE LIFT</Text>
+              <Text className="text-th-text text-4xl font-black mt-2">
                 {cfg.targetValue > 0 ? `${formatWeight(cfg.targetValue)} x ${cfg.targetReps}` : `${cfg.targetReps} reps`}
               </Text>
-              <Text className="text-[#DCE6F4] mt-1">{challenge.exercise?.name}{cfg.targetValue === 0 ? ' · bodyweight' : ''}</Text>
-              <Text className="text-[#91A5C0] text-xs mt-3">
+              <Text className="text-th-text2 mt-1">{challenge.exercise?.name}{cfg.targetValue === 0 ? ' · bodyweight' : ''}</Text>
+              <Text className="text-th-muted text-xs mt-3">
                 {challenge.ended ? 'Someone confirmed it. The challenge is over.' : 'Finish a workout with this lift, then confirm it. The first confirmed lift wins.'}
               </Text>
             </Panel>
@@ -186,10 +187,10 @@ export default function ChallengeScreen() {
 
           {challenge.kind === 'BEST_LIFT' ? (
             <Panel>
-              <Text className="text-[#F5D26B] text-xs font-extrabold tracking-widest">WHAT COUNTS</Text>
-              <Text className="text-[#F1F5FB] text-2xl font-black mt-2">{MEASURES.find((m) => m.key === cfg.liftMeasure)?.title}</Text>
-              <Text className="text-[#DCE6F4] mt-1">{challenge.exercise?.name}</Text>
-              <Text className="text-[#91A5C0] text-xs mt-3">
+              <Text className="text-th-gold text-xs font-extrabold tracking-widest">WHAT COUNTS</Text>
+              <Text className="text-th-text text-2xl font-black mt-2">{MEASURES.find((m) => m.key === cfg.liftMeasure)?.title}</Text>
+              <Text className="text-th-text2 mt-1">{challenge.exercise?.name}</Text>
+              <Text className="text-th-muted text-xs mt-3">
                 {MEASURES.find((m) => m.key === cfg.liftMeasure)?.hint}. Ends {shortDate(challenge.endAt)}.
               </Text>
             </Panel>
@@ -197,12 +198,12 @@ export default function ChallengeScreen() {
 
           {challenge.kind === 'TEAM_GOAL' && challenge.team ? (
             <Panel>
-              <Text className="text-[#FF93BF] text-xs font-extrabold tracking-widest">TEAM PROGRESS</Text>
-              <Text className="text-[#F1F5FB] text-2xl font-black mt-2">{Math.round(challenge.team.progress * 100)}%</Text>
-              <View className="h-4 rounded-full bg-[#0B1422] mt-3 overflow-hidden">
+              <Text className="text-th-red text-xs font-extrabold tracking-widest">TEAM PROGRESS</Text>
+              <Text className="text-th-text text-2xl font-black mt-2">{Math.round(challenge.team.progress * 100)}%</Text>
+              <View className="h-4 rounded-full bg-th-bg mt-3 overflow-hidden">
                 <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={{ width: `${Math.max(3, Math.round(challenge.team.progress * 100))}%`, height: '100%', borderRadius: 999 }} />
               </View>
-              <Text className="text-[#91A5C0] text-xs mt-2">{challenge.team.label}</Text>
+              <Text className="text-th-muted text-xs mt-2">{challenge.team.label}</Text>
             </Panel>
           ) : null}
 
@@ -210,7 +211,7 @@ export default function ChallengeScreen() {
             <StreakCalendar streak={challenge.streak} startAt={challenge.startAt} rows={rows} meId={meId} />
           ) : null}
 
-          <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mb-3">
+          <Text className="text-th-muted text-xs font-bold tracking-widest mb-3">
             {challenge.kind === 'STREAK' ? 'STANDINGS' : challenge.kind === 'TEAM_GOAL' ? 'WHO DID WHAT' : 'LEADERBOARD'}
           </Text>
 
@@ -221,13 +222,13 @@ export default function ChallengeScreen() {
         </View>
 
         {challenge.waitingCount > 0 ? (
-          <Text className="text-[#7186A1] text-xs mt-1">
+          <Text className="text-th-dim text-xs mt-1">
             Waiting for {challenge.waitingCount} {challenge.waitingCount === 1 ? 'reply' : 'replies'}
             {challenge.waiting.length > 0 ? `: ${challenge.waiting.map((u) => u.displayName || u.username).join(', ')}` : ''}
           </Text>
         ) : null}
 
-        {!teamDone && !challenge.ended ? <Text className="text-[#566C88] text-xs mt-4">{look.explain}</Text> : null}
+        {!teamDone && !challenge.ended ? <Text className="text-th-faint2 text-xs mt-4">{look.explain}</Text> : null}
 
         {challenge.isCreator ? (
           <TouchableOpacity
@@ -235,7 +236,7 @@ export default function ChallengeScreen() {
             disabled={busy}
             className="h-12 rounded-2xl items-center justify-center mt-6"
           >
-            <Text className="text-[#F2A0A0] font-semibold">Delete challenge</Text>
+            <Text className="text-th-red font-semibold">Delete challenge</Text>
           </TouchableOpacity>
         ) : joined ? (
           <TouchableOpacity
@@ -243,7 +244,7 @@ export default function ChallengeScreen() {
             disabled={busy}
             className="h-12 rounded-2xl items-center justify-center mt-6"
           >
-            <Text className="text-[#F2A0A0] font-semibold">Leave challenge</Text>
+            <Text className="text-th-red font-semibold">Leave challenge</Text>
           </TouchableOpacity>
         ) : null}
       </ScrollView>

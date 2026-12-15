@@ -19,6 +19,7 @@ import type { Routine } from '@/services/types/program';
 import { showAlert } from '@/components/ui/Dialog';
 import { ZoomableImage } from '@/components/ImageViewer';
 import { CopyRoutineSheet } from '@/components/RoutineCopySheets';
+import { C } from '@/lib/theme';
 function Stat({ value, label, color }: { value: number; label: string; color: string }) {
   return (
     <View className="mr-6">
@@ -107,10 +108,10 @@ export default function RoutineScreen() {
 
   if (status === 'loading') {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color="#8CB5EC" />
+          <ActivityIndicator color={C.accent} />
         </View>
       </SafeAreaView>
     );
@@ -118,16 +119,16 @@ export default function RoutineScreen() {
 
   if (status === 'error' || !routine) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-[#91A5C0] text-center">Couldn't load this routine.</Text>
-          {loadError ? <Text className="text-[#F2A0A0] text-xs text-center mt-2">{loadError}</Text> : null}
+          <Text className="text-th-muted text-center">Couldn't load this routine.</Text>
+          {loadError ? <Text className="text-th-red text-xs text-center mt-2">{loadError}</Text> : null}
           <TouchableOpacity
             onPress={retry}
-            className="bg-[#719AD1] h-11 px-6 rounded-xl items-center justify-center mt-4"
+            className="bg-th-primary h-11 px-6 rounded-xl items-center justify-center mt-4"
           >
-            <Text className="text-[#0B1422] font-bold">Try again</Text>
+            <Text className="text-th-ink font-bold">Try again</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -142,7 +143,7 @@ export default function RoutineScreen() {
   const minutes = seconds > 0 ? Math.max(5, Math.round(seconds / 60 / 5) * 5) : 0;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader
         right={
           !routine.isReadyMade ? (
@@ -151,17 +152,17 @@ export default function RoutineScreen() {
                 onPress={() => router.push({ pathname: '/routine-editor', params: { id: routine.id } } as any)}
                 disabled={busy}
                 activeOpacity={0.8}
-                className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
+                className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center"
               >
-                <Ionicons name="create-outline" size={19} color="#8CB5EC" />
+                <Ionicons name="create-outline" size={19} color={C.accent} />
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={confirmDelete}
                 disabled={busy}
                 activeOpacity={0.8}
-                className="w-10 h-10 rounded-full bg-[#142238] border border-[#263B55] items-center justify-center"
+                className="w-10 h-10 rounded-full bg-th-card border border-th-line items-center justify-center"
               >
-                <Ionicons name="trash-outline" size={18} color="#F2A0A0" />
+                <Ionicons name="trash-outline" size={18} color={C.red} />
               </TouchableOpacity>
               <ShareButton kind="ROUTINE" id={routine.id} name={routine.name} />
             </View>
@@ -195,14 +196,14 @@ export default function RoutineScreen() {
               onPress={addToMyRoutines}
               disabled={busy}
               activeOpacity={0.85}
-              className="bg-[#F1F5FB] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-3"
+              className="bg-th-text h-12 rounded-xl flex-row items-center justify-center gap-2 mt-3"
             >
               {busy ? (
-                <ActivityIndicator color="#0B1422" />
+                <ActivityIndicator color={C.ink} />
               ) : (
                 <>
-                  <Ionicons name="add-circle-outline" size={20} color="#0B1422" />
-                  <Text className="text-[#0B1422] font-bold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Add to my routines</Text>
+                  <Ionicons name="add-circle-outline" size={20} color={C.ink} />
+                  <Text className="text-th-ink font-bold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>Add to my routines</Text>
                 </>
               )}
             </TouchableOpacity>
@@ -211,34 +212,34 @@ export default function RoutineScreen() {
               onPress={() => startWorkout(router, routine.id)}
               disabled={busy}
               activeOpacity={0.85}
-              className="bg-[#F1F5FB] h-12 rounded-xl flex-row items-center justify-center gap-2 mt-3"
+              className="bg-th-text h-12 rounded-xl flex-row items-center justify-center gap-2 mt-3"
             >
-              <Ionicons name="play" size={17} color="#0B1422" />
-              <Text className="text-[#0B1422] font-bold">Start workout</Text>
+              <Ionicons name="play" size={17} color={C.ink} />
+              <Text className="text-th-ink font-bold">Start workout</Text>
             </TouchableOpacity>
           )}
         </HeroCard>
 
-        {actionError && <Text className="text-[#F2A0A0] text-xs text-center mt-3">{actionError}</Text>}
+        {actionError && <Text className="text-th-red text-xs text-center mt-3">{actionError}</Text>}
 
         {/* Reuse this routine elsewhere: My routines or any of the user's programs */}
         <TouchableOpacity
           onPress={() => setCopying(true)}
           disabled={busy}
           activeOpacity={0.85}
-          className="flex-row items-center justify-center mt-3 h-11 rounded-xl bg-[#142238] border border-[#263B55]"
+          className="flex-row items-center justify-center mt-3 h-11 rounded-xl bg-th-card border border-th-line"
           style={{ gap: 8 }}
         >
-          <Ionicons name="copy-outline" size={18} color="#8CB5EC" />
-          <Text className="text-[#DCE6F4] font-semibold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{routine.isReadyMade ? 'Add to one of my programs' : 'Copy to My routines or a program'}</Text>
+          <Ionicons name="copy-outline" size={18} color={C.accent} />
+          <Text className="text-th-text2 font-semibold flex-shrink" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{routine.isReadyMade ? 'Add to one of my programs' : 'Copy to My routines or a program'}</Text>
         </TouchableOpacity>
 
         {/* Exercises */}
         <SectionTitle title="Exercises" hint="Tap one to see how to do it and your history." />
 
         {routine.exercises.length === 0 && (
-          <View className="bg-[#142238] border border-[#263B55] rounded-2xl p-4">
-            <Text className="text-[#91A5C0] text-sm">This routine has no exercises yet.</Text>
+          <View className="bg-th-card border border-th-line rounded-2xl p-4">
+            <Text className="text-th-muted text-sm">This routine has no exercises yet.</Text>
           </View>
         )}
 
@@ -256,10 +257,10 @@ export default function RoutineScreen() {
                 } as any)
               }
               activeOpacity={0.85}
-              className="rounded-3xl overflow-hidden border border-[#263B55] mb-3"
+              className="rounded-3xl overflow-hidden border border-th-line mb-3"
             >
               <LinearGradient
-                colors={['#142238', '#142238', `${accent}33`]}
+                colors={[C.card, C.card, `${accent}33`]}
                 locations={[0, 0.6, 1]}
                 start={{ x: 0, y: 0.5 }}
                 end={{ x: 1, y: 0.5 }}
@@ -268,18 +269,18 @@ export default function RoutineScreen() {
 
               <View className="flex-row items-center p-3">
                 {item.exercise.image ? (
-                  <ZoomableImage uri={item.exercise.image} title={item.exercise.name} className="w-[76px] h-[76px] rounded-2xl bg-[#263B55]" />
+                  <ZoomableImage uri={item.exercise.image} title={item.exercise.name} className="w-[76px] h-[76px] rounded-2xl bg-th-line" />
                 ) : (
-                  <View className="w-[76px] h-[76px] rounded-2xl bg-[#263B55] items-center justify-center">
-                    <Ionicons name="barbell-outline" size={24} color="#8CB5EC" />
+                  <View className="w-[76px] h-[76px] rounded-2xl bg-th-line items-center justify-center">
+                    <Ionicons name="barbell-outline" size={24} color={C.accent} />
                   </View>
                 )}
 
                 <View className="flex-1 ml-3 pr-6">
-                  <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={2}>
+                  <Text className="text-th-text font-bold text-base" numberOfLines={2}>
                     {item.exercise.name}
                   </Text>
-                  <Text className="text-[#91A5C0] text-xs mt-0.5 capitalize" numberOfLines={1}>
+                  <Text className="text-th-muted text-xs mt-0.5 capitalize" numberOfLines={1}>
                     {[item.exercise.primaryMuscles[0], item.exercise.equipment ?? 'no equipment'].filter(Boolean).join(' • ')}
                   </Text>
                   <View className="flex-row items-center flex-wrap mt-1.5">
@@ -293,8 +294,8 @@ export default function RoutineScreen() {
                     ) : null}
                     {item.restSeconds ? (
                       <View className="flex-row items-center">
-                        <Ionicons name="timer-outline" size={13} color="#91A5C0" />
-                        <Text className="text-[#91A5C0] text-xs ml-1">{formatClock(item.restSeconds)} rest</Text>
+                        <Ionicons name="timer-outline" size={13} color={C.muted} />
+                        <Text className="text-th-muted text-xs ml-1">{formatClock(item.restSeconds)} rest</Text>
                       </View>
                     ) : null}
                   </View>

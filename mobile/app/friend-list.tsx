@@ -14,6 +14,7 @@ import { showAlert } from '@/components/ui/Dialog';
 import { useAuth } from '@/store/auth';
 import { friendsSeenAt, markFriendsSeen, newlyAccepted } from '@/lib/friendUpdates';
 import type { FriendRow } from '@/services/types/social';
+import { C } from '@/lib/theme';
 // Everyone you are friends with, plus the requests you sent
 export default function Friends() {
   const router = useRouter();
@@ -63,12 +64,12 @@ export default function Friends() {
   const friends = (data?.friends ?? []).filter((f) => !q || f.user.username.toLowerCase().includes(q) || (f.user.displayName ?? '').toLowerCase().includes(q));
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader
         title="Friends"
         right={
-          <TouchableOpacity onPress={() => router.push('/friend-search')} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-[#719AD1] items-center justify-center">
-            <Ionicons name="person-add" size={18} color="#0B1422" />
+          <TouchableOpacity onPress={() => router.push('/friend-search')} activeOpacity={0.8} className="w-10 h-10 rounded-full bg-th-primary items-center justify-center">
+            <Ionicons name="person-add" size={18} color={C.ink} />
           </TouchableOpacity>
         }
       />
@@ -78,7 +79,7 @@ export default function Friends() {
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            tintColor="#8CB5EC"
+            tintColor={C.accent}
             onRefresh={async () => {
               setRefreshing(true);
               await load();
@@ -87,33 +88,33 @@ export default function Friends() {
           />
         }
       >
-        {!data && !error ? <ActivityIndicator color="#8CB5EC" style={{ marginTop: 40 }} /> : null}
-        {error ? <Text className="text-[#F2A0A0]">{error}</Text> : null}
+        {!data && !error ? <ActivityIndicator color={C.accent} style={{ marginTop: 40 }} /> : null}
+        {error ? <Text className="text-th-red">{error}</Text> : null}
 
         {data && data.friends.length > 0 ? (
-          <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4 h-12 mb-4">
-            <Ionicons name="search" size={18} color="#7186A1" />
-            <TextInput value={query} onChangeText={setQuery} placeholder="Search your friends" placeholderTextColor="#7186A1" autoCapitalize="none" className="flex-1 text-[#F1F5FB] ml-3" />
+          <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-4 h-12 mb-4">
+            <Ionicons name="search" size={18} color={C.dim} />
+            <TextInput value={query} onChangeText={setQuery} placeholder="Search your friends" placeholderTextColor={C.dim} autoCapitalize="none" className="flex-1 text-th-text ml-3" />
           </View>
         ) : null}
 
         {accepted.length > 0 ? (
-          <View className="bg-[#123A2E] border border-[#2E7D5B] rounded-2xl p-4 mb-4 flex-row items-center">
-            <Ionicons name="person-add" size={20} color="#5BD6A0" />
-            <Text className="text-[#DCF5EA] flex-1 ml-3">
+          <View className="bg-th-greenbg border border-th-greenline rounded-2xl p-4 mb-4 flex-row items-center">
+            <Ionicons name="person-add" size={20} color={C.green} />
+            <Text className="text-th-text flex-1 ml-3">
               {accepted.map((f) => f.user.displayName || f.user.username).join(', ')} accepted your friend request.
             </Text>
           </View>
         ) : null}
 
-        {data ? <Text className="text-[#91A5C0] text-xs font-semibold mb-3">{data.friends.length} {data.friends.length === 1 ? 'FRIEND' : 'FRIENDS'}</Text> : null}
+        {data ? <Text className="text-th-muted text-xs font-semibold mb-3">{data.friends.length} {data.friends.length === 1 ? 'FRIEND' : 'FRIENDS'}</Text> : null}
 
         {data && data.friends.length === 0 ? (
-          <View className="bg-[#142238] border border-[#263B55] rounded-3xl p-6">
-            <Text className="text-[#F1F5FB] font-bold text-lg">No friends yet</Text>
-            <Text className="text-[#91A5C0] mt-2">Search a username to add your first training partner.</Text>
-            <TouchableOpacity onPress={() => router.push('/friend-search')} className="mt-4 self-start bg-[#719AD1] px-5 py-3 rounded-full">
-              <Text className="text-[#0B1422] font-bold">Find friends</Text>
+          <View className="bg-th-card border border-th-line rounded-3xl p-6">
+            <Text className="text-th-text font-bold text-lg">No friends yet</Text>
+            <Text className="text-th-muted mt-2">Search a username to add your first training partner.</Text>
+            <TouchableOpacity onPress={() => router.push('/friend-search')} className="mt-4 self-start bg-th-primary px-5 py-3 rounded-full">
+              <Text className="text-th-ink font-bold">Find friends</Text>
             </TouchableOpacity>
           </View>
         ) : null}
@@ -127,18 +128,18 @@ export default function Friends() {
               <TouchableOpacity
                 onPress={() => router.push({ pathname: '/messages/[userId]', params: { userId: row.user.id } } as any)}
                 activeOpacity={0.8}
-                className="w-10 h-10 rounded-full bg-[#192C46] border border-[#344C66] items-center justify-center ml-2"
+                className="w-10 h-10 rounded-full bg-th-card2 border border-th-line2 items-center justify-center ml-2"
               >
-                <Ionicons name="chatbubble-outline" size={18} color="#8CB5EC" />
+                <Ionicons name="chatbubble-outline" size={18} color={C.accent} />
               </TouchableOpacity>
             }
           />
         ))}
-        {data && data.friends.length > 0 && friends.length === 0 ? <Text className="text-[#91A5C0] text-center mt-6">No friend matches "{query}".</Text> : null}
+        {data && data.friends.length > 0 && friends.length === 0 ? <Text className="text-th-muted text-center mt-6">No friend matches "{query}".</Text> : null}
 
         {data && data.outgoing.length > 0 ? (
           <View className="mt-8">
-            <Text className="text-[#91A5C0] text-xs font-semibold mb-3">SENT ({data.outgoing.length})</Text>
+            <Text className="text-th-muted text-xs font-semibold mb-3">SENT ({data.outgoing.length})</Text>
             {data.outgoing.map((row) => (
               <UserRow
                 key={row.user.id}

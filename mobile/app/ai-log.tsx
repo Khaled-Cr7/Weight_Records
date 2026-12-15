@@ -16,6 +16,7 @@ import { ApiError } from '@/lib/api';
 import type { AiAmount, AiItem, AiLogBody, AiNutrients, AnyFood, Meal } from '@/services/types/nutrition';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const EXAMPLES = ['3 eggs and a cup of rice for breakfast', '200g chicken breast, 1 banana, a glass of milk'];
 
 const REASONS: Record<string, string> = {
@@ -192,37 +193,37 @@ export default function AiLog() {
   const changingRow = rows?.find((r) => r.id === changing) ?? null;
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title="Log by text" onBack={rows ? () => setRows(null) : undefined} />
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         {rows === null ? (
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }} keyboardShouldPersistTaps="handled">
-            <Text className="text-[#91A5C0] mb-4">Adding to {dayLabel(date).toLowerCase()}. Say it the way you would to a friend. You can check every food before it is saved.</Text>
+            <Text className="text-th-muted mb-4">Adding to {dayLabel(date).toLowerCase()}. Say it the way you would to a friend. You can check every food before it is saved.</Text>
             <MealChips value={meal} onChange={setMeal} />
             <TextInput
               value={text}
               onChangeText={setText}
               placeholder="e.g. 3 eggs and a cup of rice"
-              placeholderTextColor="#7186A1"
-              selectionColor="#719AD1"
+              placeholderTextColor={C.dim}
+              selectionColor={C.primary}
               multiline
               maxLength={500}
               textAlignVertical="top"
-              className="bg-[#142238] border border-[#263B55] rounded-2xl px-4 py-3 text-[#F1F5FB] text-base mt-2"
+              className="bg-th-card border border-th-line rounded-2xl px-4 py-3 text-th-text text-base mt-2"
               style={{ minHeight: 110 }}
             />
             <View className="flex-row items-center mt-2 mb-4">
-              <Ionicons name="mic-outline" size={16} color="#7186A1" />
-              <Text className="text-[#7186A1] text-xs ml-1.5 flex-1">Tip: tap the microphone on your keyboard to speak.</Text>
+              <Ionicons name="mic-outline" size={16} color={C.dim} />
+              <Text className="text-th-dim text-xs ml-1.5 flex-1">Tip: tap the microphone on your keyboard to speak.</Text>
             </View>
-            {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+            {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
             <CustomButton title="Read it" onPress={() => read()} isLoading={reading} />
-            <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mt-8 mb-2">TRY</Text>
+            <Text className="text-th-muted text-xs font-bold tracking-widest mt-8 mb-2">TRY</Text>
             {EXAMPLES.map((example) => (
-              <TouchableOpacity key={example} onPress={() => setText(example)} activeOpacity={0.8} className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-3 py-3 mb-2">
+              <TouchableOpacity key={example} onPress={() => setText(example)} activeOpacity={0.8} className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-3 py-3 mb-2">
                 <IconBubble icon="sparkles" size={30} />
-                <Text className="text-[#DCE6F4] flex-1 ml-3">{example}</Text>
-                <Ionicons name="arrow-up-outline" size={16} color="#7186A1" style={{ transform: [{ rotate: '-45deg' }] }} />
+                <Text className="text-th-text2 flex-1 ml-3">{example}</Text>
+                <Ionicons name="arrow-up-outline" size={16} color={C.dim} style={{ transform: [{ rotate: '-45deg' }] }} />
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -230,12 +231,12 @@ export default function AiLog() {
           <>
             <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 30 }} keyboardShouldPersistTaps="handled">
               <MealChips value={meal} onChange={setMeal} />
-              <Text className="text-[#91A5C0] mb-1 mt-1">Check each food and amount, then add them to {dayLabel(date).toLowerCase()}.</Text>
+              <Text className="text-th-muted mb-1 mt-1">Check each food and amount, then add them to {dayLabel(date).toLowerCase()}.</Text>
               <View className="flex-row items-center mb-3">
-                <Ionicons name={parser === 'model' ? 'sparkles' : 'text-outline'} size={13} color="#7186A1" />
-                <Text className="text-[#7186A1] text-xs ml-1.5">{parser === 'model' ? 'Read by the AI model' : 'Read by the quick rules'}</Text>
+                <Ionicons name={parser === 'model' ? 'sparkles' : 'text-outline'} size={13} color={C.dim} />
+                <Text className="text-th-dim text-xs ml-1.5">{parser === 'model' ? 'Read by the AI model' : 'Read by the quick rules'}</Text>
               </View>
-              {error ? <Text className="text-[#F2A0A0] mb-3">{error}</Text> : null}
+              {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
 
               {rows.map((row) => {
                 const n = nutrientsOf(row);
@@ -243,111 +244,111 @@ export default function AiLog() {
                 const bad = !!row.food && (value === null || value <= 0);
                 if (!row.food) {
                   return (
-                    <View key={row.id} className="bg-[#142238] border border-[#E8B86B] rounded-2xl p-4 mb-3">
+                    <View key={row.id} className="bg-th-card border border-th-amber rounded-2xl p-4 mb-3">
                       <View className="flex-row items-start">
-                        <Text className="text-[#91A5C0] flex-1">You said: “{row.item.raw}”</Text>
+                        <Text className="text-th-muted flex-1">You said: “{row.item.raw}”</Text>
                         <TouchableOpacity onPress={() => remove(row.id)} hitSlop={10}>
-                          <Ionicons name="close" size={20} color="#91A5C0" />
+                          <Ionicons name="close" size={20} color={C.muted} />
                         </TouchableOpacity>
                       </View>
-                      <Text className="text-[#E8B86B] font-semibold mt-2">No match found for “{row.item.phrase}”</Text>
-                      <TouchableOpacity onPress={() => setChanging(row.id)} activeOpacity={0.85} className="self-start flex-row items-center bg-[#719AD1] rounded-full px-4 py-2.5 mt-3">
-                        <Ionicons name="search" size={16} color="#0B1422" />
-                        <Text className="text-[#0B1422] font-bold ml-1.5">Search for it</Text>
+                      <Text className="text-th-amber font-semibold mt-2">No match found for “{row.item.phrase}”</Text>
+                      <TouchableOpacity onPress={() => setChanging(row.id)} activeOpacity={0.85} className="self-start flex-row items-center bg-th-primary rounded-full px-4 py-2.5 mt-3">
+                        <Ionicons name="search" size={16} color={C.ink} />
+                        <Text className="text-th-ink font-bold ml-1.5">Search for it</Text>
                       </TouchableOpacity>
                     </View>
                   );
                 }
                 const estimated = row.amount?.estimated && !row.touched;
                 return (
-                  <View key={row.id} className={`bg-[#142238] border rounded-2xl p-4 mb-3 ${estimated || row.item.needsCheck ? 'border-[#E8B86B]' : 'border-[#263B55]'}`}>
+                  <View key={row.id} className={`bg-th-card border rounded-2xl p-4 mb-3 ${estimated || row.item.needsCheck ? 'border-th-amber' : 'border-th-line'}`}>
                     <View className="flex-row items-start">
-                      <Text className="text-[#91A5C0] flex-1 text-xs">You said: “{row.item.raw}”</Text>
+                      <Text className="text-th-muted flex-1 text-xs">You said: “{row.item.raw}”</Text>
                       <TouchableOpacity onPress={() => remove(row.id)} hitSlop={10}>
-                        <Ionicons name="close" size={20} color="#91A5C0" />
+                        <Ionicons name="close" size={20} color={C.muted} />
                       </TouchableOpacity>
                     </View>
-                    <Text className="text-[#F1F5FB] font-bold text-base mt-1">{row.food.name}</Text>
-                    {row.food.brand ? <Text className="text-[#8CB5EC] text-xs mt-0.5">{row.food.brand}</Text> : null}
+                    <Text className="text-th-text font-bold text-base mt-1">{row.food.name}</Text>
+                    {row.food.brand ? <Text className="text-th-accent text-xs mt-0.5">{row.food.brand}</Text> : null}
                     <View className="flex-row flex-wrap mt-1.5">
                       {row.reason ? (
-                        <View className="bg-[#192C46] rounded-full px-2.5 py-1 mr-2 mb-1">
-                          <Text className="text-[#8CB5EC] text-xs font-semibold">{REASONS[row.reason]}</Text>
+                        <View className="bg-th-card2 rounded-full px-2.5 py-1 mr-2 mb-1">
+                          <Text className="text-th-accent text-xs font-semibold">{REASONS[row.reason]}</Text>
                         </View>
                       ) : null}
                       {estimated ? (
-                        <View className="bg-[#2A2418] border border-[#E8B86B] rounded-full px-2.5 py-1 mr-2 mb-1">
-                          <Text className="text-[#E8B86B] text-xs font-semibold">≈ estimate, please check</Text>
+                        <View className="bg-th-amberbg border border-th-amber rounded-full px-2.5 py-1 mr-2 mb-1">
+                          <Text className="text-th-amber text-xs font-semibold">≈ estimate, please check</Text>
                         </View>
                       ) : null}
                     </View>
 
                     <View className="flex-row items-center mt-2">
-                      <Text className="text-[#91A5C0] mr-3">Amount</Text>
+                      <Text className="text-th-muted mr-3">Amount</Text>
                       <TextInput
                         value={row.input}
                         onChangeText={(v) => update(row.id, { input: v, touched: true })}
                         keyboardType="decimal-pad"
                         maxLength={7}
                         selectTextOnFocus
-                        className={`bg-[#0B1422] border rounded-xl px-3 h-11 min-w-[86px] text-[#F1F5FB] text-base text-center ${bad ? 'border-[#F2A0A0]' : 'border-[#344C66]'}`}
+                        className={`bg-th-bg border rounded-xl px-3 h-11 min-w-[86px] text-th-text text-base text-center ${bad ? 'border-th-red' : 'border-th-line2'}`}
                       />
-                      <Text className="text-[#DCE6F4] ml-2 font-semibold">{row.food.kind === 'FOOD' ? 'g' : row.food.servingLabel}</Text>
+                      <Text className="text-th-text2 ml-2 font-semibold">{row.food.kind === 'FOOD' ? 'g' : row.food.servingLabel}</Text>
                     </View>
-                    {estimated && row.amount?.note ? <Text className="text-[#E8B86B] text-xs mt-2">{row.amount.note}</Text> : null}
-                    {row.item.warning ? <Text className="text-[#F2A0A0] text-xs mt-2">{row.item.warning}</Text> : null}
-                    {row.item.needsCheck && !estimated && row.reason === 'match' ? <Text className="text-[#E8B86B] text-xs mt-2">Only part of what you typed matched, so please check this food.</Text> : null}
+                    {estimated && row.amount?.note ? <Text className="text-th-amber text-xs mt-2">{row.amount.note}</Text> : null}
+                    {row.item.warning ? <Text className="text-th-red text-xs mt-2">{row.item.warning}</Text> : null}
+                    {row.item.needsCheck && !estimated && row.reason === 'match' ? <Text className="text-th-amber text-xs mt-2">Only part of what you typed matched, so please check this food.</Text> : null}
 
                     {n ? (
-                      <Text className="text-[#DCE6F4] mt-3">
+                      <Text className="text-th-text2 mt-3">
                         <Text className="font-bold">{fmtKcal(n.kcal)} kcal</Text>
                         <Text style={{ color: MACRO_COLORS.protein }}>  P {fmtG(n.protein)}</Text>
                         <Text style={{ color: MACRO_COLORS.carbs }}>  C {fmtG(n.carbs)}</Text>
                         <Text style={{ color: MACRO_COLORS.fat }}>  F {fmtG(n.fat)}</Text>
                       </Text>
                     ) : (
-                      <Text className="text-[#F2A0A0] mt-3 text-sm">Enter an amount above zero</Text>
+                      <Text className="text-th-red mt-3 text-sm">Enter an amount above zero</Text>
                     )}
 
-                    <TouchableOpacity onPress={() => setChanging(row.id)} disabled={resolving === row.id} activeOpacity={0.8} className="self-start flex-row items-center mt-3 bg-[#192C46] border border-[#344C66] rounded-full px-4 py-2">
-                      {resolving === row.id ? <ActivityIndicator color="#8CB5EC" size="small" /> : <Ionicons name="swap-horizontal" size={16} color="#8CB5EC" />}
-                      <Text className="text-[#DCE6F4] font-semibold ml-1.5">Change food</Text>
+                    <TouchableOpacity onPress={() => setChanging(row.id)} disabled={resolving === row.id} activeOpacity={0.8} className="self-start flex-row items-center mt-3 bg-th-card2 border border-th-line2 rounded-full px-4 py-2">
+                      {resolving === row.id ? <ActivityIndicator color={C.accent} size="small" /> : <Ionicons name="swap-horizontal" size={16} color={C.accent} />}
+                      <Text className="text-th-text2 font-semibold ml-1.5">Change food</Text>
                     </TouchableOpacity>
                   </View>
                 );
               })}
-              {skipped > 0 ? <Text className="text-[#E8B86B] text-center text-sm">{skipped} without a food will be skipped.</Text> : null}
+              {skipped > 0 ? <Text className="text-th-amber text-center text-sm">{skipped} without a food will be skipped.</Text> : null}
 
               {/* Add more foods to this list without losing the ones above */}
-              <Text className="text-[#91A5C0] text-xs font-bold tracking-widest mt-3 mb-2">ADD MORE</Text>
-              <View className="flex-row items-end bg-[#142238] border border-[#263B55] rounded-2xl pl-4 pr-2 py-2">
+              <Text className="text-th-muted text-xs font-bold tracking-widest mt-3 mb-2">ADD MORE</Text>
+              <View className="flex-row items-end bg-th-card border border-th-line rounded-2xl pl-4 pr-2 py-2">
                 <TextInput
                   value={more}
                   onChangeText={setMore}
                   placeholder="e.g. and a glass of orange juice"
-                  placeholderTextColor="#7186A1"
-                  selectionColor="#719AD1"
+                  placeholderTextColor={C.dim}
+                  selectionColor={C.primary}
                   multiline
                   maxLength={500}
-                  className="flex-1 text-[#F1F5FB] text-base py-1.5"
+                  className="flex-1 text-th-text text-base py-1.5"
                   style={{ maxHeight: 100 }}
                 />
                 <TouchableOpacity
                   onPress={() => read(true)}
                   disabled={reading || more.trim().length < 2}
                   activeOpacity={0.85}
-                  className={`w-10 h-10 rounded-full items-center justify-center ml-2 bg-[#719AD1] ${reading || more.trim().length < 2 ? 'opacity-40' : ''}`}
+                  className={`w-10 h-10 rounded-full items-center justify-center ml-2 bg-th-primary ${reading || more.trim().length < 2 ? 'opacity-40' : ''}`}
                 >
-                  {reading ? <ActivityIndicator color="#0B1422" size="small" /> : <Ionicons name="arrow-up" size={20} color="#0B1422" />}
+                  {reading ? <ActivityIndicator color={C.ink} size="small" /> : <Ionicons name="arrow-up" size={20} color={C.ink} />}
                 </TouchableOpacity>
               </View>
             </ScrollView>
 
-            <View className="bg-[#142238] border-t border-[#263B55] px-5 pt-3 pb-4">
+            <View className="bg-th-card border-t border-th-line px-5 pt-3 pb-4">
               <View className="flex-row items-center mb-3">
-                <Text className="text-[#F1F5FB] font-bold flex-1">
+                <Text className="text-th-text font-bold flex-1">
                   {fmtKcal(totals.kcal)} kcal
-                  <Text className="text-[#91A5C0] font-normal">  ·  P {fmtG(totals.protein)}  C {fmtG(totals.carbs)}  F {fmtG(totals.fat)}</Text>
+                  <Text className="text-th-muted font-normal">  ·  P {fmtG(totals.protein)}  C {fmtG(totals.carbs)}  F {fmtG(totals.fat)}</Text>
                 </Text>
               </View>
               <CustomButton title={ready.length === 1 ? 'Add 1 food' : `Add ${ready.length} foods`} onPress={save} isLoading={saving} style={invalid || ready.length === 0 ? 'opacity-40' : undefined} />

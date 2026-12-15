@@ -5,6 +5,7 @@ import { Image as ExpoImage } from 'expo-image';
 import { apiBaseUrl, authHeaders } from '@/lib/api';
 import { Text } from '@/components/ui/Text';
 
+import { C } from '@/lib/theme';
 // Preset avatars: a colour per key (a1..a8, shown with the user's initials)
 export const AVATAR_KEYS = ['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8'] as const;
 
@@ -64,10 +65,10 @@ export function Avatar({
   const key = avatarKey ?? user.avatarKey ?? 'a1';
   const round = { width: size, height: size, borderRadius: size / 2 };
 
-  if (photo) return <Image source={{ uri: photo }} style={[round, { backgroundColor: '#263B55' }]} />;
+  if (photo) return <Image source={{ uri: photo }} style={[round, { backgroundColor: C.line }]} />;
 
   if (isPhotoKey(key) && user.id) {
-    return <ExpoImage source={{ uri: photoUri(user.id, key), headers: authHeaders() }} cachePolicy="memory-disk" style={[round, { backgroundColor: '#263B55' }]} />;
+    return <ExpoImage source={{ uri: photoUri(user.id, key), headers: authHeaders() }} cachePolicy="memory-disk" style={[round, { backgroundColor: C.line }]} />;
   }
 
   const picture = PICTURE_AVATARS[key];

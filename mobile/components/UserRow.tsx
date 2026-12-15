@@ -18,7 +18,7 @@ export function UserRow({
   const router = useRouter();
 
   return (
-    <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl p-3 mb-2">
+    <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl p-3 mb-2">
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={() => router.push({ pathname: '/users/[id]', params: { id: user.id } })}
@@ -26,10 +26,10 @@ export function UserRow({
       >
         <Avatar user={user} size={46} />
         <View className="ml-3 flex-1">
-          <Text className="text-[#F1F5FB] font-bold text-base" numberOfLines={1}>
+          <Text className="text-th-text font-bold text-base" numberOfLines={1}>
             {user.displayName || user.username}
           </Text>
-          <Text className="text-[#91A5C0] text-xs mt-0.5" numberOfLines={1}>
+          <Text className="text-th-muted text-xs mt-0.5" numberOfLines={1}>
             {subtitle ?? `@${user.username}`}
           </Text>
         </View>
@@ -55,9 +55,9 @@ export function SmallButton({
       onPress={onPress}
       disabled={disabled}
       activeOpacity={0.8}
-      className={`px-4 py-2 rounded-full ml-2 ${tone === 'primary' ? 'bg-[#719AD1]' : 'bg-[#192C46] border border-[#344C66]'} ${disabled ? 'opacity-50' : ''}`}
+      className={`px-4 py-2 rounded-full ml-2 ${tone === 'primary' ? 'bg-th-primary' : 'bg-th-card2 border border-th-line2'} ${disabled ? 'opacity-50' : ''}`}
     >
-      <Text className={`font-bold text-sm ${tone === 'primary' ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`}>{label}</Text>
+      <Text className={`font-bold text-sm ${tone === 'primary' ? 'text-th-ink' : 'text-th-text2'}`}>{label}</Text>
     </TouchableOpacity>
   );
 }

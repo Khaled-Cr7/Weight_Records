@@ -8,6 +8,10 @@ module.exports = {
         colors: {
           primary: '#dfe7ea',
           secondary: '#344c66',
+          // Theme colours (light and dark): bg-th-card, text-th-muted... values come from lib/theme.ts
+          th: Object.fromEntries(
+            Object.keys(require('./constants/palette.json').tokens).map((name) => [name, `rgb(var(--th-${name}) / <alpha-value>)`])
+          ),
         },
     },
   },

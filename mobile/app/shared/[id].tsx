@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api';
 import { formatWeight } from '@/lib/units';
 
 import { showAlert, showToast } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 function setText(set: SharedSet): string {
   const reps = set.repMode === 'RANGE' ? `${set.targetRepsMin}-${set.targetRepsMax}` : `${set.targetReps}`;
   return set.targetWeightKg ? `${formatWeight(set.targetWeightKg)} x ${reps}` : `${reps} reps`;
@@ -42,10 +43,10 @@ export default function SharedPreview() {
 
   if (!share) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader />
         <View className="flex-1 items-center justify-center px-8">
-          {error ? <Text className="text-[#F2A0A0] text-center">{error}</Text> : <ActivityIndicator color="#8CB5EC" />}
+          {error ? <Text className="text-th-red text-center">{error}</Text> : <ActivityIndicator color={C.accent} />}
         </View>
       </SafeAreaView>
     );
@@ -75,31 +76,31 @@ export default function SharedPreview() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader />
       <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: 60 }}>
         {share.sender ? (
           <View className="flex-row items-center mb-5">
             <Avatar user={share.sender} size={36} />
-            <Text className="text-[#91A5C0] ml-3 flex-1">
+            <Text className="text-th-muted ml-3 flex-1">
               {share.isMine ? 'You shared this' : `${share.sender.displayName || share.sender.username} shared this with you`}
             </Text>
           </View>
         ) : null}
 
-        <Text className="text-[#91A5C0] text-xs font-bold tracking-widest">{share.kind === 'PROGRAM' ? 'PROGRAM' : 'ROUTINE'}</Text>
-        <Text className="text-[#F1F5FB] text-3xl font-bold mt-1">{content.name}</Text>
-        {content.description ? <Text className="text-[#DCE6F4] mt-2">{content.description}</Text> : null}
-        <Text className="text-[#7186A1] text-xs mt-2">A copy from {new Date(share.createdAt).toLocaleDateString()}. Later changes by the sender don't affect it.</Text>
+        <Text className="text-th-muted text-xs font-bold tracking-widest">{share.kind === 'PROGRAM' ? 'PROGRAM' : 'ROUTINE'}</Text>
+        <Text className="text-th-text text-3xl font-bold mt-1">{content.name}</Text>
+        {content.description ? <Text className="text-th-text2 mt-2">{content.description}</Text> : null}
+        <Text className="text-th-dim text-xs mt-2">A copy from {new Date(share.createdAt).toLocaleDateString()}. Later changes by the sender don't affect it.</Text>
 
         {content.routines.map((routine, index) => (
           <View key={index} className="mt-6">
-            {share.kind === 'PROGRAM' ? <Text className="text-[#F1F5FB] text-lg font-bold mb-2">{routine.name}</Text> : null}
-            {routine.exercises.length === 0 ? <Text className="text-[#91A5C0]">No exercises.</Text> : null}
+            {share.kind === 'PROGRAM' ? <Text className="text-th-text text-lg font-bold mb-2">{routine.name}</Text> : null}
+            {routine.exercises.length === 0 ? <Text className="text-th-muted">No exercises.</Text> : null}
             {routine.exercises.map((exercise, i) => (
-              <View key={i} className="bg-[#142238] border border-[#263B55] rounded-2xl p-3 mb-2">
-                <Text className="text-[#F1F5FB] font-semibold">{exercise.name}</Text>
-                <Text className="text-[#91A5C0] text-xs mt-1">{exerciseLine(exercise)}</Text>
+              <View key={i} className="bg-th-card border border-th-line rounded-2xl p-3 mb-2">
+                <Text className="text-th-text font-semibold">{exercise.name}</Text>
+                <Text className="text-th-muted text-xs mt-1">{exerciseLine(exercise)}</Text>
               </View>
             ))}
           </View>
@@ -109,13 +110,13 @@ export default function SharedPreview() {
           <View className="mt-6">
             {saved ? (
               <View className="flex-row items-center justify-center mb-3" style={{ gap: 6 }}>
-                <Ionicons name="checkmark-circle" size={18} color="#5BD6A0" />
-                <Text className="text-[#5BD6A0] font-semibold">{created ? 'Added to your library' : 'You have added this before'}</Text>
+                <Ionicons name="checkmark-circle" size={18} color={C.green} />
+                <Text className="text-th-green font-semibold">{created ? 'Added to your library' : 'You have added this before'}</Text>
               </View>
             ) : null}
             {created ? (
-              <TouchableOpacity onPress={open} activeOpacity={0.8} className="min-h-14 py-3 rounded-2xl bg-[#719AD1] items-center justify-center mb-3">
-                <Text className="text-[#0B1422] font-bold text-base">Open</Text>
+              <TouchableOpacity onPress={open} activeOpacity={0.8} className="min-h-14 py-3 rounded-2xl bg-th-primary items-center justify-center mb-3">
+                <Text className="text-th-ink font-bold text-base">Open</Text>
               </TouchableOpacity>
             ) : null}
             {/* Can be added again, for example after the first copy was deleted */}
@@ -123,17 +124,17 @@ export default function SharedPreview() {
               onPress={save}
               disabled={busy}
               activeOpacity={0.8}
-              className={`min-h-14 py-3 px-4 rounded-2xl items-center justify-center ${saved ? 'bg-[#192C46] border border-[#3A5A80]' : 'bg-[#719AD1]'} ${busy ? 'opacity-50' : ''}`}
+              className={`min-h-14 py-3 px-4 rounded-2xl items-center justify-center ${saved ? 'bg-th-card2 border border-th-line3' : 'bg-th-primary'} ${busy ? 'opacity-50' : ''}`}
             >
               {/* One line of text with the icon inside it, made smaller if it does not fit. Some Samsung
                   phones draw text wider than it was measured, which cut "Add to my library" short. */}
               <Text
-                className={`w-full text-center font-bold text-base ${saved ? 'text-[#DCE6F4]' : 'text-[#0B1422]'}`}
+                className={`w-full text-center font-bold text-base ${saved ? 'text-th-text2' : 'text-th-ink'}`}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.6}
               >
-                <Ionicons name="add-circle-outline" size={18} color={saved ? '#8CB5EC' : '#0B1422'} />
+                <Ionicons name="add-circle-outline" size={18} color={saved ? C.accent : C.ink} />
                 {'  '}
                 {busy ? 'Adding...' : saved ? 'Add another copy' : 'Add to my library'}
               </Text>

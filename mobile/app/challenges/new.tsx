@@ -18,6 +18,7 @@ import { ApiError } from '@/lib/api';
 import { toKg, unitLabel, useWeightUnit, weightStep } from '@/lib/units';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { C } from '@/lib/theme';
 const RACE_DAYS = [3, 7, 14, 30, 60, 90];
 const DEADLINE_DAYS = [7, 14, 30, 60, 90, 180];
 const WEEKS = [1, 2, 4, 6, 8, 12];
@@ -25,8 +26,8 @@ const WEEKS = [1, 2, 4, 6, 8, 12];
 function Label({ text, hint }: { text: string; hint?: string }) {
   return (
     <View className="mt-6 mb-2">
-      <Text className="text-[#DCE6F4] text-sm font-bold">{text}</Text>
-      {hint ? <Text className="text-[#7186A1] text-xs mt-0.5">{hint}</Text> : null}
+      <Text className="text-th-text2 text-sm font-bold">{text}</Text>
+      {hint ? <Text className="text-th-dim text-xs mt-0.5">{hint}</Text> : null}
     </View>
   );
 }
@@ -37,9 +38,9 @@ function Chip({ label, on, onPress, color }: { label: string; on: boolean; onPre
       onPress={onPress}
       activeOpacity={0.8}
       style={on ? { backgroundColor: color, borderColor: color } : undefined}
-      className={`px-4 h-10 rounded-full items-center justify-center border mr-2 mb-2 ${on ? '' : 'bg-[#142238] border-[#263B55]'}`}
+      className={`px-4 h-10 rounded-full items-center justify-center border mr-2 mb-2 ${on ? '' : 'bg-th-card border-th-line'}`}
     >
-      <Text className={`text-sm font-bold capitalize ${on ? 'text-[#0B1422]' : 'text-[#DCE6F4]'}`}>{label}</Text>
+      <Text className={`text-sm font-bold capitalize ${on ? 'text-th-ink' : 'text-th-text2'}`}>{label}</Text>
     </TouchableOpacity>
   );
 }
@@ -49,14 +50,14 @@ function Choice({ title, hint, on, onPress, color }: { title: string; hint: stri
     <TouchableOpacity
       onPress={onPress}
       activeOpacity={0.8}
-      style={on ? { borderColor: color, backgroundColor: '#17294A' } : undefined}
-      className={`flex-row items-center rounded-2xl p-3 mb-2 border ${on ? '' : 'bg-[#142238] border-[#263B55]'}`}
+      style={on ? { borderColor: color, backgroundColor: C.sel2 } : undefined}
+      className={`flex-row items-center rounded-2xl p-3 mb-2 border ${on ? '' : 'bg-th-card border-th-line'}`}
     >
       <View className="flex-1">
-        <Text className="text-[#F1F5FB] font-bold">{title}</Text>
-        <Text className="text-[#91A5C0] text-xs mt-0.5">{hint}</Text>
+        <Text className="text-th-text font-bold">{title}</Text>
+        <Text className="text-th-muted text-xs mt-0.5">{hint}</Text>
       </View>
-      <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? '#5BD6A0' : '#566C88'} />
+      <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? C.green : C.faint2} />
     </TouchableOpacity>
   );
 }
@@ -124,7 +125,7 @@ export default function NewChallenge() {
   const pickExercise = () => router.push({ pathname: '/exercises', params: { pick: '1' } } as any);
 
   const look = kind ? KINDS[kind] : null;
-  const accent = look?.accent ?? '#719AD1';
+  const accent = look?.accent ?? C.primary;
   const usesMetric = kind === 'RACE' || kind === 'TARGET_RACE' || kind === 'TEAM_GOAL';
   const usesLift = kind === 'FIRST_TO_LIFT' || kind === 'BEST_LIFT';
   const metricFound = METRICS.find((m) => m.key === metric);
@@ -210,10 +211,10 @@ export default function NewChallenge() {
   // ----- Step 1: pick the kind of challenge -----
   if (!kind) {
     return (
-      <SafeAreaView className="flex-1 bg-[#0B1422]">
+      <SafeAreaView className="flex-1 bg-th-bg">
         <ScreenHeader title="New challenge" />
         <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 60 }}>
-          <Text className="text-[#91A5C0] mb-4">What kind of challenge?</Text>
+          <Text className="text-th-muted mb-4">What kind of challenge?</Text>
           <View className="flex-row flex-wrap justify-between">
             {KIND_ORDER.map((k) => {
               const item = KINDS[k];
@@ -245,20 +246,20 @@ export default function NewChallenge() {
   );
 
   const exerciseButton = (
-    <TouchableOpacity onPress={pickExercise} activeOpacity={0.8} className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl p-4">
+    <TouchableOpacity onPress={pickExercise} activeOpacity={0.8} className="flex-row items-center bg-th-card border border-th-line rounded-2xl p-4">
       <Ionicons name="barbell-outline" size={22} color={accent} />
-      <Text className={`ml-3 flex-1 font-semibold ${exercise ? 'text-[#F1F5FB]' : 'text-[#7186A1]'}`} numberOfLines={1}>
+      <Text className={`ml-3 flex-1 font-semibold ${exercise ? 'text-th-text' : 'text-th-dim'}`} numberOfLines={1}>
         {exercise ? exercise.name : 'Choose an exercise'}
       </Text>
-      <Ionicons name="chevron-forward" size={18} color="#7186A1" />
+      <Ionicons name="chevron-forward" size={18} color={C.dim} />
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-[#0B1422]">
+    <SafeAreaView className="flex-1 bg-th-bg">
       <ScreenHeader title={look?.title} onBack={() => setKind(null)} right={
         <TouchableOpacity onPress={() => setKind(null)} className="px-3 py-2">
-          <Text className="text-[#8CB5EC] font-semibold">Change type</Text>
+          <Text className="text-th-accent font-semibold">Change type</Text>
         </TouchableOpacity>
       } />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
@@ -275,8 +276,8 @@ export default function NewChallenge() {
             onChangeText={setName}
             maxLength={60}
             placeholder={suggestion}
-            placeholderTextColor="#566C88"
-            className="h-14 px-4 rounded-2xl bg-[#142238] border border-[#263B55] text-[#F1F5FB] text-base"
+            placeholderTextColor={C.faint2}
+            className="h-14 px-4 rounded-2xl bg-th-card border border-th-line text-th-text text-base"
           />
 
           {usesMetric ? (
@@ -310,16 +311,16 @@ export default function NewChallenge() {
           {kind === 'TARGET_RACE' || kind === 'TEAM_GOAL' ? (
             <>
               <Label text={kind === 'TARGET_RACE' ? 'Target' : 'Team goal'} hint={`In ${metricInfo?.unit}`} />
-              <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl px-4">
+              <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-4">
                 <TextInput
                   value={target}
                   onChangeText={setTarget}
                   keyboardType="decimal-pad"
                   placeholder={metric === 'VOLUME' ? '50000' : metric === 'WORKOUTS' ? '20' : '100'}
-                  placeholderTextColor="#566C88"
-                  className="flex-1 h-14 text-[#F1F5FB] text-xl font-bold"
+                  placeholderTextColor={C.faint2}
+                  className="flex-1 h-14 text-th-text text-xl font-bold"
                 />
-                <Text className="text-[#91A5C0] font-semibold">{metricInfo?.unit}</Text>
+                <Text className="text-th-muted font-semibold">{metricInfo?.unit}</Text>
               </View>
             </>
           ) : null}
@@ -339,11 +340,11 @@ export default function NewChallenge() {
               />
               <View className="flex-row">
                 <View className="flex-1 mr-2">
-                  <Text className="text-[#91A5C0] text-xs mb-1">{exercise?.bodyOnly ? `ADDED ${unitLabel(unit).toUpperCase()}` : unitLabel(unit).toUpperCase()}</Text>
+                  <Text className="text-th-muted text-xs mb-1">{exercise?.bodyOnly ? `ADDED ${unitLabel(unit).toUpperCase()}` : unitLabel(unit).toUpperCase()}</Text>
                   <StepperInput value={weight} onChangeText={setWeight} onMinus={() => setWeight(bump(weight, -weightStep(unit), 0))} onPlus={() => setWeight(bump(weight, weightStep(unit), 0))} decimal />
                 </View>
                 <View className="flex-1">
-                  <Text className="text-[#91A5C0] text-xs mb-1">REPS</Text>
+                  <Text className="text-th-muted text-xs mb-1">REPS</Text>
                   <StepperInput value={reps} onChangeText={setReps} onMinus={() => setReps(bump(reps, -1, 1))} onPlus={() => setReps(bump(reps, 1, 1))} maxLength={3} />
                 </View>
               </View>
@@ -369,23 +370,23 @@ export default function NewChallenge() {
           {kind === 'STREAK' ? (
             <>
               <Label text="Training days each week" hint="The rest of the week is rest" />
-              <View className="flex-row items-center bg-[#142238] border border-[#263B55] rounded-2xl p-3">
-                <TouchableOpacity onPress={() => setPerWeek(Math.max(1, perWeek - 1))} className="w-12 h-12 rounded-2xl bg-[#192C46] items-center justify-center">
-                  <Ionicons name="remove" size={24} color="#DCE6F4" />
+              <View className="flex-row items-center bg-th-card border border-th-line rounded-2xl p-3">
+                <TouchableOpacity onPress={() => setPerWeek(Math.max(1, perWeek - 1))} className="w-12 h-12 rounded-2xl bg-th-card2 items-center justify-center">
+                  <Ionicons name="remove" size={24} color={C.text2} />
                 </TouchableOpacity>
                 <View className="flex-1 items-center">
-                  <Text className="text-[#F1F5FB] text-3xl font-black">{perWeek}</Text>
-                  <Text className="text-[#91A5C0] text-xs">
+                  <Text className="text-th-text text-3xl font-black">{perWeek}</Text>
+                  <Text className="text-th-muted text-xs">
                     train · {7 - perWeek} rest
                   </Text>
                 </View>
-                <TouchableOpacity onPress={() => setPerWeek(Math.min(7, perWeek + 1))} className="w-12 h-12 rounded-2xl bg-[#192C46] items-center justify-center">
-                  <Ionicons name="add" size={24} color="#DCE6F4" />
+                <TouchableOpacity onPress={() => setPerWeek(Math.min(7, perWeek + 1))} className="w-12 h-12 rounded-2xl bg-th-card2 items-center justify-center">
+                  <Ionicons name="add" size={24} color={C.text2} />
                 </TouchableOpacity>
               </View>
               <View className="flex-row justify-between mt-3">
                 {Array.from({ length: 7 }, (_, i) => (
-                  <View key={i} style={{ backgroundColor: i < perWeek ? '#5BD6A0' : '#142238', borderColor: '#263B55', borderWidth: i < perWeek ? 0 : 1 }} className="w-[13%] h-9 rounded-xl" />
+                  <View key={i} style={{ backgroundColor: i < perWeek ? C.green : C.card, borderColor: C.line, borderWidth: i < perWeek ? 0 : 1 }} className="w-[13%] h-9 rounded-xl" />
                 ))}
               </View>
 
@@ -400,7 +401,7 @@ export default function NewChallenge() {
               {[0, 1, 2].map((l) => (
                 <Choice key={l} title={l === 0 ? 'No lives' : l === 1 ? '1 life' : '2 lives'} hint={l === 0 ? 'Miss one week and you are out' : `You can miss ${l} ${l === 1 ? 'week' : 'weeks'}, the next miss knocks you out`} on={lives === l} onPress={() => setLives(l)} color={accent} />
               ))}
-              <Text className="text-[#7186A1] text-xs mt-1">It starts today. Days are counted in your local time.</Text>
+              <Text className="text-th-dim text-xs mt-1">It starts today. Days are counted in your local time.</Text>
             </>
           ) : null}
 
@@ -418,8 +419,8 @@ export default function NewChallenge() {
           ) : null}
 
           <Label text={`Invite friends (${picked.length}/9)`} />
-          {friends === null ? <ActivityIndicator color="#8CB5EC" /> : null}
-          {friends && friends.length === 0 ? <Text className="text-[#91A5C0]">Add some friends first (Social tab).</Text> : null}
+          {friends === null ? <ActivityIndicator color={C.accent} /> : null}
+          {friends && friends.length === 0 ? <Text className="text-th-muted">Add some friends first (Social tab).</Text> : null}
           {friends?.map((f) => {
             const on = picked.includes(f.user.id);
             return (
@@ -427,14 +428,14 @@ export default function NewChallenge() {
                 key={f.user.id}
                 onPress={() => (on || picked.length < 9) && toggle(f.user.id)}
                 activeOpacity={0.8}
-                style={on ? { borderColor: accent, backgroundColor: '#17294A' } : undefined}
-                className={`flex-row items-center rounded-2xl p-3 mb-2 border ${on ? '' : 'bg-[#142238] border-[#263B55]'}`}
+                style={on ? { borderColor: accent, backgroundColor: C.sel2 } : undefined}
+                className={`flex-row items-center rounded-2xl p-3 mb-2 border ${on ? '' : 'bg-th-card border-th-line'}`}
               >
                 <Avatar user={f.user} size={40} />
-                <Text className="text-[#F1F5FB] font-semibold text-base ml-3 flex-1" numberOfLines={1}>
+                <Text className="text-th-text font-semibold text-base ml-3 flex-1" numberOfLines={1}>
                   {f.user.displayName || f.user.username}
                 </Text>
-                <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? '#5BD6A0' : '#566C88'} />
+                <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? C.green : C.faint2} />
               </TouchableOpacity>
             );
           })}
@@ -446,7 +447,7 @@ export default function NewChallenge() {
             style={{ backgroundColor: accent }}
             className={`h-14 rounded-2xl items-center justify-center mt-6 ${saving ? 'opacity-50' : ''}`}
           >
-            <Text className="text-[#0B1422] font-extrabold text-base">{saving ? 'Creating...' : 'Start challenge'}</Text>
+            <Text className="text-th-ink font-extrabold text-base">{saving ? 'Creating...' : 'Start challenge'}</Text>
           </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>

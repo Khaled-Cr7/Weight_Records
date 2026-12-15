@@ -5,6 +5,7 @@ import { Text, TextInput } from '@/components/ui/Text';
 import { Ionicons } from '@expo/vector-icons';
 import { CustomInputProps } from '@/type';
 
+import { C } from '@/lib/theme';
 const CustomInput = ({
   placeholder = 'Enter text',
   value,
@@ -18,21 +19,21 @@ const CustomInput = ({
 
   return (
     <View className="w-full gap-2">
-      <Text className="text-[#DCE6F4] text-sm font-semibold">
+      <Text className="text-th-text2 text-sm font-semibold">
         {label}
       </Text>
 
       <View
-        className={`flex-row items-center rounded-2xl border px-4 bg-[#142238] ${
+        className={`flex-row items-center rounded-2xl border px-4 bg-th-card ${
           isFocused
-            ? 'border-[#719AD1]'
-            : 'border-[#263B55]'
+            ? 'border-th-primary'
+            : 'border-th-line'
         }`}
       >
         <TextInput
-          className="flex-1 h-14 text-[#F1F5FB] text-base"
+          className="flex-1 h-14 text-th-text text-base"
           placeholder={placeholder}
-          placeholderTextColor="#7186A1"
+          placeholderTextColor={C.dim}
           value={value}
           onChangeText={onChangeText}
           keyboardType={keyboardType}
@@ -41,7 +42,7 @@ const CustomInput = ({
           secureTextEntry={secureTextEntery && !showPassword}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          selectionColor="#719AD1"
+          selectionColor={C.primary}
         />
 
         {secureTextEntery && (
@@ -56,7 +57,7 @@ const CustomInput = ({
             <Ionicons
               name={showPassword ? 'eye-off-outline' : 'eye-outline'}
               size={21}
-              color="#91A5C0"
+              color={C.muted}
             />
           </TouchableOpacity>
         )}

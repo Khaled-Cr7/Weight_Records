@@ -6,6 +6,7 @@ import { Text } from '@/components/ui/Text';
 import { plural, programImage } from '@/lib/routineFormat';
 import type { ProgramSummary } from '@/services/types/program';
 
+import { C } from '@/lib/theme';
 // Shared design pieces, so the same touches (gradients, big faint icons running off the edge,
 // pill chips, faint numbers) look the same on every screen.
 
@@ -22,8 +23,7 @@ export const GRADIENTS = {
 };
 
 // Accent for the nth item in a list (cards, routines), from the same blues
-export const ACCENTS = ['#719AD1', '#8CB5EC', '#5E86BD', '#A3C4F0'];
-export const accentAt = (index: number) => ACCENTS[index % ACCENTS.length];
+export const accentAt = (index: number) => [C.primary, C.accent, C.accent3, C.accent2][index % 4];
 
 // A small see-through icon badge in the top-right corner of a gradient card
 export function GhostIcon({ icon, size = 30 }: { icon: IconName; size?: number }) {
@@ -118,13 +118,13 @@ export function GradientTile({
 export function programAccent(imageKey: string | null): string {
   switch (imageKey) {
     case 'dumbell':
-      return '#8CB5EC';
+      return C.accent;
     case 'plates':
-      return '#5E86BD';
+      return C.accent3;
     case 'incline':
-      return '#A3C4F0';
+      return C.accent2;
     default:
-      return '#719AD1';
+      return C.primary;
   }
 }
 
@@ -134,8 +134,8 @@ export function ProgramWideCard({ program, height = 150, onPress }: { program: P
   const picture = Math.min(height * 1.05, 190);
 
   return (
-    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={{ height, marginBottom: 12 }} className="rounded-3xl overflow-hidden border border-[#263B55]">
-      <LinearGradient colors={['#142238', '#142238', `${accent}47`]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+    <TouchableOpacity onPress={onPress} activeOpacity={0.85} style={{ height, marginBottom: 12 }} className="rounded-3xl overflow-hidden border border-th-line">
+      <LinearGradient colors={[C.card, C.card, `${accent}47`]} locations={[0, 0.45, 1]} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={StyleSheet.absoluteFill} />
       <View
         style={{
           position: 'absolute',
@@ -154,21 +154,21 @@ export function ProgramWideCard({ program, height = 150, onPress }: { program: P
       />
       <View className="flex-1 p-5 justify-between" style={{ width: '62%' }}>
         <View className="self-start rounded-full px-3 py-1" style={{ backgroundColor: `${accent}33` }}>
-          <Text className="text-[#DCE6F4] text-xs font-semibold">{`${plural(program.routineCount, 'routine')} `}</Text>
+          <Text className="text-th-text2 text-xs font-semibold">{`${plural(program.routineCount, 'routine')} `}</Text>
         </View>
         <View>
-          <Text className="text-[#F1F5FB] text-2xl font-bold" numberOfLines={1}>
+          <Text className="text-th-text text-2xl font-bold" numberOfLines={1}>
             {program.name}
           </Text>
           {program.description ? (
-            <Text className="text-[#91A5C0] text-xs mt-1 leading-4" numberOfLines={2}>
+            <Text className="text-th-muted text-xs mt-1 leading-4" numberOfLines={2}>
               {program.description}
             </Text>
           ) : null}
         </View>
         <View className="flex-row items-center">
-          <Text className="text-[#8CB5EC] text-xs font-bold tracking-widest">VIEW PROGRAM</Text>
-          <Ionicons name="arrow-forward" size={14} color="#8CB5EC" style={{ marginLeft: 6 }} />
+          <Text className="text-th-accent text-xs font-bold tracking-widest">VIEW PROGRAM</Text>
+          <Ionicons name="arrow-forward" size={14} color={C.accent} style={{ marginLeft: 6 }} />
         </View>
       </View>
     </TouchableOpacity>
@@ -180,12 +180,12 @@ export function SectionTitle({ title, hint, action, onAction }: { title: string;
   return (
     <View className="flex-row items-end justify-between mt-8 mb-3">
       <View className="flex-1 pr-3">
-        <Text className="text-[#F1F5FB] text-xl font-bold">{title}</Text>
-        {hint ? <Text className="text-[#91A5C0] text-sm mt-1">{hint}</Text> : null}
+        <Text className="text-th-text text-xl font-bold">{title}</Text>
+        {hint ? <Text className="text-th-muted text-sm mt-1">{hint}</Text> : null}
       </View>
       {action ? (
         <TouchableOpacity onPress={onAction} hitSlop={8}>
-          <Text className="text-[#8CB5EC] text-sm font-semibold">{action}</Text>
+          <Text className="text-th-accent text-sm font-semibold">{action}</Text>
         </TouchableOpacity>
       ) : null}
     </View>
@@ -193,7 +193,7 @@ export function SectionTitle({ title, hint, action, onAction }: { title: string;
 }
 
 // Icon in a soft tinted circle (for stat tiles and rows)
-export function IconBubble({ icon, color = '#8CB5EC', size = 36 }: { icon: IconName; color?: string; size?: number }) {
+export function IconBubble({ icon, color = C.accent, size = 36 }: { icon: IconName; color?: string; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: `${color}26` }} className="items-center justify-center">
       <Ionicons name={icon} size={size * 0.5} color={color} />
