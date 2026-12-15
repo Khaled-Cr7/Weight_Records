@@ -12,6 +12,7 @@ import { ExerciseService } from '@/services/exerciseService';
 import type { Exercise } from '@/services/types/exercise';
 import type { RoutineSet } from '@/services/types/program';
 
+import { ImageViewer } from '@/components/ImageViewer';
 export default function ExerciseDetail() {
   const { id, setsJson } = useLocalSearchParams<{ id: string; setsJson?: string }>();
   const router = useRouter();
@@ -29,6 +30,7 @@ export default function ExerciseDetail() {
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [imageIndex, setImageIndex] = useState(0);
+  const [viewing, setViewing] = useState<number | null>(null);
   const [imageRatio, setImageRatio] = useState(1.5); // width / height of the pictures
 
   const load = useCallback(() => {
@@ -131,16 +133,16 @@ export default function ExerciseDetail() {
                 showsHorizontalScrollIndicator={false}
                 onMomentumScrollEnd={onImageScrollEnd}
               >
-                {exercise.images.map((uri) => (
-                  <Image
-                    key={uri}
-                    source={{ uri }}
-                    style={{ width: imageWidth, height: imageWidth / imageRatio }}
-                    resizeMode="cover"
-                  />
+                {exercise.images.map((uri, i) => (
+                  <TouchableOpacity key={uri} activeOpacity={0.9} onPress={() => setViewing(i)}>
+                    <Image source={{ uri }} style={{ width: imageWidth, height: imageWidth / imageRatio }} resizeMode="cover" />
+                  </TouchableOpacity>
                 ))}
               </ScrollView>
             </View>
+
+            {viewing !== null ? <ImageViewer images={exercise.images} start={viewing} title={exercise.name} onClose={() => setViewing(null)} /> : null}
+            <Text className="text-[#7186A1] text-xs text-center mt-2">Tap the picture to see it full screen</Text>
 
             {exercise.images.length > 1 && (
               <View className="flex-row justify-center gap-2 mt-3">

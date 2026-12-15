@@ -17,6 +17,7 @@ import { RoutineService } from '@/services/programService';
 import type { Routine } from '@/services/types/program';
 
 import { showAlert } from '@/components/ui/Dialog';
+import { ZoomableImage } from '@/components/ImageViewer';
 function Stat({ value, label, color }: { value: number; label: string; color: string }) {
   return (
     <View className="mr-6">
@@ -253,7 +254,7 @@ export default function RoutineScreen() {
 
               <View className="flex-row items-center p-3">
                 {item.exercise.image ? (
-                  <Image source={{ uri: item.exercise.image }} className="w-[76px] h-[76px] rounded-2xl bg-[#263B55]" resizeMode="cover" />
+                  <ZoomableImage uri={item.exercise.image} title={item.exercise.name} className="w-[76px] h-[76px] rounded-2xl bg-[#263B55]" />
                 ) : (
                   <View className="w-[76px] h-[76px] rounded-2xl bg-[#263B55] items-center justify-center">
                     <Ionicons name="barbell-outline" size={24} color="#8CB5EC" />

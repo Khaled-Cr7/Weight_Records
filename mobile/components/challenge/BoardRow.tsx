@@ -6,13 +6,20 @@ import { Avatar } from '@/components/Avatar';
 import { BADGE_STYLE, RANK_COLORS } from '@/lib/challengeFormat';
 import type { LeaderboardRow } from '@/services/types/challenge';
 
-export function RankBubble({ rank, size = 32 }: { rank: number; size?: number }) {
+const ordinalSuffix = (n: number) => (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+
+// The place in the standings as a plain number (1st, 2nd...), in gold, silver or bronze for the top three.
+// A plain number reads more clearly next to the round avatar than a second circle did.
+export function RankLabel({ rank, width = 34 }: { rank: number; width?: number }) {
   const medal = rank >= 1 && rank <= 3;
-  const color = medal ? RANK_COLORS[rank - 1] : '#263B55';
+  const color = medal ? RANK_COLORS[rank - 1] : '#7186A1';
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: medal ? color : '#192C46', borderWidth: medal ? 0 : 1, borderColor: color }} className="items-center justify-center">
-      <Text style={{ color: medal ? '#0B1422' : '#91A5C0', fontSize: size * 0.42 }} className="font-extrabold">
+    <View style={{ width }} className="flex-row items-start justify-center">
+      <Text style={{ color, fontSize: medal ? 20 : 17, lineHeight: medal ? 24 : 21 }} className="font-extrabold">
         {rank}
+      </Text>
+      <Text style={{ color, fontSize: 10, lineHeight: 14 }} className="font-bold">
+        {ordinalSuffix(rank)}
       </Text>
     </View>
   );
@@ -49,9 +56,12 @@ export function BoardRow({
       className={`rounded-2xl p-3 mb-2 border ${isMe ? '' : 'bg-[#142238] border-[#263B55]'} ${dim ? 'opacity-60' : ''}`}
     >
       <View className="flex-row items-center">
-        <RankBubble rank={row.rank} />
-        <View className="ml-3">
-          <Avatar user={row.user} size={42} />
+        <RankLabel rank={row.rank} />
+        <View
+          className="ml-2"
+          style={row.rank <= 3 ? { borderWidth: 2, borderColor: RANK_COLORS[row.rank - 1], borderRadius: 26, padding: 2 } : { padding: 4 }}
+        >
+          <Avatar user={row.user} size={40} />
         </View>
         <View className="ml-3 flex-1">
           <View className="flex-row items-center">
