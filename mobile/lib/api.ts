@@ -64,7 +64,7 @@ type Params = Record<string, string | number | undefined>;
 async function request<T>(
   method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE",
   path: string,
-  options: { params?: Params; body?: unknown } = {}
+  options: { params?: Params; body?: unknown; timeoutMs?: number } = {}
 ): Promise<T> {
   const query = Object.entries(options.params ?? {})
     .filter(([, value]) => value !== undefined && value !== "")
@@ -77,7 +77,7 @@ async function request<T>(
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? TIMEOUT_MS);
 
   let response: Response;
   try {
@@ -113,8 +113,8 @@ export function apiGet<T>(path: string, params: Params = {}): Promise<T> {
   return request<T>("GET", path, { params });
 }
 
-export function apiPost<T>(path: string, body: unknown): Promise<T> {
-  return request<T>("POST", path, { body });
+export function apiPost<T>(path: string, body: unknown, opts: { timeoutMs?: number } = {}): Promise<T> {
+  return request<T>("POST", path, { body, ...opts });
 }
 
 export function apiPatch<T>(path: string, body: unknown): Promise<T> {

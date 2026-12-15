@@ -24,7 +24,7 @@ toast > bread | toasted | crumb stuffing pudding french cinnamon | white | slice
 bagel > bagel | | chips | plain | count=105
 tortilla|wrap > tortilla flour | | chips | | count=49
 oatmeal|porridge > oat | cooked | bran flour cookie bar dry babyfood | water | cup=234,bowl=250,serving=234
-oat|rolled oat > cereal oat dry, oat | | bran flour cookie bar cooked babyfood instant | regular quick | cup=81,tbsp=5
+oat|rolled oat > cereal oat dry, oat | | bran flour cookie bar cooked babyfood instant | regular quick | cup=81,tbsp=5,bowl=45,serving=40
 cereal|cornflake > cereal corn flakes | | bar | | cup=28,bowl=40
 egg > egg whole | cooked | white yolk substitute salad sandwich omelet powder dried duck goose quail | hard-boiled | count=50,piece=50
 egg white > egg white | raw | substitute dried powder salad omelet | fresh | count=33
@@ -97,6 +97,7 @@ carrot > carrot | raw | juice babyfood cake soup dehydrated | | count=61,cup=128
 tomato > tomato | raw | juice sauce paste soup dried canned babyfood | red ripe | count=123,cup=180,slice=20
 cucumber > cucumber | raw | pickle | with peel | count=300,cup=104,slice=7
 lettuce|salad greens > lettuce | raw | | | cup=36,handful=20
+salad|green salad|garden salad|side salad|mixed salad|house salad|tossed salad > lettuce salad including | | dressing | | cup=55,bowl=150,plate=200,count=150,serving=150
 spinach > spinach | raw | canned frozen souffle | | cup=30,handful=30
 potato > potato | baked | chips fried salad soup dried babyfood pancake sweet | flesh skin | count=173
 sweet potato > sweet potato | baked | fries chips babyfood canned leaves | | count=114

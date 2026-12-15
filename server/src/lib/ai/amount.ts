@@ -41,6 +41,8 @@ function parsePortion(p: Portion): Parsed {
     } else amount = Number(t);
   }
   if (!(amount > 0)) amount = 1;
+  // "6 inch sub", "14\" pizza", "12 inch sub": the number is the size of one item, not a count
+  if (m?.[1] && /^(inch|in\b|"|-inch|cm\b)/i.test((m?.[2] ?? "").trim())) amount = 1;
   const desc = (m?.[2] ?? p.label).split("(")[0].trim().toLowerCase();
   return { amount, desc, grams: p.grams, label: p.label };
 }
@@ -111,6 +113,14 @@ export function resolveAmount(quantity: number | null, unit: Unit | null, portio
     const assumed = { assumedQuantity: true } as const;
     if (staple?.grams.serving) return { ...base, ...assumed, grams: staple.grams.serving, quantity: 1, unit: "serving", basis: "staple", estimated: true, note: "No amount given, so we assumed one usual serving." };
     const count = countPortion(parsed, large);
+    // "some nuggets", "broccoli": one small piece (a nugget, a floret) is not what anyone eats, a usual handful of them is
+    if (count && count.grams / count.amount < 25 && /\b(piece|nugget|floweret|floret|spear|fry|fries|chip|berry|berries|grape|chip|crisp|cracker|almond|nut|olive|shrimp|meatball|wing|bite|tot|gyoza|dumpling|strawberr\w*|blueberr\w*|cherr\w*)s?\b/.test(count.desc)) {
+      const several = parsed.filter((p) => p.amount >= 4 && p.amount <= 12 && !VOLUME_WORD.test(p.desc) && !WEIGHT_WORD.test(p.desc)).sort((x, y) => Math.abs(x.amount - 6) - Math.abs(y.amount - 6))[0];
+      const cup = several ? null : pickFor("cup", parsed);
+      const order = several ? null : parsed.find((p) => p.amount === 1 && p.grams >= 40 && /\b(order|serving|medium|regular|small)\b/.test(p.desc) && !WEIGHT_WORD.test(p.desc));
+      const usual = several ?? order ?? (cup && cup.amount === 1 ? cup : null);
+      if (usual) return { ...base, ...assumed, grams: R(usual.grams), quantity: 1, unit: "serving", portionLabel: usual.label, servings: 1, basis: "portion", estimated: true, note: `No amount given, so we assumed ${usual.label}.` };
+    }
     if (count) return { ...base, ...assumed, grams: R(count.grams / count.amount), quantity: 1, unit: "count", portionLabel: count.amount === 1 ? count.label : null, servings: count.amount === 1 ? 1 : null, basis: "portion", estimated: false, note: "No amount given, so we assumed one." };
     if (staple?.grams.count) return { ...base, ...assumed, grams: staple.grams.count, quantity: 1, unit: "count", basis: "staple", estimated: true, note: "No amount given, so we assumed one." };
     if (parsed[0]) return { ...base, ...assumed, grams: R(parsed[0].grams / parsed[0].amount), quantity: 1, unit: "serving", portionLabel: parsed[0].amount === 1 ? parsed[0].label : null, servings: parsed[0].amount === 1 ? 1 : null, basis: "portion", estimated: false, note: "No amount given, so we assumed one serving." };
@@ -134,6 +144,9 @@ export function resolveAmount(quantity: number | null, unit: Unit | null, portio
   if ((unit === "glass" || unit === "bowl") && cupGrams) {
     return { ...base, grams: R(quantity * cupGrams * (unit === "bowl" ? 1.5 : 1)), quantity, unit, basis: "staple", estimated: true, note: `This food has no "${unit}" size, so this is an estimate. Adjust the grams if needed.` };
   }
+  // "4 oreos" for a packaged food with only a small "1 serving (11 g)" size: use that size per item rather than a blind 100 g each
+  const smallServing = (unit === "count" || unit === "piece") ? parsed.find((p) => p.amount === 1 && /serving/.test(p.desc) && p.grams > 0 && p.grams <= 60) : undefined;
+  if (smallServing) return { ...base, grams: R(quantity * smallServing.grams), quantity, unit, basis: "estimate", estimated: true, note: `This food has no size per piece, so we used one serving (${smallServing.grams} g) each. Adjust the grams if needed.` };
   const generic = GENERIC_GRAMS[unit] ?? 100;
   return { ...base, grams: R(quantity * generic), quantity, unit, basis: "estimate", estimated: true, note: `This food has no "${unit}" size, so we guessed ${generic} g each. Adjust the grams if needed.` };
 }

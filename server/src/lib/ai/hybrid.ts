@@ -1,6 +1,7 @@
 // Reads a sentence with plain rules first, and asks the language model only when the rules look unsure.
 import { amountAfter, parseText, UNIT_WORDS, type ParsedItem, type ParsedText } from "./parseText.js";
 import { llmParse, type LlmConfig } from "./llm.js";
+import { findStaple } from "./staples.js";
 
 export type ParserMode = "rules" | "hybrid" | "model";
 
@@ -80,7 +81,9 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
       }
     }
     if (/(?:^|[\s,;])(?:no|without|not|skipped|skip|except|minus)\s+(?:\w+\s+)?$/.test(lower.slice(windowStart, at.start))) return; // "no toast"
-    const near = parseText(lower.slice(windowStart, at.end)).items.at(-1);
+    // A name that holds an amount word ("quarter pounder", "7 up") must not give its amount: read the words before it with a stand-in food
+    const amountInName = /(?:^|\s)(?:quarter|half|third|one|two|three|\d+)(?:\s|$)/.test(item.tokens.join(" "));
+    const near = parseText(amountInName ? `${lower.slice(windowStart, at.start)} apple` : lower.slice(windowStart, at.end)).items.at(-1);
     let quantity = near?.quantity ?? null;
     let unit = near?.unit ?? null;
     if (quantity === null) {
@@ -101,8 +104,30 @@ export function mergeModelWithRules(text: string, rules: ParsedText, model: Pars
       items.push(item);
       return;
     }
+    // Still nothing: the rules may have read it in their own way ("eggs x3")
+    if (quantity === null) {
+      const same = rules.items.find((r) => r.tokens.join(" ") === item.tokens.join(" ") && r.quantity !== null);
+      if (same) {
+        quantity = same.quantity;
+        unit = same.unit;
+      }
+    }
     items.push({ ...item, quantity, unit: quantity === null ? null : unit ?? "count" });
   });
+  // The model sometimes drops a kind or cooking word the rules kept ("skim milk" -> milk, "a scrambled egg" -> egg): put it back
+  for (let k = 0; k < items.length; k++) {
+    const item = items[k];
+    const rule = rules.items.find((r) => item.tokens.every((t) => r.tokens.includes(t)));
+    if (!rule) continue;
+    const states = Array.from(new Set([...item.states, ...rule.states]));
+    const extra = rule.tokens.length - item.tokens.length;
+    const tokens = extra >= 1 && findStaple(rule.tokens, rule.phrase) ? rule.tokens : item.tokens;
+    if (states.length === item.states.length && tokens === item.tokens) continue;
+    const said = tokens === item.tokens ? item.said : rule.phrase;
+    // Words the model filed as a brand that are really part of the food ("whole wheat") are not a brand
+    const brand = tokens !== item.tokens && item.brand && item.brand.toLowerCase().split(/[^a-z0-9]+/).every((w) => !w || tokens.includes(w)) ? "" : item.brand;
+    items[k] = { ...item, brand, tokens, states, phrase: tokens === item.tokens ? item.phrase : rule.phrase, said: said && states.length > item.states.length && !states.every((st) => said.includes(st)) ? `${states.join(" ")} ${said}` : said };
+  }
   // A meal is only believed when the sentence names one
   const mealWords = lower.replace(/\b(?:no|without|skipped|skip|not)\s+\w+/g, " ");
   const meal = rules.meal ?? (/\b(breakfast|brunch|lunch|dinner|supper|snack)/.test(mealWords) ? model.meal : null);

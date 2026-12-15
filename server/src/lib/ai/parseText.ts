@@ -17,6 +17,10 @@ export type ParsedItem = {
   states: string[]; // how it was prepared: ["fried"]
   quantity: number | null; // null = the user gave no amount
   unit: Unit | null; // "count" = a bare number ("3 eggs")
+  // Only when the language model read the sentence:
+  said?: string; // the food as the model named it ("double cheeseburger")
+  brand?: string; // restaurant or brand ("McDonald's"), "" if none
+  plain?: string; // the same food in everyday words ("fried chicken sandwich"), "" if the same as the phrase
 };
 
 export type ParsedText = { meal: Meal | null; items: ParsedItem[] };

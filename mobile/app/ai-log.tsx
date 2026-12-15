@@ -35,6 +35,7 @@ type Row = {
   input: string; // grams for a database food, servings for your own food
   touched: boolean; // the person typed a new amount
   reason: AiItem['reason'];
+  fit: AiItem['fit']; // what the AI model said about the food it picked (cleared when the person changes it)
 };
 
 const amountText = (food: AnyFood | null, amount: AiAmount | null): string => {
@@ -71,6 +72,7 @@ export default function AiLog() {
   const [text, setText] = useState('');
   const [rows, setRows] = useState<Row[] | null>(null); // null = still typing
   const [parser, setParser] = useState<'rules' | 'model'>('rules');
+  const [checked, setChecked] = useState(false);
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -95,6 +97,7 @@ export default function AiLog() {
       // Only the first sentence picks the meal, so adding more never moves the foods already read
       if (result.meal && !append) setMeal(result.meal);
       if (result.parser === 'model' || !append) setParser(result.parser ?? 'rules');
+      if (result.checked || !append) setChecked(!!result.checked);
       const stamp = Date.now();
       const fresh: Row[] = result.items.map((item, i) => ({
         id: `${stamp}-${i}`,
@@ -105,6 +108,7 @@ export default function AiLog() {
         input: amountText(item.food, item.amount),
         touched: false,
         reason: item.reason,
+        fit: item.fit ?? null,
       }));
       setRows((prev) => (append && prev ? [...prev, ...fresh] : fresh));
       if (append) setMore('');
@@ -137,7 +141,7 @@ export default function AiLog() {
         unit: row.item.unit,
         phrase: row.item.phrase,
       });
-      update(id, { food: r.food, amount: r.amount, log: r.log, input: amountText(r.food, r.amount), touched: false, reason: null });
+      update(id, { food: r.food, amount: r.amount, log: r.log, input: amountText(r.food, r.amount), touched: false, reason: null, fit: null });
     } catch (e) {
       showAlert('Error', e instanceof ApiError ? e.message : 'Could not load that food');
     } finally {
@@ -218,6 +222,7 @@ export default function AiLog() {
             </View>
             {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
             <CustomButton title="Read it" onPress={() => read()} isLoading={reading} />
+            {reading ? <Text className="text-th-dim text-xs text-center mt-2">The AI is reading what you wrote and checking each food. This can take up to a minute.</Text> : null}
             <Text className="text-th-muted text-xs font-bold tracking-widest mt-8 mb-2">TRY</Text>
             {EXAMPLES.map((example) => (
               <TouchableOpacity key={example} onPress={() => setText(example)} activeOpacity={0.8} className="flex-row items-center bg-th-card border border-th-line rounded-2xl px-3 py-3 mb-2">
@@ -234,7 +239,7 @@ export default function AiLog() {
               <Text className="text-th-muted mb-1 mt-1">Check each food and amount, then add them to {dayLabel(date).toLowerCase()}.</Text>
               <View className="flex-row items-center mb-3">
                 <Ionicons name={parser === 'model' ? 'sparkles' : 'text-outline'} size={13} color={C.dim} />
-                <Text className="text-th-dim text-xs ml-1.5">{parser === 'model' ? 'Read by the AI model' : 'Read by the quick rules'}</Text>
+                <Text className="text-th-dim text-xs ml-1.5">{checked ? 'Read and checked by the AI model' : parser === 'model' ? 'Read by the AI model' : 'Read by the quick rules'}</Text>
               </View>
               {error ? <Text className="text-th-red mb-3">{error}</Text> : null}
 
@@ -252,6 +257,7 @@ export default function AiLog() {
                         </TouchableOpacity>
                       </View>
                       <Text className="text-th-amber font-semibold mt-2">No match found for “{row.item.phrase}”</Text>
+                      {row.fit === 'none' && row.item.alternatives.length > 0 ? <Text className="text-th-muted text-xs mt-1">The AI checked the closest foods and none of them was right. Search, or pick one of the suggestions.</Text> : null}
                       <TouchableOpacity onPress={() => setChanging(row.id)} activeOpacity={0.85} className="self-start flex-row items-center bg-th-primary rounded-full px-4 py-2.5 mt-3">
                         <Ionicons name="search" size={16} color={C.ink} />
                         <Text className="text-th-ink font-bold ml-1.5">Search for it</Text>
@@ -271,9 +277,13 @@ export default function AiLog() {
                     <Text className="text-th-text font-bold text-base mt-1">{row.food.name}</Text>
                     {row.food.brand ? <Text className="text-th-accent text-xs mt-0.5">{row.food.brand}</Text> : null}
                     <View className="flex-row flex-wrap mt-1.5">
-                      {row.reason ? (
+                      {row.fit === 'close' ? (
+                        <View className="bg-th-amberbg border border-th-amber rounded-full px-2.5 py-1 mr-2 mb-1">
+                          <Text className="text-th-amber text-xs font-semibold">Closest match</Text>
+                        </View>
+                      ) : row.reason ? (
                         <View className="bg-th-card2 rounded-full px-2.5 py-1 mr-2 mb-1">
-                          <Text className="text-th-accent text-xs font-semibold">{REASONS[row.reason]}</Text>
+                          <Text className="text-th-accent text-xs font-semibold">{row.fit === 'same' && (row.reason === 'match' || row.reason === 'staple') ? 'Checked by AI' : REASONS[row.reason]}</Text>
                         </View>
                       ) : null}
                       {estimated ? (
@@ -297,7 +307,8 @@ export default function AiLog() {
                     </View>
                     {estimated && row.amount?.note ? <Text className="text-th-amber text-xs mt-2">{row.amount.note}</Text> : null}
                     {row.item.warning ? <Text className="text-th-red text-xs mt-2">{row.item.warning}</Text> : null}
-                    {row.item.needsCheck && !estimated && row.reason === 'match' ? <Text className="text-th-amber text-xs mt-2">Only part of what you typed matched, so please check this food.</Text> : null}
+                    {row.fit === 'close' ? <Text className="text-th-amber text-xs mt-2">There was no exact match for “{row.item.phrase}”, so this is the closest food. Check it or tap Change food.</Text> : null}
+                    {row.item.needsCheck && !estimated && row.reason === 'match' && !row.fit ? <Text className="text-th-amber text-xs mt-2">Only part of what you typed matched, so please check this food.</Text> : null}
 
                     {n ? (
                       <Text className="text-th-text2 mt-3">

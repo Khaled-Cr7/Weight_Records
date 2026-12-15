@@ -22,6 +22,7 @@ import statsRouter from "./routes/stats.js";
 import { checkAuthConfig } from "./lib/token.js";
 import { requireAuth } from "./middleware/requireAuth.js";
 import { requireVerified } from "./middleware/requireVerified.js";
+import { logLlm, warmUp } from "./lib/ai/llm.js";
 
 // Stop immediately if JWT_SECRET is missing
 checkAuthConfig();
@@ -87,4 +88,5 @@ app.get("/api/health/db", async (_req, res) => {
 // Start server
 app.listen(PORT, () => {
   console.log(`Repsy API running at http://localhost:${PORT}`);
+  if ((process.env.AI_PARSER ?? "hybrid").toLowerCase() !== "rules") void warmUp(logLlm());
 });

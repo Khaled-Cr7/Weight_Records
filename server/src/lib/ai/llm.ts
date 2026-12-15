@@ -13,6 +13,20 @@ export const llmConfig = (override: Partial<LlmConfig> = {}): LlmConfig => ({
 
 export class LlmError extends Error {}
 
+// Log by text uses a larger model than the question reader: it reads the sentence and checks every food match,
+// where accuracy matters more than a few seconds. Set OLLAMA_LOG_MODEL to change it.
+export const logLlm = (): Partial<LlmConfig> => ({ model: process.env.OLLAMA_LOG_MODEL || "qwen2.5:3b", timeoutMs: Number(process.env.AI_LOG_TIMEOUT_MS) || 120000 });
+
+// Loads the model into memory when the server starts, so the first sentence does not wait for it
+export async function warmUp(override: Partial<LlmConfig> = {}): Promise<void> {
+  const cfg = llmConfig({ timeoutMs: 300000, ...override });
+  try {
+    await fetch(`${cfg.url}/api/generate`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: cfg.model, keep_alive: "30m" }), signal: AbortSignal.timeout(cfg.timeoutMs) });
+  } catch {
+    // The model server is off: Log by text falls back to the rules
+  }
+}
+
 const MEALS = ["BREAKFAST", "LUNCH", "DINNER", "SNACKS", "none"] as const;
 const UNIT_ENUM = [...ALL_UNITS, "none"] as const;
 
@@ -27,10 +41,12 @@ const FORMAT = {
         type: "object",
         properties: {
           food: { type: "string" },
+          brand: { type: "string" },
+          plain: { type: "string" },
           quantity: { type: "number" },
           unit: { type: "string", enum: [...UNIT_ENUM] },
         },
-        required: ["food", "quantity", "unit"],
+        required: ["food", "brand", "plain", "quantity", "unit"],
       },
     },
   },
@@ -39,24 +55,29 @@ const FORMAT = {
 
 const answerSchema = z.object({
   meal: z.enum(MEALS),
-  items: z.array(z.object({ food: z.string().min(1).max(120), quantity: z.number().min(0).max(10000), unit: z.enum(UNIT_ENUM) })).max(20),
+  items: z.array(z.object({ food: z.string().min(1).max(120), brand: z.string().max(60).default(""), plain: z.string().max(120).default(""), quantity: z.number().min(0).max(10000), unit: z.enum(UNIT_ENUM) })).max(20),
 });
 
-const SYSTEM = `You read a person's description of what they ate and list each food. Answer with JSON only.
+const SYSTEM = `You read a person's description of what they ate and list each food. People write casually, with slang, typos and extra chatter. Answer with JSON only.
 For every food:
-- food: the food name only, singular, without amounts. Keep how it was cooked (fried, boiled, raw, grilled, scrambled) and its kind (brown, whole wheat, skim) in the name.
+- food: the food as the person named it, singular, without amounts. Keep every word that changes what it is: the dish or menu item name (double cheeseburger, quarter pounder with cheese, zinger burger, big mac), how it was cooked (fried, scrambled, grilled) and its kind (brown, whole wheat, diet). Fix obvious typos.
+- brand: the restaurant, chain or brand if the person said or clearly meant one (McDonald's, KFC, Starbucks, Subway, Coca-Cola), otherwise "".
+- plain: the same food described in simple everyday words a nutrition table would use, without the brand ("zinger burger" -> "fried chicken sandwich", "pad thai" -> "rice noodles with shrimp", "coke" -> "cola"). If it is already simple, repeat it.
 - quantity: the number eaten. Use 0 if no amount was said. "a" or "an" is 1, "a couple" is 2, "half" is 0.5, "a bit of" or "some" is 0.
-- unit: one of ${ALL_UNITS.join(", ")}. Use count for a plain number of items ("3 eggs"). Use none when quantity is 0.
-Skip anything the person did NOT eat ("no sugar", "without toast"). Never invent foods.
+- unit: one of ${ALL_UNITS.join(", ")}. Use count for a plain number of items ("3 eggs", "8 nuggets"). Use none when quantity is 0.
+One menu item or dish is ONE food, even with "with" in its name (quarter pounder with cheese, chicken with rice from a menu). Separate foods eaten together are separate items (eggs with toast = egg + toast).
+Skip anything the person did NOT eat ("no sugar", "without fries", "skipped breakfast"), and words that are not food (sizes alone, "meal", "combo", feelings, places). Never invent foods.
 meal: BREAKFAST, LUNCH, DINNER or SNACKS only if the person said it, otherwise none.`;
 
-// A few worked examples teach a small model the exact style
+// A few worked examples teach a small model the exact style (none of them is a test sentence)
 const EXAMPLES: [string, unknown][] = [
-  ["3 eggs and a cup of rice for breakfast", { meal: "BREAKFAST", items: [{ food: "egg", quantity: 3, unit: "count" }, { food: "rice", quantity: 1, unit: "cup" }] }],
-  ["coffee with no sugar", { meal: "none", items: [{ food: "coffee", quantity: 0, unit: "none" }] }],
-  ["a couple of fried eggs on toast and some orange juice", { meal: "none", items: [{ food: "fried egg", quantity: 2, unit: "count" }, { food: "toast", quantity: 0, unit: "none" }, { food: "orange juice", quantity: 0, unit: "none" }] }],
-  ["leftover pizza, about 2 slices", { meal: "none", items: [{ food: "pizza", quantity: 2, unit: "slice" }] }],
-  ["dinner: steak 200g with fries and a bit of salad", { meal: "DINNER", items: [{ food: "steak", quantity: 200, unit: "g" }, { food: "fries", quantity: 0, unit: "none" }, { food: "salad", quantity: 0, unit: "none" }] }],
+  ["3 eggs and a cup of rice for breakfast", { meal: "BREAKFAST", items: [{ food: "egg", brand: "", plain: "egg", quantity: 3, unit: "count" }, { food: "rice", brand: "", plain: "white rice", quantity: 1, unit: "cup" }] }],
+  ["coffee with no sugar", { meal: "none", items: [{ food: "coffee", brand: "", plain: "coffee", quantity: 0, unit: "none" }] }],
+  ["a couple of fried eggs on toast and some orange juice", { meal: "none", items: [{ food: "fried egg", brand: "", plain: "fried egg", quantity: 2, unit: "count" }, { food: "toast", brand: "", plain: "toasted bread", quantity: 0, unit: "none" }, { food: "orange juice", brand: "", plain: "orange juice", quantity: 0, unit: "none" }] }],
+  ["leftover pizza, about 2 slices", { meal: "none", items: [{ food: "pizza", brand: "", plain: "pizza", quantity: 2, unit: "slice" }] }],
+  ["dinner: steak 200g with fries and a bit of salad", { meal: "DINNER", items: [{ food: "steak", brand: "", plain: "beef steak", quantity: 200, unit: "g" }, { food: "fries", brand: "", plain: "french fries", quantity: 0, unit: "none" }, { food: "salad", brand: "", plain: "green salad", quantity: 0, unit: "none" }] }],
+  ["ok so i got a whopper jr from bk, no onion rings this time, and a large sprite", { meal: "none", items: [{ food: "whopper jr", brand: "Burger King", plain: "hamburger", quantity: 1, unit: "count" }, { food: "sprite", brand: "Sprite", plain: "lemon lime soda", quantity: 1, unit: "count" }] }],
+  ["pad thai from the thai place and 2 spring rolls", { meal: "none", items: [{ food: "pad thai", brand: "", plain: "rice noodles with shrimp", quantity: 1, unit: "serving" }, { food: "spring roll", brand: "", plain: "fried spring roll", quantity: 2, unit: "count" }] }],
 ];
 
 const MESSAGES = [
@@ -70,7 +91,7 @@ const MESSAGES = [
 export type LlmResult = { parsed: ParsedText; raw: string; ms: number };
 
 // One request to Ollama that must come back as JSON in the given shape
-async function chatJson(cfg: LlmConfig, messages: { role: string; content: string }[], format: object): Promise<string> {
+export async function chatJson(cfg: LlmConfig, messages: { role: string; content: string }[], format: object, options: Record<string, number> = {}): Promise<string> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), cfg.timeoutMs);
   try {
@@ -78,7 +99,7 @@ async function chatJson(cfg: LlmConfig, messages: { role: string; content: strin
       method: "POST",
       headers: { "Content-Type": "application/json" },
       signal: controller.signal,
-      body: JSON.stringify({ model: cfg.model, stream: false, format, keep_alive: "30m", options: { temperature: 0, num_ctx: 2048, num_predict: 400 }, messages }),
+      body: JSON.stringify({ model: cfg.model, stream: false, format, keep_alive: "30m", options: { temperature: 0, num_ctx: 4096, num_predict: 400, ...options }, messages }),
     });
     if (!res.ok) throw new LlmError(`Model server answered ${res.status}${res.status === 404 ? ` (is "${cfg.model}" installed?)` : ""}`);
     const body = (await res.json()) as { message?: { content?: string } };
@@ -110,7 +131,13 @@ export async function llmParse(text: string, override: Partial<LlmConfig> = {}):
     const quantity = it.quantity > 0 ? it.quantity : null;
     const unit: Unit | null = it.unit === "none" ? null : (it.unit as Unit);
     const item = itemFromModel(it.food, quantity, unit);
-    if (item) items.push(item);
+    if (!item) continue;
+    // A "brand" that is really the food or its size ("large pepperoni pizza") is not a brand
+    const foodWords = new Set(`${it.food} ${it.plain}`.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+    const brandWords = it.brand.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+    const brand = brandWords.some((w) => foodWords.has(w) || ["large", "small", "medium", "regular", "whole", "big"].includes(w)) ? "" : it.brand.trim();
+    const plain = it.plain.trim().toLowerCase();
+    items.push({ ...item, said: it.food.trim(), brand: /^(none|empty|n\/a|-)$/i.test(brand) ? "" : brand, plain: plain === item.phrase ? "" : plain });
   }
   const meal: Meal | null = checked.data.meal === "none" ? null : checked.data.meal;
   return { parsed: { meal, items }, raw: content, ms: Date.now() - started };

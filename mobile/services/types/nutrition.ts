@@ -218,6 +218,7 @@ export interface AiItem {
   unit: string | null;
   key: string;
   reason: 'history' | 'custom' | 'staple' | 'match' | null;
+  fit?: 'same' | 'close' | 'none' | null; // what the AI model said about the match (null = not checked)
   matched: boolean;
   needsCheck: boolean;
   warning?: string | null; // e.g. a very large amount
@@ -233,6 +234,7 @@ export interface AiParseResult {
   items: AiItem[];
   truncated?: boolean;
   parser?: 'rules' | 'model'; // how the sentence was read
+  checked?: boolean; // the AI model checked the food matches
 }
 
 // ---- AI questions and suggestions ----
