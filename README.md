@@ -39,7 +39,11 @@ npm install
 docker compose up -d        # starts PostgreSQL on 127.0.0.1:5432
 npx prisma migrate deploy --config prisma7.config.ts
 npx prisma generate --config prisma7.config.ts
-npm run seed:exercises
+
+# Load the food database (113,655 foods, 88,000 portions) and the 876 exercises
+docker cp data/reference-data.dump repsy-postgres:/tmp/reference-data.dump
+docker exec repsy-postgres pg_restore -U repsy -d repsy_db --data-only --no-owner /tmp/reference-data.dump
+
 npm run seed:programs
 npm run seed:dev-user       # optional test account
 npm run dev                 # API on http://localhost:3000
@@ -49,7 +53,9 @@ Email is optional. If no SMTP account is set in `.env`, the verification and pas
 
 The exercise images load from GitHub, so the phone needs internet access.
 
-The food database is imported from the public USDA FoodData Central and Open Food Facts downloads. Download the CSV files first, then run:
+`data/reference-data.dump` holds only the food, portion and exercise tables, built from USDA FoodData Central and Open Food Facts. It contains no user accounts or user data. Restore it once, right after the migrations, into an empty database.
+
+To rebuild the food database from the original sources instead, skip the restore, run `npm run seed:exercises`, download the USDA and Open Food Facts CSV files, then run:
 
 ```
 npm run import:foods -- usda --type foundation --dir "<FoodData_Central_foundation_food_csv folder>"
