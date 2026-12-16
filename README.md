@@ -34,7 +34,7 @@ Repsy is a cross-platform mobile app for collaborative fitness training and AI m
 
 ```
 cd server
-cp .env.example .env        # then fill in the values
+cp .env.example .env        # set POSTGRES_PASSWORD (also in DATABASE_URL) and JWT_SECRET
 npm install
 docker compose up -d        # starts PostgreSQL on 127.0.0.1:5432
 npx prisma migrate deploy --config prisma7.config.ts
@@ -44,6 +44,10 @@ npm run seed:programs
 npm run seed:dev-user       # optional test account
 npm run dev                 # API on http://localhost:3000
 ```
+
+Email is optional. If no SMTP account is set in `.env`, the verification and password reset codes are printed in the server terminal, so new accounts can still be created. `seed:dev-user` creates an already verified test account (see `src/scripts/seedDevUser.ts`).
+
+The exercise images load from GitHub, so the phone needs internet access.
 
 The food database is imported from the public USDA FoodData Central and Open Food Facts downloads. Download the CSV files first, then run:
 
